@@ -16,6 +16,7 @@ import { ProfilePosts } from '@/components/feed/ProfilePosts';
 import { PersonCabinet } from '@/components/feed/PersonCabinet';
 import { BlockButton } from '@/components/feed/BlockButton';
 import { ProfileSocialBar } from '@/components/feed/ProfileSocialBar';
+import { GuestBanner, useGuestGate } from '@/components/ui/GuestGate';
 import { ViewerUpgradeNotice } from '@/components/ui/ViewerUpgradeNotice';
 import { UpgradeAccountCTA } from '@/components/ui/UpgradeAccountCTA';
 import { AccountTypeBadge } from '@/components/ui/AccountTypeBadge';
@@ -47,6 +48,9 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
   const [error, setError] = useState('');
   const [isFavorite, setIsFavorite] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  // Гість (ссылка на профиль из мессенджера): профиль виден, действия предлагают войти
+  const [isGuest, setIsGuest] = useState(false);
+  const gate = useGuestGate(isGuest);
 
   const authHeaders = (): Record<string, string> => {
     try {
@@ -117,7 +121,8 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
       const token = await ensureToken();
       if (cancelled) return;
       if (!token) {
-        router.push(`/auth/login?redirect=/profile/${params.id}`);
+        setIsGuest(true);
+        loadProfile();
         return;
       }
 
@@ -236,7 +241,9 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
   const ttMode = !String(profile.accountType || '').startsWith('business') && !profile.businessInfo;
 
   return (
-    <div className="min-h-screen bg-neutral-50 py-8">
+    <div className="min-h-screen bg-neutral-50 py-8" onClickCapture={gate.onClickCapture}>
+      {isGuest && <div className="mx-auto mb-4 max-w-xl px-4"><GuestBanner /></div>}
+      {gate.modal}
       <div className={`${ttMode ? 'max-w-xl' : 'max-w-7xl'} mx-auto px-4 sm:px-6 lg:px-8`}>
         {isOwnProfile && (
           <div className="mb-3 flex justify-end">
