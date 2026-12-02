@@ -11,20 +11,27 @@ import { useEffect } from 'react';
 export function ViewportSync() {
   useEffect(() => {
     const vv = window.visualViewport;
+    const vk = (navigator as any).virtualKeyboard as { overlaysContent: boolean; boundingRect: { height: number }; addEventListener: (t: string, f: () => void) => void; removeEventListener: (t: string, f: () => void) => void } | undefined;
+    try { if (vk) vk.overlaysContent = true; } catch { /* ignore */ }
     const root = document.documentElement;
     let raf = 0;
     const apply = () => {
       raf = 0;
       const h = vv ? vv.height : window.innerHeight;
       const top = vv ? vv.offsetTop : 0;
-      const kb = Math.max(0, Math.round(window.innerHeight - h - top));
-      root.style.setProperty('--vvh', `${Math.round(h)}px`);
+      // Екранна клавіатура, що лише лягає поверх сторінки (VirtualKeyboard API / частина оболонок), екран не зменшує —
+      // її висоту беремо з API й віднімаємо від видимої області самі
+      const vkb = Math.round(vk && vk.boundingRect ? vk.boundingRect.height : 0);
+      const kb = Math.max(0, Math.round(window.innerHeight - h - top), vkb);
+      const h2 = vkb > 0 && window.innerHeight - h - top < vkb ? window.innerHeight - vkb - top : h;
+      root.style.setProperty('--vvh', `${Math.round(h2)}px`);
       root.style.setProperty('--vv-top', `${Math.round(top)}px`);
       root.style.setProperty('--kb', `${kb}px`);
       root.dataset.keyboard = kb > 120 ? 'open' : 'closed';
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(apply); };
     apply();
+    vk?.addEventListener('geometrychange', schedule);
     vv?.addEventListener('resize', schedule);
     vv?.addEventListener('scroll', schedule);
     window.addEventListener('orientationchange', schedule);
@@ -35,6 +42,7 @@ export function ViewportSync() {
     };
     document.addEventListener('focusin', onFocus);
     return () => {
+      vk?.removeEventListener('geometrychange', schedule);
       vv?.removeEventListener('resize', schedule);
       vv?.removeEventListener('scroll', schedule);
       window.removeEventListener('orientationchange', schedule);

@@ -334,7 +334,15 @@
     "delete": "Delete story",
     "close": "Close",
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "replyPlaceholder": "Reply to story…",
+    "send": "Send",
+    "sent": "Sent to the author",
+    "sendFailed": "Could not send",
+    "react": "Reaction",
+    "reactionPrefix": "Reaction to your story",
+    "replyPrefix": "Reply to your story",
+    "openProfile": "Open profile"
   },
   "reactions": {
     "like": "Like",
