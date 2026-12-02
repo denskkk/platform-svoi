@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Eye, Loader2, Plus, Trash2, X } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, Eye, Loader2, Plus, Send, Trash2, X } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
@@ -12,6 +13,7 @@ interface Story { id: number; mediaType: 'image' | 'video'; mediaUrl: string; po
 interface Group { author: { id: number; name: string; avatarUrl: string | null; isVerified: boolean; isOwn: boolean }; hasUnseen: boolean; stories: Story[] }
 
 const IMAGE_MS = 5000;
+const REACTIONS = ['❤️', '🔥', '😂', '😮', '😢', '👏'];
 
 /** Стрічка історій над дописами: кружечки авторів, додавання власної (фото або відео) та повноекранний перегляд. */
 export function StoriesBar({ me }: { me: { firstName?: string; lastName?: string; avatarUrl?: string | null } | null }) {
@@ -124,6 +126,12 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
   const [pos, setPos] = useState(start);
   const [local, setLocal] = useState(groups);
   const [progress, setProgress] = useState(0);
+  const [reply, setReply] = useState('');
+  const [, setPaused] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const pausedRef = useRef(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const group = local[pos.g];
   const story = group?.stories[pos.s];
 
@@ -151,9 +159,11 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
   // таймер для фото
   useEffect(() => {
     if (!story || story.mediaType !== 'image') return;
-    const started = Date.now();
+    let elapsed = 0;
     const iv = setInterval(() => {
-      const p = (Date.now() - started) / IMAGE_MS;
+      if (pausedRef.current) return;
+      elapsed += 100;
+      const p = elapsed / IMAGE_MS;
       if (p >= 1) { clearInterval(iv); next(); } else setProgress(p);
     }, 100);
     return () => clearInterval(iv);
@@ -164,6 +174,32 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [next, onClose]);
+
+  // Поки людина пише відповідь, історія стоїть на паузі
+  const hold = (on: boolean) => {
+    pausedRef.current = on;
+    setPaused(on);
+    const v = videoRef.current;
+    if (v) { if (on) v.pause(); else v.play().catch(() => undefined); }
+  };
+  useEffect(() => { pausedRef.current = false; setPaused(false); setReply(''); }, [story?.id]);
+
+  // Реакція або відповідь автору — звичайне особисте повідомлення
+  const send = async (kind: 'reaction' | 'reply', value: string) => {
+    const body = value.trim();
+    if (!body || sending || !group) return;
+    setSending(true);
+    try {
+      const text = `${t(kind === 'reaction' ? 'feed.stories.reactionPrefix' : 'feed.stories.replyPrefix')}: ${body}`;
+      const res = await fetch('/api/messages', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ receiverId: group.author.id, text }) });
+      if (!res.ok) throw new Error();
+      if (kind === 'reaction') { setFlash(body); setTimeout(() => setFlash(null), 900); } else { setReply(''); toast.success(t('feed.stories.sent')); (document.activeElement as HTMLElement | null)?.blur?.(); hold(false); }
+    } catch {
+      toast.error(t('feed.stories.sendFailed'));
+    } finally {
+      setSending(false);
+    }
+  };
 
   const remove = async () => {
     if (!story) return;
@@ -180,7 +216,7 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
 
   if (!group || !story) return null;
   return (
-    <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center" role="dialog" aria-modal="true">
+    <div style={{ top: 'var(--vv-top, 0px)', height: 'var(--vvh, 100dvh)' }} className="fixed inset-x-0 z-[100] bg-black flex items-center justify-center" role="dialog" aria-modal="true">
       <div className="relative w-full max-w-md h-full md:h-[92vh] bg-black">
         <div className="absolute top-0 inset-x-0 z-10 p-3 bg-gradient-to-b from-black/60 to-transparent">
           <div className="flex gap-1">
@@ -191,8 +227,10 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
             ))}
           </div>
           <div className="mt-2 flex items-center gap-2 text-white">
-            <UserAvatar src={group.author.avatarUrl} alt={group.author.name} fallbackName={group.author.name} className="w-8 h-8 rounded-full" />
-            <span className="font-semibold text-sm truncate flex-1">{group.author.name}</span>
+            <Link href={`/profile/${group.author.id}`} onClick={onClose} aria-label={t('feed.stories.openProfile')} className="flex items-center gap-2 min-w-0 flex-1">
+              <UserAvatar src={group.author.avatarUrl} alt={group.author.name} fallbackName={group.author.name} className="w-8 h-8 rounded-full shrink-0" />
+              <span className="font-semibold text-sm truncate">{group.author.name}</span>
+            </Link>
             {group.author.isOwn && (
               <>
                 <span className="inline-flex items-center gap-1 text-xs"><Eye className="w-4 h-4" />{story.viewsCount ?? 0}</span>
@@ -204,21 +242,38 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
         </div>
 
         {story.mediaType === 'video' ? (
-          <video key={story.id} src={story.mediaUrl} poster={story.posterUrl || undefined} autoPlay playsInline
+          <video key={story.id} ref={videoRef} src={story.mediaUrl} poster={story.posterUrl || undefined} autoPlay playsInline
             onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setProgress(v.currentTime / v.duration); }}
             onEnded={next} className="w-full h-full object-contain" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img key={story.id} src={story.mediaUrl} alt="" className="w-full h-full object-contain" />
         )}
-        {story.caption && <p className="absolute bottom-0 inset-x-0 p-4 pb-8 text-white text-sm bg-gradient-to-t from-black/70 to-transparent">{story.caption}</p>}
+        {story.caption && <p className={`absolute inset-x-0 p-4 pb-8 ${group.author.isOwn ? 'bottom-0' : 'bottom-28'} text-white text-sm bg-gradient-to-t from-black/70 to-transparent`}>{story.caption}</p>}
 
-        <button type="button" onClick={prev} aria-label={t('feed.stories.prev')} className="absolute left-0 top-16 bottom-16 w-1/3 flex items-center justify-start pl-2 text-white/0 hover:text-white/80">
+        <button type="button" onClick={prev} aria-label={t('feed.stories.prev')} className="absolute left-0 top-16 bottom-28 w-1/3 flex items-center justify-start pl-2 text-white/0 hover:text-white/80">
           <ChevronLeft className="w-8 h-8" />
         </button>
-        <button type="button" onClick={next} aria-label={t('feed.stories.next')} className="absolute right-0 top-16 bottom-16 w-1/3 flex items-center justify-end pr-2 text-white/0 hover:text-white/80">
+        <button type="button" onClick={next} aria-label={t('feed.stories.next')} className="absolute right-0 top-16 bottom-28 w-1/3 flex items-center justify-end pr-2 text-white/0 hover:text-white/80">
           <ChevronRight className="w-8 h-8" />
         </button>
+
+        {flash && <span className="pointer-events-none absolute inset-x-0 bottom-40 z-20 text-center text-7xl animate-bounce" aria-hidden>{flash}</span>}
+        {!group.author.isOwn && (
+          <div className="absolute inset-x-0 bottom-0 z-20 space-y-2 p-3 pb-[calc(0.75rem+var(--safe-area-inset-bottom,0px))] bg-gradient-to-t from-black/80 to-transparent">
+            <div className="flex justify-between px-1" role="group" aria-label={t('feed.stories.react')}>
+              {REACTIONS.map((r) => (
+                <button key={r} type="button" disabled={sending} onClick={() => send('reaction', r)} aria-label={`${t('feed.stories.react')} ${r}`} className="text-3xl leading-none p-1.5 rounded-full active:scale-125 transition-transform">{r}</button>
+              ))}
+            </div>
+            <form onSubmit={(e) => { e.preventDefault(); send('reply', reply); }} className="flex items-center gap-2">
+              <input value={reply} onChange={(e) => setReply(e.target.value)} onFocus={() => hold(true)} onBlur={() => { if (!reply.trim()) hold(false); }} maxLength={500}
+                placeholder={t('feed.stories.replyPlaceholder')} aria-label={t('feed.stories.replyPlaceholder')}
+                className="flex-1 min-w-0 rounded-full border border-white/40 bg-black/40 px-4 py-2.5 text-base text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary-400" />
+              <button type="submit" disabled={sending || !reply.trim()} aria-label={t('feed.stories.send')} className="shrink-0 rounded-full bg-primary-500 p-3 text-neutral-900 disabled:opacity-40"><Send className="w-5 h-5" /></button>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );

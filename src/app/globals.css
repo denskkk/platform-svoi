@@ -418,3 +418,5 @@ html[data-keyboard="open"] main { padding-bottom: 0.5rem; }
 /* Месенджер: поле повідомлення завжди над клавіатурою (на Android/WebView клавіатура не зменшує сторінку) */
 html[data-keyboard="open"] .chat-box { height: calc(var(--vvh, 100dvh) + var(--vv-top, 0px) - 4rem); }
 html[data-keyboard="open"] .kb-sticky { bottom: calc(var(--kb, 0px) + 0.5rem); }
+/* Клавіатура, що лягає поверх сторінки: даємо внизу місце, щоб поле вводу можна було прокрутити над нею */
+html[data-keyboard="open"] body { padding-bottom: var(--kb, 0px); }

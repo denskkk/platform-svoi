@@ -72,6 +72,8 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
   const [items, setItems] = useState<Item[]>([]);
   const [preview, setPreview] = useState(false);
   const [caption, setCaption] = useState(initialCaption);
+  // Пока підпис набирається, панель із ним піднімається вгору: клавіатура (навіть та, що не зменшує екран) його не закриває
+  const [capEdit, setCapEdit] = useState(false);
   const [busy, setBusy] = useState<string | null>(null); // лише для текстового допису
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -392,8 +394,8 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
             <span className="rounded-full bg-black/40 px-3 py-1 text-sm font-bold">{nameOf(mode)}{mode === 'post' && items.length > 1 ? ` · ${curIdx + 1}/${items.length}` : ''}</span>
             <span className="w-11" aria-hidden />
           </div>
-          <div className="absolute inset-x-0 bottom-0 space-y-3 p-4 pb-[calc(1rem+var(--safe-area-inset-bottom,0px))] bg-gradient-to-t from-black/85 via-black/60 to-transparent pt-12">
-            {mode === 'post' && (
+          <div className={capEdit ? 'absolute inset-x-0 top-[calc(4.5rem+var(--safe-area-inset-top,0px))] space-y-3 bg-black/85 p-4' : 'absolute inset-x-0 bottom-0 space-y-3 p-4 pb-[calc(1rem+var(--safe-area-inset-bottom,0px))] bg-gradient-to-t from-black/85 via-black/60 to-transparent pt-12'}>
+            {mode === 'post' && !capEdit && (
               <div className="flex items-center gap-2 overflow-x-auto pb-1" role="list">
                 {items.map((it, i) => (
                   <div key={it.id} role="listitem" className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg ${it.id === cur.id ? 'ring-2 ring-primary-400' : 'opacity-80'}`}>
@@ -412,14 +414,14 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
                 )}
               </div>
             )}
-            {mode === 'post' && items.length > 1 && cur && (
+            {mode === 'post' && items.length > 1 && cur && !capEdit && (
               <div className="flex items-center justify-between">
                 <button type="button" disabled={curIdx === 0} onClick={() => moveItem(cur.id, -1)} aria-label={t('feed.composer.moveEarlier')} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold disabled:opacity-30"><ChevronLeft className="h-4 w-4" />{t('feed.composer.moveEarlier')}</button>
                 <span className="text-xs text-white/70">{t('feed.composer.mediaCount', { count: items.length, max: MAX_MEDIA })}</span>
                 <button type="button" disabled={curIdx === items.length - 1} onClick={() => moveItem(cur.id, 1)} aria-label={t('feed.composer.moveLater')} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold disabled:opacity-30">{t('feed.composer.moveLater')}<ChevronRight className="h-4 w-4" /></button>
               </div>
             )}
-            <textarea value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={mode === 'story' ? 200 : 2000} rows={2} placeholder={mode === 'story' ? t('cabinet.studio.captionStory') : t('cabinet.studio.caption')} aria-label={t('cabinet.studio.caption')}
+            <textarea value={caption} onChange={(e) => setCaption(e.target.value)} onFocus={() => setCapEdit(true)} onBlur={() => setTimeout(() => setCapEdit(false), 300)} maxLength={mode === 'story' ? 200 : 2000} rows={2} placeholder={mode === 'story' ? t('cabinet.studio.captionStory') : t('cabinet.studio.caption')} aria-label={t('cabinet.studio.caption')}
               className="w-full resize-none rounded-2xl border border-white/30 bg-black/40 px-4 py-2.5 text-base text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary-400" />
             <button type="button" onClick={publish} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary-500 py-3 font-extrabold text-neutral-900 active:scale-[0.98] transition">
               {t('cabinet.studio.publish')}
