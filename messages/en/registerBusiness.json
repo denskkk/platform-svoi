@@ -61,7 +61,9 @@
     "logoHint": "Recommended size: 400x400px",
     "banner": "Company banner",
     "bannerUpload": "Upload banner",
-    "bannerHint": "Recommended size: 1200x400px"
+    "bannerHint": "Recommended size: 1200x400px",
+    "country": "Country",
+    "countryPlaceholder": "For example: Ukraine, Poland, Germany"
   },
   "seeking": {
     "title": "Who or what are you looking for?",

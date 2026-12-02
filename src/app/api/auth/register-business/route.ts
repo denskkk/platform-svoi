@@ -64,6 +64,7 @@ export async function POST(request: NextRequest) {
     const {
       companyName,
       companyCode,
+      country: bizCountry,
       businessCategory,
       companyType,
       offerType,
@@ -193,6 +194,7 @@ export async function POST(request: NextRequest) {
           companyName,
           companyCode: companyCode || null,
           city: city || null,
+          country: typeof bizCountry === 'string' && bizCountry.trim() ? bizCountry.trim().slice(0, 100) : null,
           businessCategory: businessCategory || null,
           companyType: ['fop', 'tov', 'other'].includes(companyType) ? companyType : null,
           offerType: offerType || null,
