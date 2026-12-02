@@ -11,7 +11,7 @@ export const PLAY_STORE_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL || `https:/
 export const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || '';
 
 /** Адреси, які мають відкриватися в застосунку (узгоджено з AndroidManifest і apple-app-site-association). */
-export const APP_PATH_PREFIXES = ['/feed/', '/video', '/profile/', '/listings/', '/clubs/', '/companies/'];
+export const APP_PATH_PREFIXES = ['/feed/', '/video', '/profile/', '/listings/', '/clubs/', '/companies/', '/invite/'];
 
 export function isAppPath(pathname: string): boolean {
   return APP_PATH_PREFIXES.some((p) => pathname === p.replace(/\/$/, '') || pathname.startsWith(p));

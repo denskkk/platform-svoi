@@ -463,7 +463,7 @@
     "uploading": "Uploading…",
     "processing": "Processing video…",
     "published": "Published",
-    "tooLarge": "Video is too large (up to 150 MB)",
+    "tooLarge": "Video is too large (up to 150 MB). On iPhone: Settings → Camera → Record Video → 1080p HD at 30 fps, then record again.",
     "badFile": "This file is not supported",
     "addMore": "More photos",
     "remove": "Remove",

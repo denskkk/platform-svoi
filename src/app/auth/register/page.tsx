@@ -27,6 +27,9 @@ export default function RegisterPage() {
   const [nextUrl, setNextUrl] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [consent, setConsent] = useState(false);
+  // Код запрошення: підхоплюється з посилання, але в застосунку (інша пам'ять, ніж у Safari) його можна ввести вручну
+  const [invite, setInvite] = useState('');
+  useEffect(() => { setInvite(readInviteRef() || ''); }, []);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   // Перший екран реєстрації — вибір мови (як у TikTok); показується один раз на пристрої
@@ -58,7 +61,7 @@ export default function RegisterPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ firstName, lastName, email, password: form.password, accountType: 'basic', age, gender: form.gender, ref: readInviteRef(), acceptTerms: true }),
+          body: JSON.stringify({ firstName, lastName, email, password: form.password, accountType: 'basic', age, gender: form.gender, ref: invite.replace(/[^A-Za-z0-9]/g, '').slice(0, 16) || undefined, acceptTerms: true }),
         });
       } catch {
         throw new Error(t('auth.register.simple.errors.network'));
@@ -155,6 +158,8 @@ export default function RegisterPage() {
           </div>
 
           <p className={`-mt-2 text-xs ${form.password && form.password.length < 8 ? 'text-red-600' : 'text-neutral-500'}`}>{t('auth.register.simple.passwordHint')}</p>
+
+          <input className={inputCls} autoCapitalize="characters" autoComplete="off" placeholder={t('auth.register.simple.inviteCode')} aria-label={t('auth.register.simple.inviteCode')} value={invite} onChange={(e) => setInvite(e.target.value.toUpperCase())} maxLength={16} />
 
           <ConsentCheckbox checked={consent} onChange={setConsent} />
 
