@@ -192,10 +192,14 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
     try {
       const text = `${t(kind === 'reaction' ? 'feed.stories.reactionPrefix' : 'feed.stories.replyPrefix')}: ${body}`;
       const res = await fetch('/api/messages', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ receiverId: group.author.id, text }) });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        // Показуємо справжню причину від сервера (обмеження типу акаунта, блокування, ліміт), а не лише «не вдалося»
+        const d = await res.json().catch(() => ({}));
+        throw new Error(typeof d?.error === 'string' ? d.error : '');
+      }
       if (kind === 'reaction') { setFlash(body); setTimeout(() => setFlash(null), 900); } else { setReply(''); toast.success(t('feed.stories.sent')); (document.activeElement as HTMLElement | null)?.blur?.(); hold(false); }
-    } catch {
-      toast.error(t('feed.stories.sendFailed'));
+    } catch (e: any) {
+      toast.error(e?.message || t('feed.stories.sendFailed'));
     } finally {
       setSending(false);
     }
