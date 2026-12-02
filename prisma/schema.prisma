@@ -369,6 +369,7 @@ model BusinessInfo {
   companyCode   String?  @map("company_code") @db.VarChar(50) // Код ЄДРПОУ
   representativeName String? @map("representative_name") @db.VarChar(200) // ПІБ представника
   position      String?  @db.VarChar(100) // Посада (власник / менеджер)
+  country       String?  @db.VarChar(100) // Країна діяльності
   city          String?  @db.VarChar(100) // Місто діяльності
   region        String?  @db.VarChar(100) // Регіон діяльності
   businessType  String?  @map("business_type") @db.VarChar(200) // Тип бізнесу / сфера

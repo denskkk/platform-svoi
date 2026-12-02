@@ -43,6 +43,7 @@ function BusinessRegistrationForm() {
     phone: "",
     companyName: "",
     companyCode: "",
+    country: "",
     city: "",
     businessCategory: "",
     companyType: "",
@@ -260,6 +261,7 @@ function BusinessRegistrationForm() {
           business: {
             companyName: formData.companyName.trim(),
             companyCode: formData.companyCode.trim() || undefined,
+            country: formData.country.trim() || undefined,
             city: formData.city.trim() || undefined,
             businessCategory: formData.businessCategory || undefined,
             companyType: formData.companyType || undefined,
@@ -519,6 +521,21 @@ function BusinessRegistrationForm() {
                       onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                       placeholder="12345678"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('registerBusiness.company.country')}
+                    </label>
+                    <input
+                      type="text"
+                      name="country"
+                      value={formData.country}
+                      onChange={handleChange}
+                      maxLength={100}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      placeholder={t('registerBusiness.company.countryPlaceholder')}
                     />
                   </div>
 
