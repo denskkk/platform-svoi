@@ -45,7 +45,11 @@ export function ListingForm({ slug, initial, presetSection }: Props) {
     if (!base.section && presetSection) base.section = presetSection;
     return base;
   });
-  const fields = visibleFields(slug, data.section);
+  const allFields = visibleFields(slug, data.section);
+  // Оголошення з папки: «розділ» уже відомий, а «Пропоную/Шукаю» зайве (заявка на підбір — окрема кнопка). Тип виставляємо автоматично.
+  const fromFolder = !!presetSection && !initial;
+  const fields = fromFolder ? allFields.filter((f) => f.key !== 'section' && f.key !== 'adKind') : allFields;
+  const hasAdKind = allFields.some((f) => f.key === 'adKind');
   const optionLabel = (key: string, value: string) =>
     key === 'section' ? sectionLabelKeys(slug, value).map((k) => t(k)).join(' › ') || value : t(`listings.options.${key}.${value}`);
   const [images, setImages] = useState<string[]>(initial?.images.map((i) => i.url) ?? []);
@@ -87,7 +91,7 @@ export function ListingForm({ slug, initial, presetSection }: Props) {
     setSending(true);
     setErrorField(null);
     try {
-      const payload = { projectSlug: slug, title, description, price: price === '' ? null : Number(price), currency, city, contactName, phone, data, images };
+      const payload = { projectSlug: slug, title, description, price: price === '' ? null : Number(price), currency, city, contactName, phone, data: fromFolder && hasAdKind && !data.adKind ? { ...data, adKind: 'offer' } : data, images };
       const res = await fetch(initial ? `/api/listings/${initial.id}` : '/api/listings', {
         method: initial ? 'PATCH' : 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify(payload),
       });

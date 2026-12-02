@@ -503,7 +503,11 @@
     "consumer-platform": {
       "adKind": "Тип",
       "country": "Країна",
-      "region": "Область / регіон"
+      "region": "Область / регіон",
+      "address": "Адреса",
+      "bizCategories": "Категорії діяльності (до 3)",
+      "coverage": "У яких країнах працюєте",
+      "socials": "Соцмережі бізнесу"
     }
   },
   "options": {
@@ -639,7 +643,7 @@
       "lawyers_advocates": "Оголошення адвокатів",
       "lawyers_cabinet": "Подати заявку та створити кабінет адвоката",
       "lawyers_team": "Формування команд і представництв",
-      "real_estate_sale": "Купити нерухомість",
+      "real_estate_sale": "Продаж нерухомості",
       "real_estate_rent": "Оренда нерухомості",
       "real_estate_home": "Усе для дому",
       "real_estate_home_sell": "Продам",
@@ -881,8 +885,8 @@
       "taxi_driver_cabinet": "Особистий кабінет водія",
       "taxi_driver_trips": "Мої замовлення та поїздки",
       "taxi_driver_income": "Мої доходи та виплати",
-      "taxi_team": "Формування команди та розвиток мережі",
-      "taxi_team_create": "Створити команду у своєму місті",
+      "taxi_team": "Команда та заявка водія",
+      "taxi_team_create": "Подати заявку на розбудову свого осередка",
       "taxi_team_region": "Стати представником регіону",
       "taxi_team_country": "Відкрити напрямок у своїй країні",
       "taxi_team_invite": "Запросити водіїв до команди",
@@ -1983,7 +1987,15 @@
       "comfort_home_logHouses_outbuildings": "Господарські споруди та хатини",
       "comfort_home_logHouses_logs": "Зруб, брус і колоди",
       "comfort_home_logHouses_turnkey": "Будівництво під ключ",
-      "comfort_home_logHouses_makers": "Виробники зрубів та бесідок"
+      "comfort_home_logHouses_makers": "Виробники зрубів та бесідок",
+      "consumer_platform_offline": "Бізнес офлайн",
+      "consumer_platform_online": "Бізнес онлайн",
+      "consumer_platform_online_ua": "Україна",
+      "consumer_platform_online_eu": "Країни Євросоюзу",
+      "consumer_platform_online_other": "Інші країни",
+      "real_estate_pick": "Заявки на підбір нерухомості",
+      "health_teachers": "Спеціалісти, які навчають",
+      "taxi_team_register": "Подати заявку водія (з авто або без авто)"
     },
     "rentPeriod": {
       "month": "За місяць",

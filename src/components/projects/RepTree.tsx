@@ -160,12 +160,10 @@ export function RepTree({ project }: { project: string }) {
         <div className="flex flex-wrap gap-2">
           {unit && (
             <>
-              <button type="button" aria-pressed={form === 'lawyer'} onClick={() => setForm(form === 'lawyer' ? null : 'lawyer')} className={`${btn} ${form === 'lawyer' ? 'bg-primary-500 text-white' : 'bg-white text-neutral-900'}`}>{t('projects.rep.actions.lawyer')}</button>
-              <button type="button" aria-pressed={form === 'join'} onClick={() => setForm(form === 'join' ? null : 'join')} className={`${btn} ${form === 'join' ? 'bg-primary-500 text-white' : 'bg-white text-neutral-900'}`}>{t('projects.rep.actions.join')}</button>
-              <button type="button" aria-pressed={form === 'consult'} onClick={() => setForm(form === 'consult' ? null : 'consult')} className={`${btn} ${form === 'consult' ? 'bg-primary-500 text-white' : 'bg-white text-neutral-900'}`}>{t('projects.rep.actions.consult')}</button>
+              <button type="button" aria-pressed={form === 'lawyer'} onClick={() => setForm(form === 'lawyer' ? null : 'lawyer')} className={`${btn} ${form === 'lawyer' ? 'bg-primary-500 text-white' : 'bg-white text-neutral-900'}`}>{t('projects.rep.actions.apply')}</button>
             </>
           )}
-          {(!unit || data.nextLevel || !leader) && (
+          {!unit && (
             <button type="button" aria-pressed={form === 'open'} onClick={() => setForm(form === 'open' ? null : 'open')} className={`${btn} ${form === 'open' ? 'bg-primary-500 text-white' : 'bg-white text-neutral-900'}`}>
               {!unit ? t('projects.rep.actions.addCountry') : !leader ? t('projects.rep.actions.openHere') : t('projects.rep.actions.openChild', { level: t(`projects.rep.levelsAcc.${data.nextLevel}`) })}
             </button>
