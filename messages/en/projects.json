@@ -405,7 +405,8 @@
       "consult": "Get a consultation",
       "addCountry": "Add a country",
       "openHere": "Apply to create a representation",
-      "openChild": "Open {level}"
+      "openChild": "Open {level}",
+      "apply": "Apply: join the team"
     },
     "kinds": {
       "lawyer": "Lawyer cabinet application",
@@ -481,6 +482,14 @@
       "child": "Add below",
       "forbidden": "Administrators only",
       "applicant": "Applicant"
+    },
+    "extra": {
+      "country": "Country where you are",
+      "city": "City",
+      "language": "Knowledge of the local language",
+      "socials": "Your social networks (Facebook, Instagram)",
+      "files": "Attach files",
+      "filesHint": "License or proof of work at a law firm. You may not have a license yet — if you are an assistant or in the process of obtaining it, attach proof."
     }
   },
   "form": {
@@ -649,12 +658,15 @@
       "info_partner": "Cooperation with companies, specialists and owners",
       "info_invite": "Offer cooperation and invite new members",
       "info_news": "Development, new features and platform updates",
-      "info_team": "Attracting partners and responsible representatives"
+      "info_team": "Attracting partners and responsible representatives",
+      "info_join": "Lead the direction in your city or country, or join a team"
     },
     "desc": {
       "feedback": "Feedback to improve the platform. Choose the request type, describe the situation or suggestion, leave your contacts and attach photos or documents if needed, then press “Send request”.",
-      "info": "About the project, its opportunities and the growth of the partner network. Partnership and representative applications use forms with contacts, country, city and a description of the proposal."
-    }
+      "info": "About the project, its opportunities and the growth of the partner network. Partnership and representative applications use forms with contacts, country, city and a description of the proposal.",
+      "info_join": "If you are an active member and want to lead the direction in your city, region or country and build a team from local businesses and agencies, apply as a representative. If you want to join an existing team, choose “Join the team”. A manager will contact you."
+    },
+    "join": "Become a representative or join the team"
   },
   "f": {
     "consult": {
@@ -718,7 +730,7 @@
       "title": "Looking for a vacancy: submit a request"
     },
     "carPick": {
-      "title": "Car selection: submit a request"
+      "title": "Pick a car: leave a request"
     },
     "carRentRequest": {
       "title": "Rent a car: submit a request"
@@ -973,6 +985,24 @@
     },
     "communityApply": {
       "title": "Apply to open a community"
+    },
+    "bizOfflineApply": {
+      "title": "Apply: my offline business"
+    },
+    "bizOnlineApply": {
+      "title": "Apply: my online business"
+    },
+    "partnerShop": {
+      "title": "Add a store: apply"
+    },
+    "partnerWarehouse": {
+      "title": "Add a warehouse: apply"
+    },
+    "deliveryRequest": {
+      "title": "Leave a delivery request"
+    },
+    "pickProperty": {
+      "title": "Leave a property search request"
     }
   },
   "fld": {
@@ -1116,7 +1146,24 @@
     "want": "What you want to do",
     "wishes": "Wishes",
     "witnesses": "Witnesses / confirmation",
-    "regDocNumber": "Registration / permit document number"
+    "regDocNumber": "Registration / permit document number",
+    "social": "Social networks",
+    "coverage": "Countries you serve (or “all countries”)",
+    "weight": "Weight, kg",
+    "size": "Volume / dimensions",
+    "yearFrom": "Year from",
+    "yearTo": "Year to",
+    "mileage": "Mileage up to, km",
+    "rooms": "Rooms",
+    "gearbox": "Transmission",
+    "fuelType": "Fuel type",
+    "bodyKind": "Body type",
+    "cargoKind": "What is inside",
+    "tempMode": "Transport temperature",
+    "propDeal": "What you need",
+    "propKind": "Property type",
+    "marketKind": "New / resale",
+    "bizCat": "Business categories (up to 3)"
   },
   "fopt": {
     "location": {
@@ -1262,6 +1309,58 @@
       "preferential": "Preferential",
       "rent": "Rent",
       "buy": "Purchase"
+    },
+    "gearbox": {
+      "any": "Any",
+      "manual": "Manual",
+      "automatic": "Automatic"
+    },
+    "fuelType": {
+      "any": "Any",
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "gas": "Gas",
+      "hybrid": "Hybrid",
+      "electric": "Electric"
+    },
+    "bodyKind": {
+      "any": "Any",
+      "sedan": "Sedan",
+      "hatchback": "Hatchback",
+      "wagon": "Wagon",
+      "suv": "SUV",
+      "minivan": "Minivan",
+      "coupe": "Coupe",
+      "pickup": "Pickup"
+    },
+    "cargoKind": {
+      "food": "Food",
+      "things": "Belongings",
+      "documents": "Documents",
+      "other": "Other"
+    },
+    "tempMode": {
+      "none": "No limits",
+      "cool": "Cooled",
+      "frozen": "Frozen",
+      "warm": "Warm"
+    },
+    "propDeal": {
+      "buy": "Buy",
+      "rent": "Rent"
+    },
+    "propKind": {
+      "apartment": "Apartment",
+      "house": "House / cottage",
+      "land": "Land",
+      "commercial": "Commercial",
+      "garage": "Garage",
+      "any": "Any"
+    },
+    "marketKind": {
+      "any": "Any",
+      "primary": "New build",
+      "secondary": "Resale"
     }
   },
   "fh": {

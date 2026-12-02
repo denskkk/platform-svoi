@@ -27,7 +27,6 @@ export function SectionActions({ projectSlug, acts, label }: { projectSlug: stri
       {open === 'mine' && <MyRequests projectSlug={projectSlug} />}
       {open && open !== 'mine' && (
         <div className="space-y-2">
-          <p className="rounded-xl bg-black/30 backdrop-blur text-sm font-semibold text-white px-3 py-2">{t(`projects.f.${open}.title`)}: {label}</p>
           <FieldsForm key={open} projectSlug={projectSlug} formId={open} label={label} onSent={() => setOpen(null)} />
         </div>
       )}

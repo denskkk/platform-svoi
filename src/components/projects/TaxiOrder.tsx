@@ -11,7 +11,7 @@ const inputCls = 'w-full rounded-xl border border-neutral-300 bg-white px-3 py-2
 /** Замовлення таксі: звідки/куди (адреса або геолокація), карта OpenStreetMap, вибір водія. Якщо в місті ще не працює — підписка на запуск. */
 export interface TaxiOrderProps {
   /** Який блок форми виділено: за папкою «Замовити таксі» */
-  variant?: 'now' | 'scheduled' | 'address' | 'class' | 'wishes';
+  variant?: 'now' | 'scheduled' | 'address' | 'class' | 'wishes' | 'full';
   /** Трансфер / спецперевезення (папка «Трансфери») */
   ride?: 'airport' | 'station' | 'intercity' | 'international' | 'group' | 'special';
 }
@@ -27,9 +27,9 @@ export function TaxiOrder({ variant = 'now', ride }: TaxiOrderProps = {}) {
   const [carClass, setCarClass] = useState(ride === 'group' ? 'minivan' : 'economy');
   const [wishes, setWishes] = useState('');
   const [passengers, setPassengers] = useState('1');
-  const showWhen = variant === 'scheduled' || !!ride;
-  const showClass = variant === 'class' || !!ride;
-  const showWishes = variant === 'wishes' || ride === 'special' || ride === 'group';
+  const showWhen = variant === 'scheduled' || variant === 'full' || !!ride;
+  const showClass = variant === 'class' || variant === 'full' || !!ride;
+  const showWishes = variant === 'wishes' || variant === 'full' || ride === 'special' || ride === 'group';
   const showPassengers = ride === 'group';
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);

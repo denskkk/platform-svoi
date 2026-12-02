@@ -103,9 +103,16 @@ export default function ProjectPage() {
   return (
     <div className="min-h-screen bg-space-800" style={project ? (project.bannerUrl ? { backgroundImage: `linear-gradient(to bottom, rgba(10,31,68,.55), rgba(10,31,68,.85)), url(${project.bannerUrl})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' } : projectWallpaper(project.slug)) : undefined}>
       <div className="mx-auto w-full max-w-3xl px-3 sm:px-6 pt-4 pb-28 md:pb-12 space-y-4">
-        <Link href="/projects" className="inline-flex items-center gap-2 rounded-full bg-black/30 backdrop-blur text-sm font-semibold text-white px-3 py-1.5 hover:bg-black/40">
-          <ArrowLeft className="w-4 h-4" /> {t('projects.back')}
-        </Link>
+        {/* Одна стрілка «Назад»: у папці веде на рівень вище, а не одразу до проєкту/списку */}
+        {folderPath ? (
+          <button type="button" onClick={() => openFolder(parentOf(folderPath))} className="inline-flex items-center gap-2 rounded-full bg-black/30 backdrop-blur text-sm font-semibold text-white px-3 py-1.5 hover:bg-black/40">
+            <ArrowLeft className="w-4 h-4" /> {t('cabinet.foldersUi.back')}
+          </button>
+        ) : (
+          <Link href="/projects" className="inline-flex items-center gap-2 rounded-full bg-black/30 backdrop-blur text-sm font-semibold text-white px-3 py-1.5 hover:bg-black/40">
+            <ArrowLeft className="w-4 h-4" /> {t('projects.back')}
+          </Link>
+        )}
 
         {state === 'loading' && <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-neutral-400" /></div>}
         {state === 'missing' && <div className="bg-white rounded-2xl border border-neutral-200 p-6 text-center text-neutral-600">{t('projects.notFound')}</div>}
@@ -137,11 +144,6 @@ export default function ProjectPage() {
                         </div>
                       )}
                       {!found && INTRO_SLUGS.indexOf(project.slug) !== -1 && <p className="rounded-2xl bg-black/30 backdrop-blur text-sm text-white p-3 whitespace-pre-line">{t(`projects.${nsOf(project.slug)}.intro`)}</p>}
-                      {found && (
-                        <button type="button" onClick={() => openFolder(parentOf(folderPath))} className="inline-flex items-center gap-2 rounded-full bg-white/90 text-sm font-semibold text-neutral-800 px-3 py-1.5">
-                          <ArrowLeft className="w-4 h-4" /> {t('cabinet.foldersUi.back')}
-                        </button>
-                      )}
                       {found && textAt('desc', project.slug, folderPath) && <p className="rounded-2xl bg-white/90 text-sm text-neutral-800 p-3 whitespace-pre-line">{textAt('desc', project.slug, folderPath)}</p>}
                       <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {(list || []).map((f) => {
@@ -169,11 +171,6 @@ export default function ProjectPage() {
                 }
                 return (
                   <div className="space-y-3">
-                    {found && (
-                      <button type="button" onClick={() => openFolder(parentOf(folderPath))} className="inline-flex items-center gap-2 rounded-full bg-white/90 text-sm font-semibold text-neutral-800 px-3 py-1.5">
-                        <ArrowLeft className="w-4 h-4" /> {t('cabinet.foldersUi.back')} · {t(found.folder.labelKey)}
-                      </button>
-                    )}
                     {found && textAt('desc', project.slug, folderPath) && <p className="rounded-2xl bg-white/90 text-sm text-neutral-800 p-3 whitespace-pre-line">{textAt('desc', project.slug, folderPath)}</p>}
                     {found?.folder.kind && <KindLeaf project={project.slug} node={found.folder} path={folderPath || ''} />}
                     {found?.folder.kind ? null : (<>

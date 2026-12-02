@@ -109,6 +109,8 @@ const S_EARN = std('earn', '💼');
 const S_REP = std('rep', '🌍', 'repapply:open');
 const S_TEAM = std('team', '👥', 'repapply:open');
 const S_PARTNER = stdFx('partner', '🤝', 'partnerApply');
+/** «Стати представником або приєднатися до команди» — одна папка з двома заявками (замість двох окремих) */
+const S_JOIN: Spec = { key: 'join', icon: '🌍', lk: 'projects.std.join', kids: [S_REP, S_TEAM] };
 const S_NEWS = std('news', '📰');
 const S_INVITE: Spec = { key: 'invite', icon: '📨', href: '/menu/qr', lk: 'projects.std.invite' };
 /** Звернення: пропозиція / скарга (з фото) / питання */
@@ -120,7 +122,7 @@ const F_DIRECTION = fb('direction', '🚀', 'suggestion', 'projects.std.directio
 const F_SUPPORT: Spec = { key: 'support', icon: '🛟', kind: 'form:consult', lk: 'projects.std.support' };
 
 /** Типові кнопки каталогу спеціалістів: заявка + приєднання до команди */
-const SPEC = (key: string, icon: string, acts: string[] = ['consult', 'join'], extra?: Partial<Spec>): Spec => leaf(key, icon, { business: true, acts, ...extra });
+const SPEC = (key: string, icon: string, acts: string[] = ['join'], extra?: Partial<Spec>): Spec => leaf(key, icon, { business: true, acts, ...extra });
 
 // ——— «Клуби за інтересами»: однакова структура кожного клубу (країни, дошка, магазин, блогери, курси, події, спеціалісти, команда) ———
 const CLUB_LIST: Array<[string, string]> = [['hunting', '🦌'], ['fishing', '🎣'], ['pets', '🐾'], ['auto', '🚗'], ['moto', '🏍️'], ['bike', '🚴'], ['knitting', '🧶'], ['cooking', '🍳'], ['pastry', '🎂']];
@@ -203,6 +205,7 @@ const SPECS: Record<string, Spec[]> = {
       leaf('garages', '🚗', { derive: { dealType: 'rent', propertyType: 'garage' } }),
       leaf('short', '🗓️', { derive: { dealType: 'rent', rentTerm: 'short' } }),
     ] },
+    fx('pick', '🔍', 'pickProperty'),
     { key: 'home', icon: '🛋️', kids: [leaf('sell', '💰'), leaf('free', '🎁'), leaf('moving', '🚚')] },
     { key: 'info', icon: 'ℹ️', kids: [view('about', '🏠', 'info'), view('how', '⚙️', 'info'), apply('earn', '💼'), apply('rep', '🌍'), view('partner', '🤝', 'formp:request'), view('invite', '📨', 'formp:request'), view('news', '📰', 'info')] },
     { key: 'feedback', icon: '💬', kids: [view('suggest', '💡', 'forma:suggestion'), view('complaint', '📣', 'forma:complaint'), view('dishonest', '🚫', 'forma:complaint'), view('performer', '🧰', 'forma:complaint'), view('review', '⭐', 'forma:suggestion'), view('direction', '🚀', 'forma:suggestion')] },
@@ -213,10 +216,9 @@ const SPECS: Record<string, Spec[]> = {
     leaf('vacancies', '💼', { derive: { jobKind: 'vacancy' }, drill: ['country', 'region'] }),
     { key: 'apply', icon: '📝', kids: [
       fx('request', '📝', 'jobSeeker'),
-      leaf('candidates', '🔎', { derive: { jobKind: 'resume' }, drill: ['country', 'region'] }),
       view('mine', '🗂️', 'mine:request'),
     ] },
-    INFO([S_ABOUT, S_HOW, S_EARN, S_REP, S_TEAM, S_PARTNER, { key: 'inviteEmployer', icon: '🏢', href: '/menu/qr', lk: 'projects.std.inviteEmployer' }, S_NEWS]),
+    INFO([S_ABOUT, S_HOW, S_EARN, S_JOIN, S_PARTNER, { key: 'inviteEmployer', icon: '🏢', href: '/menu/qr', lk: 'projects.std.inviteEmployer' }, S_NEWS]),
     FEEDBACK([F_SUGGEST, fb('complaintVacancy', '📣', 'complaint'), fb('dishonest', '🚫', 'complaint'), fb('problem', '⚠️', 'complaint'), F_REVIEW, F_DIRECTION]),
   ],
 
@@ -234,7 +236,7 @@ const SPECS: Record<string, Spec[]> = {
       leaf('tools', '🔧', { business: true, directory: true, acts: ['shopApply'] }),
       leaf('other', '📦', { business: true, directory: true, acts: ['shopApply'] }),
     ] },
-    INFO([S_ABOUT, S_HOW, S_EARN, S_REP, S_TEAM, S_PARTNER, S_NEWS]),
+    INFO([S_ABOUT, S_HOW, S_EARN, S_JOIN, S_PARTNER, S_NEWS]),
     FEEDBACK([F_SUGGEST, fb('complaintAd', '📣', 'complaint'), fb('complaintRent', '🔑', 'complaint'), fb('dishonest', '🚫', 'complaint'), fb('complaintShop', '🛒', 'complaint'), fb('orderProblem', '📦', 'complaint'), F_REVIEW, F_DIRECTION]),
   ],
 
@@ -245,12 +247,12 @@ const SPECS: Record<string, Spec[]> = {
     { key: 'chemistry', icon: '🧴', kids: [leaf('laundry', '🧺', { business: true }), leaf('dishes', '🍽️', { business: true }), leaf('cleaning', '🧽', { business: true }), leaf('bathroom', '🚿', { business: true }), leaf('soap', '🧼', { business: true }), leaf('shampoo', '🧴', { business: true }), leaf('deodorants', '🌸', { business: true }), leaf('cosmetics', '💄', { business: true }), leaf('paper', '🧻', { business: true }), leaf('home', '🏠', { business: true }), fx('addDept', '➕', 'addDept', 'projects.std.addDept')] },
     { key: 'souvenirs', icon: '🎁', kids: [leaf('symbols', '🇺🇦', { business: true }), leaf('themed', '🎎', { business: true }), leaf('embroidery', '👘', { business: true }), leaf('handmade', '🧵', { business: true }), leaf('ceramics', '🏺', { business: true }), leaf('giftsets', '🎀', { business: true }), leaf('magnets', '🧲', { business: true }), leaf('jewelry', '💍', { business: true }), leaf('decor', '🕯️', { business: true }), fx('addDept', '➕', 'addDept', 'projects.std.addDept')] },
     { key: 'electro', icon: '🔌', kids: [leaf('appliances', '🔌', { business: true }), leaf('kitchen', '🍳', { business: true }), leaf('tv', '📺', { business: true }), leaf('phones', '📱', { business: true }), leaf('computers', '💻', { business: true }), leaf('lighting', '💡', { business: true }), leaf('cables', '🔗', { business: true }), leaf('sockets', '🔘', { business: true }), leaf('powertools', '🔧', { business: true }), leaf('batteries', '🔋', { business: true }), leaf('repair', '🛠️', { business: true }), fx('addDept', '➕', 'addDept', 'projects.std.addDept')] },
-    { key: 'delivery', icon: '🚚', kids: [leaf('fromUa', '🚚', { business: true, acts: ['carrierAdd'] }), leaf('europe', '🚛', { business: true, acts: ['carrierAdd'] }), leaf('request', '📮')] },
+    { key: 'delivery', icon: '🚚', kids: [leaf('fromUa', '🚚', { business: true, acts: ['carrierAdd'] }), leaf('europe', '🚛', { business: true, acts: ['carrierAdd'] }), fx('request', '📮', 'deliveryRequest')] },
     { key: 'abroad', icon: '🌍', kids: [
-      leaf('stores', '🏪', { business: true, drill: ['country', 'region', 'city'], acts: ['partnerStore'] }),
-      leaf('warehouses', '🏭', { business: true, drill: ['country', 'region', 'city'], acts: ['partnerStore'] }),
+      leaf('stores', '🏪', { business: true, drill: ['country', 'region', 'city'], acts: ['partnerShop'] }),
+      leaf('warehouses', '🏭', { business: true, drill: ['country', 'region', 'city'], acts: ['partnerWarehouse'] }),
     ] },
-    INFO([S_ABOUT, S_HOW, S_EARN, S_REP, S_TEAM, S_PARTNER, S_NEWS]),
+    INFO([S_ABOUT, S_HOW, S_EARN, S_JOIN, S_PARTNER, S_NEWS]),
     FEEDBACK([fb('suggest', '💡', 'suggestion', 'projects.std.suggest'), fb('complaintShop', '🛒', 'complaint'), fb('complaintGoods', '📦', 'complaint'), fb('delivery', '🚚', 'complaint'), fb('complaintCarrier', '🏭', 'complaint'), F_REVIEW, F_DIRECTION]),
     fx('addSection', '➕', 'addSection'),
   ],
@@ -259,10 +261,11 @@ const SPECS: Record<string, Spec[]> = {
   health: [
     { key: 'doctors', icon: '🩺', kids: [SPEC('family', '👨‍⚕️'), SPEC('therapist', '🧑‍⚕️'), SPEC('pediatrician', '👶'), SPEC('dermatologist', '🧴'), SPEC('allergist', '🤧'), SPEC('other', '🏥'), fx('newDirection', '➕', 'newDirection', 'projects.std.newDirection')] },
     { key: 'nutrition', icon: '🥗', kids: [SPEC('dietitian', '🥗'), SPEC('sportNutrition', '💪'), SPEC('healthyEating', '🍎'), SPEC('childNutrition', '🍼'), fx('newDirection', '➕', 'newDirection', 'projects.std.newDirection')] },
-    { key: 'sport', icon: '🏋️', kids: [SPEC('personal', '🎯', ['training', 'join']), SPEC('fitness', '🏋️', ['training', 'join']), SPEC('yoga', '🧘', ['training', 'join']), SPEC('other', '🤸', ['training', 'join']), fx('newDirection', '➕', 'newDirection', 'projects.std.newDirection')] },
+    { key: 'sport', icon: '🏋️', kids: [SPEC('personal', '🎯', ['join']), SPEC('fitness', '🏋️', ['join']), SPEC('yoga', '🧘', ['join']), SPEC('other', '🤸', ['join']), fx('newDirection', '➕', 'newDirection', 'projects.std.newDirection')] },
     { key: 'psychology', icon: '🧠', kids: [SPEC('psychologists', '🧠'), SPEC('psychotherapists', '🛋️'), SPEC('family', '👪'), SPEC('child', '🧸'), SPEC('teen', '🧑‍🎓'), SPEC('sexologists', '❤️'), SPEC('addiction', '🆘'), SPEC('sleep', '😴'), SPEC('stress', '🌿'), fx('newDirection', '➕', 'newDirection', 'projects.std.newDirection')] },
-    { key: 'recovery', icon: '🦽', kids: [SPEC('masseurs', '💆', ['service', 'join'], { drill: ['country', 'city'] }), SPEC('injury', '🩹', ['service', 'join'], { drill: ['country', 'city'] }), SPEC('speech', '🗣️', ['consult', 'join']), fx('newDirection', '➕', 'newDirection', 'projects.std.newDirection')] },
-    { key: 'motherChild', icon: '🤰', kids: [SPEC('lactation', '🍼'), SPEC('birthPrep', '🤰'), SPEC('childMassage', '👶', ['service', 'join'], { drill: ['country', 'city'] }), SPEC('childRehab', '🧒', ['service', 'join'], { drill: ['country', 'city'] }), SPEC('childSpeech', '🗣️'), fx('newDirection', '➕', 'newDirection', 'projects.std.newDirection')] },
+    { key: 'recovery', icon: '🦽', kids: [SPEC('masseurs', '💆', ['join'], { drill: ['country', 'city'] }), SPEC('injury', '🩹', ['join'], { drill: ['country', 'city'] }), SPEC('speech', '🗣️', ['consult', 'join']), fx('newDirection', '➕', 'newDirection', 'projects.std.newDirection')] },
+    { key: 'motherChild', icon: '🤰', kids: [SPEC('lactation', '🍼'), SPEC('birthPrep', '🤰'), SPEC('childMassage', '👶', ['join'], { drill: ['country', 'city'] }), SPEC('childRehab', '🧒', ['join'], { drill: ['country', 'city'] }), SPEC('childSpeech', '🗣️'), fx('newDirection', '➕', 'newDirection', 'projects.std.newDirection')] },
+    leaf('teachers', '🎓', { business: true, acts: ['join'], drill: ['country', 'city'] }),
     { key: 'shops', icon: '🛍️', kids: [
       leaf('sportFood', '💪', { business: true, directory: true, acts: ['shopApply'] }),
       leaf('healthyFood', '🍎', { business: true, directory: true, acts: ['shopApply'] }),
@@ -300,7 +303,7 @@ const SPECS: Record<string, Spec[]> = {
       leaf('powerTools', '🔧', { acts: ['rentRequest'] }), leaf('garden', '🌱', { acts: ['rentRequest'] }), leaf('washers', '🚿', { acts: ['rentRequest'] }), leaf('building', '🏗️', { acts: ['rentRequest'] }),
       leaf('trailers', '🚛', { acts: ['rentRequest'] }), leaf('generators', '🔋', { acts: ['rentRequest'] }), leaf('repair', '🪛', { acts: ['rentRequest'] }), leaf('other', '📦', { acts: ['rentRequest'] }),
     ] },
-    INFO([S_ABOUT, S_HOW, S_EARN, S_REP, S_TEAM, S_PARTNER, S_INVITE, S_NEWS]),
+    INFO([S_ABOUT, S_HOW, S_EARN, S_JOIN, S_PARTNER, S_INVITE, S_NEWS]),
     FEEDBACK([F_SUGGEST, fb('complaintMaster', '📣', 'complaint'), fb('rentProblem', '🧰', 'complaint'), fb('dishonest', '🚫', 'complaint'), F_REVIEW, F_DIRECTION]),
   ],
 
@@ -323,7 +326,7 @@ const SPECS: Record<string, Spec[]> = {
     { key: 'specialists', icon: '🧑‍💼', kids: [SPEC('accounting', '🧮', ['serviceRequest', 'becomeSpecialist']), SPEC('legal', '⚖️', ['serviceRequest', 'becomeSpecialist']), SPEC('it', '💻', ['serviceRequest', 'becomeSpecialist']), SPEC('sales', '📈', ['serviceRequest', 'becomeSpecialist']), SPEC('hr', '🤝', ['serviceRequest', 'becomeSpecialist']), SPEC('logistics', '🚚', ['serviceRequest', 'becomeSpecialist']), SPEC('admin', '🗂️', ['serviceRequest', 'becomeSpecialist']), fx('addService', '➕', 'newDirection', 'projects.std.newDirection')] },
     leaf('partners', '🤝', { drill: ['country'], acts: ['partnerSearch', 'marketSearch'] }),
     { key: 'projects', icon: '🧩', kids: [proj('jobs', '💼', 'jobs'), proj('export', '🚢', 'export-alliance'), proj('china', '📦', 'china'), proj('shops', '🛍️', 'shops'), { key: 'others', icon: '🧩', href: '/projects' }, fx('help', '🆘', 'bizHelp')] },
-    INFO([S_ABOUT, S_HOW, S_EARN, S_REP, S_TEAM, S_PARTNER, S_NEWS]),
+    INFO([S_ABOUT, S_HOW, S_EARN, S_JOIN, S_PARTNER, S_NEWS]),
     FEEDBACK([F_SUGGEST, F_REVIEW, F_COMPLAINT, fb('partnership', '🤝', 'suggestion'), F_SUPPORT]),
   ],
 
@@ -443,9 +446,10 @@ const SPECS: Record<string, Spec[]> = {
 
   // «Таксі для своїх»: 8 основних папок за ТЗ замовника. Екрани: order:* — форма замовлення, ride:* — трансфер, form:* — звернення, info — довідка, trips — мої запити
   taxi: [
-    { key: 'order', icon: '🚕', kids: [view('now', '⚡', 'order:now'), view('scheduled', '🗓️', 'order:scheduled'), view('address', '📍', 'order:address'), view('class', '🚘', 'order:class'), view('wishes', '📝', 'order:wishes')] },
-    { key: 'driver', icon: '🧑‍✈️', kids: [apply('register', '🪪'), view('docs', '📄', 'form:request'), view('car', '🚗', 'form:request'), view('requirements', '✅', 'info:apply'), view('cabinet', '🗂️', 'info:apply'), view('trips', '🧾', 'trips'), view('income', '💵', 'info')] },
-    { key: 'team', icon: '👥', kids: [apply('create', '🏙️'), apply('region', '🗺️'), apply('country', '🌍'), { key: 'invite', icon: '📨', href: '/menu/qr' }, view('partners', '🤝', 'form:request'), apply('network', '🌐')] },
+    // Замовлення — один екран, як у Bolt/Uber: адреси на карті, клас авто, побажання
+    view('order', '🚕', 'order:full'),
+    // Команда й водії — одна папка з двома заявками: розбудувати осередок у своєму місті / стати водієм (з авто чи без)
+    { key: 'team', icon: '👥', kids: [apply('create', '🏙️'), apply('register', '🪪'), { key: 'invite', icon: '📨', href: '/menu/qr' }] },
     { key: 'transfers', icon: '✈️', kids: [view('airport', '🛫', 'ride:airport'), view('station', '🚆', 'ride:station'), view('intercity', '🛣️', 'ride:intercity'), view('international', '🌍', 'ride:international'), view('group', '🚐', 'ride:group'), view('special', '♿', 'ride:special')] },
     { key: 'info', icon: 'ℹ️', kids: [view('about', '🚕', 'info'), view('how', '⚙️', 'info'), view('drivers', '🧑‍✈️', 'info:apply'), view('partner', '💼', 'info:apply'), view('regions', '🏙️', 'info:apply'), view('terms', '📃', 'info'), view('news', '📰', 'info')] },
     { key: 'help', icon: '🛟', kids: [view('passengers', '🙋', 'form:request'), view('drivers', '🧑‍✈️', 'form:request'), view('ordering', '🧾', 'form:request'), view('trip', '⚠️', 'form:request'), view('cancel', '↩️', 'form:request'), view('lost', '🎒', 'form:request'), view('faq', '❓', 'form:consult')] },
@@ -475,7 +479,7 @@ const SPECS: Record<string, Spec[]> = {
     { key: 'experts', icon: '🧑‍🔬', kids: [
       { key: 'appraisers', icon: '⚖️', kids: antPeople(['appraisalRequest', 'join'], ['antiques', 'coins', 'jewelry', 'metals', 'paintings', 'watches', 'furniture', 'porcelain', 'books', 'collections', 'other'], 'newDirection') },
       { key: 'authors', icon: '🔎', kids: antPeople(['consult', 'join'], ['art', 'antique', 'historical', 'numismatics', 'phaleristics', 'jewelry', 'watches', 'furniture', 'books', 'authenticity', 'other'], 'newDirection') },
-      { key: 'masters', icon: '🛠️', kids: antPeople(['service', 'join'], ['paintingRestorers', 'furnitureRestorers', 'antiqueRestorers', 'watchRepair', 'jewelers', 'care', 'storage', 'photographers', 'other'], 'newSpecialty') },
+      { key: 'masters', icon: '🛠️', kids: antPeople(['join'], ['paintingRestorers', 'furnitureRestorers', 'antiqueRestorers', 'watchRepair', 'jewelers', 'care', 'storage', 'photographers', 'other'], 'newSpecialty') },
       fx('newDirection', '➕', 'newDirection'),
     ] },
     INFO([S_ABOUT, S_HOW, S_EARN, S_PARTNER, S_TEAM, S_NEWS]),
@@ -871,6 +875,14 @@ const SPECS: Record<string, Spec[]> = {
     ] },
   ],
   'consumer-platform': [
+    // Бізнес офлайн: країна → область → місто (папки створюються самі з оголошень) → категорії; подача заявки адміністратору
+    leaf('offline', '🏪', { drill: GEO, acts: ['bizOfflineApply'] }),
+    // Бізнес онлайн: Україна / країни Євросоюзу / інші країни
+    { key: 'online', icon: '💻', kids: [
+      leaf('ua', '🇺🇦', { acts: ['bizOnlineApply'] }),
+      leaf('eu', '🇪🇺', { acts: ['bizOnlineApply'] }),
+      leaf('other', '🌍', { acts: ['bizOnlineApply'] }),
+    ] },
     { key: 'earn', icon: '🚀', kids: [
       { key: 'active', icon: '✅', kids: [
         { key: 'step1', icon: '📝', kind: 'info' },
@@ -1117,7 +1129,7 @@ const SPECS: Record<string, Spec[]> = {
   trade: [
     leaf('producers', '🏭', { acts: ['tradeProducer!'] }),
     { key: 'organizers', icon: '🎪', kids: [leaf('self', '🎪', { acts: ['organizerSelf!'] }), leaf('member', '🤝', { acts: ['organizerMember!'] }), leaf('venue', '🏛️', { acts: ['organizerVenue!'] })] },
-    INFO([S_ABOUT, S_HOW, S_EARN, S_REP, S_TEAM, S_PARTNER, S_NEWS]),
+    INFO([S_ABOUT, S_HOW, S_EARN, S_JOIN, S_PARTNER, S_NEWS]),
     FEEDBACK([F_SUGGEST, F_DIRECTION, F_COMPLAINT, fb('organizerProblem', '🎪', 'complaint'), fb('producerProblem', '🏭', 'complaint'), F_REVIEW, fb('other', '❓', 'suggestion')]),
   ],
 };

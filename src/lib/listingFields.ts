@@ -215,6 +215,10 @@ export const LISTING_FIELDS: Record<string, ListingField[]> = {
     { key: 'adKind', type: 'select', options: ['offer', 'request'], filter: 'select' },
     { key: 'country', type: 'text', maxLength: 60, filter: 'text' },
     { key: 'region', type: 'text', maxLength: 100, filter: 'text' },
+    { key: 'address', type: 'text', maxLength: 150 },
+    { key: 'bizCategories', type: 'text', maxLength: 150, filter: 'text' },
+    { key: 'coverage', type: 'text', maxLength: 150, filter: 'text' },
+    { key: 'socials', type: 'text', maxLength: 200 },
   ],
   'comfort-home': [
     { key: 'adKind', type: 'select', options: ['offer', 'request'], filter: 'select' },
@@ -669,8 +673,14 @@ const SECTION_RULES: Record<string, Record<string, Partial<ListingField>>> = {
     routes: { sections: ['pets_travel_transport'] },
     organizer: { sections: ids('pets', 'pets_support_') }, goalAmount: { sections: ids('pets', 'pets_support_') }, reportUrl: { sections: ids('pets', 'pets_support_') },
   },
+  'consumer-platform': {
+    address: { sections: ['consumer_platform_offline'] }, bizCategories: { sections: ['consumer_platform_offline', 'consumer_platform_online_ua', 'consumer_platform_online_eu', 'consumer_platform_online_other'] },
+    coverage: { sections: ['consumer_platform_online_ua', 'consumer_platform_online_eu', 'consumer_platform_online_other'] },
+    socials: { sections: ['consumer_platform_offline', 'consumer_platform_online_ua', 'consumer_platform_online_eu', 'consumer_platform_online_other'] },
+  },
   'helper-hour': {
-    experience: { sections: HH_ALL }, country: { sections: HH_ALL },
+    // «Стаж» стосується майстрів і виконавців, а не оренди інструментів
+    experience: { sections: HH_ALL.filter((s) => HH_RENT.indexOf(s) === -1) }, country: { sections: HH_ALL },
     tools: { sections: ['helper_hour_job_find'] }, availability: { sections: ['helper_hour_job_find'] },
     desiredDate: { sections: ['helper_hour_job_need'] }, address: { sections: ['helper_hour_job_need'] },
     rentDeposit: { sections: HH_RENT }, deliveryOption: { sections: HH_RENT }, techState: { sections: HH_RENT },

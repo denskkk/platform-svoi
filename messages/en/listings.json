@@ -503,7 +503,11 @@
     "consumer-platform": {
       "adKind": "Type",
       "country": "Country",
-      "region": "Region"
+      "region": "Region",
+      "address": "Address",
+      "bizCategories": "Business categories (up to 3)",
+      "coverage": "Countries you serve",
+      "socials": "Business social networks"
     }
   },
   "options": {
@@ -639,7 +643,7 @@
       "lawyers_advocates": "Lawyer listings",
       "lawyers_cabinet": "Apply and create a lawyer cabinet",
       "lawyers_team": "Teams and representations",
-      "real_estate_sale": "Buy property",
+      "real_estate_sale": "Property for sale",
       "real_estate_rent": "Rent property",
       "real_estate_home": "Everything for the home",
       "real_estate_home_sell": "For sale",
@@ -881,8 +885,8 @@
       "taxi_driver_cabinet": "Driver cabinet",
       "taxi_driver_trips": "My orders and trips",
       "taxi_driver_income": "My income and payouts",
-      "taxi_team": "Build a team and grow the network",
-      "taxi_team_create": "Create a team in your city",
+      "taxi_team": "Team and driver application",
+      "taxi_team_create": "Apply to build your local branch",
       "taxi_team_region": "Become a regional representative",
       "taxi_team_country": "Open the service in your country",
       "taxi_team_invite": "Invite drivers to your team",
@@ -1983,7 +1987,15 @@
       "comfort_home_logHouses_outbuildings": "Outbuildings and cabins",
       "comfort_home_logHouses_logs": "Logs and timber",
       "comfort_home_logHouses_turnkey": "Turnkey construction",
-      "comfort_home_logHouses_makers": "Log-house and gazebo makers"
+      "comfort_home_logHouses_makers": "Log-house and gazebo makers",
+      "consumer_platform_offline": "Offline business",
+      "consumer_platform_online": "Online business",
+      "consumer_platform_online_ua": "Ukraine",
+      "consumer_platform_online_eu": "European Union countries",
+      "consumer_platform_online_other": "Other countries",
+      "real_estate_pick": "Property search requests",
+      "health_teachers": "Specialists who teach",
+      "taxi_team_register": "Driver application (with or without a car)"
     },
     "rentPeriod": {
       "month": "Per month",
