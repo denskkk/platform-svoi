@@ -12,6 +12,7 @@ import { requireAuthWithPermission } from '@/lib/api-middleware';
 import { getApiT } from '@/i18n/server';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { isBlockedBetween } from '@/lib/blocks';
+import { isAllowedByOwner, businessAcceptsMessages } from '@/lib/userSettings';
 
 // GET - Отримати повідомлення
 export async function GET(request: NextRequest) {
@@ -117,9 +118,11 @@ export async function POST(request: NextRequest) {
     if (auth.error) return auth.error;
 
     const body = await request.json();
-    const { receiverId, text } = body;
+    // Приймаємо і `text` (старі клієнти: реакції на історії, запити в оголошеннях), і `content`
+    const receiverId = body.receiverId;
+    const text = body.text ?? body.content;
 
-    if (!receiverId || !text) {
+    if (!receiverId || typeof text !== "string" || !text.trim()) {
       return NextResponse.json(
         { error: t('api.chat.recipientAndTextRequired') },
         { status: 400 }
@@ -136,11 +139,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: t('api.feed.blocked') }, { status: 403 });
     }
 
+    const me = Number(auth.user.userId);
+    const other = Number(receiverId);
+    if (me === other) return NextResponse.json({ error: t('api.chat.selfConversation') }, { status: 400 });
+    if (!(await isAllowedByOwner(other, me, 'messages')) || !(await businessAcceptsMessages(other))) {
+      return NextResponse.json({ error: t('api.chat.messagesRestricted') }, { status: 403 });
+    }
+
+    // Повідомлення завжди належить діалогу (conversationId обов'язковий у схемі): знаходимо або створюємо
+    const [user1Id, user2Id] = me < other ? [me, other] : [other, me];
+    const conversation = (await prisma.conversation.findFirst({ where: { user1Id, user2Id } }))
+      || (await prisma.conversation.create({ data: { user1Id, user2Id } }));
+
     const message = await prisma.message.create({
       data: {
-        senderId: auth.user.userId,
-        receiverId: Number(receiverId),
-        text,
+        conversationId: conversation.id,
+        senderId: me,
+        receiverId: other,
+        content: text.trim(),
       },
       include: {
         sender: {
@@ -161,6 +177,8 @@ export async function POST(request: NextRequest) {
         }
       }
     });
+
+    await prisma.conversation.update({ where: { id: conversation.id }, data: { lastMessageAt: new Date() } });
 
     // Створити сповіщення
     await prisma.notification.create({
