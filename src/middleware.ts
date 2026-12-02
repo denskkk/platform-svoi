@@ -83,6 +83,11 @@ export function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith('/api/')) {
     return rateLimitApi(request) ?? NextResponse.next()
   }
+  // Сторінки приймають лише читання. У проєкті немає server actions і HTML-форм із POST, тож такі запити — це боти/сканери;
+  // без цього Next намагається розібрати їхнє тіло як FormData і сипле «Failed to parse body as FormData» у лог.
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
+    return new NextResponse(null, { status: 405, headers: { Allow: 'GET, HEAD, OPTIONS' } })
+  }
   const { pathname, search } = request.nextUrl
   const { locale: prefixLocale, path } = splitLocalePrefix(pathname)
   const isNavigation = request.method === 'GET' || request.method === 'HEAD'
