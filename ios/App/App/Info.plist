@@ -13,7 +13,7 @@
 		<string>en</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Свій&#x2009;для&#x2009;Своїх</string>
+	<string>Sviy dlya Svoih</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
