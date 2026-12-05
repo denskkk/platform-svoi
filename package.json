@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "check:plugins": "node scripts/check-plugins.mjs",
     "cap:sync": "npx cap sync android",
     "cap:sync:ios": "npx cap sync ios",
     "build:mobile": "npm run build && npm run cap:sync",
