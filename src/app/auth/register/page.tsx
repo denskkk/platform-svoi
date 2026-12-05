@@ -93,7 +93,10 @@ export default function RegisterPage() {
         <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-7 text-center space-y-4">
           <CheckCircle2 className="mx-auto h-16 w-16 text-green-500" aria-hidden />
           <h1 className="text-2xl font-bold text-neutral-900">{t('auth.register.simple.doneTitle')}</h1>
-          <p className="text-neutral-700">{t('auth.register.simple.doneText')}</p>
+          <div className="rounded-2xl border-2 border-primary-400 bg-primary-50 p-4 text-left space-y-1.5">
+            <p className="text-xl font-extrabold text-neutral-900">{t('auth.register.simple.nudgeTitle')}</p>
+            <p className="text-base font-semibold text-neutral-800">{t('auth.register.simple.nudgeText')}</p>
+          </div>
           <button type="button" onClick={() => router.push('/profile/edit')} className="w-full rounded-xl bg-primary-500 hover:bg-primary-600 text-neutral-900 text-lg font-bold py-3.5">{t('auth.register.simple.doneComplete')}</button>
           <button type="button" onClick={() => router.push(nextUrl)} className="w-full rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold py-3">{t('auth.register.simple.doneLater')}</button>
         </div>
