@@ -373,6 +373,11 @@
     "hint": "Platform directions: services, trade, clubs and more",
     "titleInterest": "Projects you may like"
   },
+  "businessForYou": {
+    "title": "Businesses for your interests",
+    "hint": "Picked by your interests and city",
+    "hide": "Hide for a week"
+  },
   "listingsStrip": {
     "title": "Classifieds board",
     "hint": "Fresh offers from your own people"
