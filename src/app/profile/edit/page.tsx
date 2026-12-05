@@ -5,6 +5,7 @@ import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useRouter } from 'next/navigation';
 import { User, MapPin, Briefcase, Heart, Camera, Globe } from 'lucide-react';
 import { cities, getCityName } from '@/lib/constants';
+import { COUNTRIES, countryLabel, countryValue } from '@/lib/countries';
 import { useI18n } from '@/i18n/client';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 
@@ -88,6 +89,7 @@ export default function EditProfilePage() {
     childrenCount: '',
     
     // Місце проживання
+    country: '',
     city: '',
     region: '',
     housingType: '',
@@ -247,6 +249,7 @@ export default function EditProfilePage() {
           familyComposition: u.familyComposition || '',
           childrenCount: u.childrenCount ? String(u.childrenCount) : '',
           
+          country: u.country || '',
           city: u.city || '',
           region: u.region || '',
           housingType: u.housingType || '',
@@ -394,6 +397,7 @@ export default function EditProfilePage() {
           middleName: formData.middleName || null,
           lastName: formData.lastName,
           phone: formData.phone || null,
+          country: countryValue(formData.country) || null,
           city: formData.city,
           region: formData.region || null,
           avatarUrl: avatarUrl || null,
@@ -649,20 +653,46 @@ export default function EditProfilePage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium text-neutral-700 mb-2">
+            {t('profileEdit.location.country')}
+          </label>
+          <input
+            type="text"
+            name="country"
+            list="country-options"
+            autoComplete="country-name"
+            value={countryLabel(formData.country, locale)}
+            onChange={handleChange}
+            placeholder={t('profileEdit.location.countryPlaceholder')}
+            className="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          />
+          <datalist id="country-options">
+            {COUNTRIES.map((c) => <option key={c.uk} value={locale === 'uk' ? c.uk : c.en} />)}
+          </datalist>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-neutral-700 mb-2">
             {t('profileEdit.location.city')}
           </label>
-          <select
+          {/* Місто можна вибрати зі списку українських або ввести будь-яке (для інших країн) */}
+          <input
+            type="text"
             name="city"
             required
-            value={formData.city}
-            onChange={handleChange}
+            list="city-options"
+            autoComplete="address-level2"
+            value={locale === 'uk' ? formData.city : getCityName(formData.city, locale)}
+            onChange={(e) => {
+              const typed = e.target.value;
+              const match = cities.find((c) => c.toLowerCase() === typed.trim().toLowerCase() || getCityName(c, locale).toLowerCase() === typed.trim().toLowerCase());
+              setFormData((prev: any) => ({ ...prev, city: match || typed }));
+            }}
+            placeholder={t('profileEdit.location.selectCity')}
             className="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-          >
-            <option value="">{t('profileEdit.location.selectCity')}</option>
-            {cities.map(city => (
-              <option key={city} value={city}>{getCityName(city, locale)}</option>
-            ))}
-          </select>
+          />
+          <datalist id="city-options">
+            {cities.map((c) => <option key={c} value={getCityName(c, locale)} />)}
+          </datalist>
         </div>
 
         <div>

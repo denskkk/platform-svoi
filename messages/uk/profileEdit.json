@@ -55,7 +55,9 @@
   "location": {
     "title": "Місце проживання & Транспорт",
     "city": "Місто *",
-    "selectCity": "Оберіть місто",
+    "country": "Країна",
+      "countryPlaceholder": "Почніть вводити назву країни",
+      "selectCity": "Оберіть місто",
     "region": "Область",
     "housingType": "Тип житла",
     "livingSituation": "Проживання",

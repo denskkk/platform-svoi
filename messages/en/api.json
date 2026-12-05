@@ -84,6 +84,7 @@
     "serviceUnavailable": "Service temporarily unavailable",
     "tooManyRegistrations": "Too many registration attempts. Please try again in an hour.",
     "passwordMin": "Password must be at least {min} characters long",
+    "businessEmailExists": "This email is already registered (possibly as a personal account). A business cabinet is a separate account: use a different address, e.g. name+biz@gmail.com (mail still arrives in the same inbox), or sign in to the existing account.",
     "emailExists": "A user with this email already exists",
     "registerSuccess": "Registration successful!",
     "businessInvalidFormat": "Invalid request format. User and business data are required",
