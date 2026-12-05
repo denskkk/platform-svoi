@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/Footer'
 import { MobileNav } from '@/components/layout/MobileNav'
 import { OpenInAppBanner } from '@/components/layout/OpenInAppBanner'
 import { NativeLinkHandler } from '@/components/layout/NativeLinkHandler'
+import { NativeLock } from '@/components/layout/NativeLock'
 import { ViewportSync } from '@/components/layout/ViewportSync'
 import AdminRedirect from '@/components/AdminRedirect'
 import { ToastProvider } from '@/components/ui/Toast'
@@ -58,6 +59,7 @@ export default function RootLayout({
             <ServiceWorkerRegister />
             <AdminRedirect />
             <NativeLinkHandler />
+            <NativeLock />
             <ViewportSync />
             <OpenInAppBanner />
             <Navbar />
