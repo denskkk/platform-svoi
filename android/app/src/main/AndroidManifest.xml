@@ -35,6 +35,7 @@
                 <data android:scheme="https" android:host="sviydlyasvoih.com.ua" android:pathPrefix="/listings/" />
                 <data android:scheme="https" android:host="sviydlyasvoih.com.ua" android:pathPrefix="/clubs/" />
                 <data android:scheme="https" android:host="sviydlyasvoih.com.ua" android:pathPrefix="/companies/" />
+                <data android:scheme="https" android:host="sviydlyasvoih.com.ua" android:pathPrefix="/invite/" />
             </intent-filter>
 
         </activity>
