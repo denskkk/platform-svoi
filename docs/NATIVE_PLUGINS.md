@@ -19,6 +19,13 @@ bash scripts/install-native-plugins.sh             # потім повний з�
 Якщо `git push` не має прав — виконати `gh auth login` (або налаштувати токен GitHub) і повторити команду `git push`, яку покаже скрипт.
 `--force` не використовується. Перевірка після: `npm run check:plugins`.
 
+## Важливо про iOS (Swift Package Manager)
+iOS-проєкт зібраний на SPM. Плагін **без `Package.swift`** `cap sync` пропускає (попередження `does not have a Package.swift` / `not compatible with SPM`),
+і на iPhone він не працює («plugin is not implemented»). Тому в списку лише плагіни з підтримкою SPM; скрипт підбору перевіряє це сам.
+Не підійшли й вилучені зі списку: `@aparajita/capacitor-biometric-auth@9` (замінено на `@capgo/capacitor-native-biometric@7`) і
+`@capacitor-community/speech-recognition@7` (голосовий ввід — пізніше, окремо). `@capacitor/motion` не має нативного коду (працює через браузерний API), у `cap sync` його немає — це нормально.
+Після кожного `npx cap sync` перевіряти, що **немає** рядків `[warn] ... Package.swift`.
+
 ## Уже прописано в репозиторії (збірка підхопить сама)
 - iOS `Info.plist` + `en/uk InfoPlist.strings`: камера, мікрофон, галерея (читання й збереження), геолокація, Face ID, контакти, рух, розпізнавання мови; фоновий режим `remote-notification`.
 - Android `AndroidManifest.xml`: мережа, вібрація, сповіщення, геолокація, біометрія, контакти (+ камера й мікрофон уже були).
