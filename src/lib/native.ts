@@ -103,9 +103,9 @@ export async function setBadge(count: number): Promise<void> {
 
 /* ---------- Оновлення застосунку ---------- */
 export async function checkAppUpdate(): Promise<{ available: boolean; version?: string; open: () => Promise<void> }> {
-  const none = { available: false, open: async () => undefined };
+  const none: { available: boolean; version?: string; open: () => Promise<void> } = { available: false, open: async () => undefined };
   if (!isNative()) return none;
-  return safe(async () => {
+  return safe<{ available: boolean; version?: string; open: () => Promise<void> }>(async () => {
     const m: any = await import('@capawesome/capacitor-app-update');
     const info = await m.AppUpdate.getAppUpdateInfo();
     const available = info?.updateAvailability === 2; // UPDATE_AVAILABLE
@@ -184,4 +184,45 @@ export async function biometricLogin(reason: string): Promise<{ username: string
 export async function forgetLogin(): Promise<void> {
   if (!isNative()) return;
   await safe(async () => { const m: any = await import('@capgo/capacitor-native-biometric'); await m.NativeBiometric.deleteCredentials({ server: BIO_SERVER }); }, undefined);
+}
+
+/* ---------- Push-сповіщення ---------- */
+const PUSH_KEY = 'svoi_push_token';
+let pushListening = false;
+/**
+ * Просить дозвіл (один раз), реєструє пристрій на сервері й вмикає перехід по тапу на сповіщення.
+ * Викликати лише коли людина увійшла в акаунт.
+ */
+export async function ensurePush(onOpen: (url: string) => void, authHeaders: () => Record<string, string>): Promise<void> {
+  if (!hasPlugin('PushNotifications')) return;
+  await safe(async () => {
+    const m: any = await import('@capacitor/push-notifications');
+    const P = m.PushNotifications;
+    if (!pushListening) {
+      pushListening = true;
+      await P.addListener('registration', async (t: { value: string }) => {
+        try {
+          localStorage.setItem(PUSH_KEY, t.value);
+          await fetch('/api/push/register', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', ...authHeaders() }, body: JSON.stringify({ token: t.value, platform: nativePlatform() }) });
+        } catch { /* спробуємо при наступному запуску */ }
+      });
+      await P.addListener('pushNotificationActionPerformed', (a: any) => {
+        const url = a?.notification?.data?.url;
+        if (typeof url === 'string' && url.startsWith('/')) onOpen(url);
+      });
+    }
+    let perm = await P.checkPermissions();
+    if (perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await P.requestPermissions();
+    if (perm.receive === 'granted') await P.register();
+  }, undefined);
+}
+
+/** Прибрати токен цього пристрою з акаунта (при виході). */
+export async function dropPushToken(authHeaders: () => Record<string, string>): Promise<void> {
+  try {
+    const token = localStorage.getItem(PUSH_KEY);
+    if (!token) return;
+    localStorage.removeItem(PUSH_KEY);
+    await fetch('/api/push/register', { method: 'DELETE', credentials: 'include', headers: { 'content-type': 'application/json', ...authHeaders() }, body: JSON.stringify({ token }) });
+  } catch { /* ignore */ }
 }

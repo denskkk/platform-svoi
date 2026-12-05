@@ -271,6 +271,7 @@ model User {
   postVideos           PostVideo[]
   stories              Story[]
   notificationSetting  NotificationSetting?
+  pushDevices          PushDevice[]
   storyViews           StoryView[]
   referralProgram      ReferralProgram?  @relation("ProgramBusiness")
   dealsAsBusiness      Deal[]  @relation("DealBusiness")
@@ -1767,4 +1768,22 @@ model NegotiationMessage {
 
   @@index([negotiationId, id])
   @@map("negotiation_messages")
+}
+
+// ========================================
+// PUSH: токени пристроїв (additive)
+// ========================================
+model PushDevice {
+  id        Int      @id @default(autoincrement()) @map("push_device_id")
+  userId    Int      @map("user_id")
+  token     String   @unique @db.VarChar(512)
+  platform  String   @db.VarChar(10) // ios | android
+  locale    String?  @db.VarChar(5)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_devices")
 }

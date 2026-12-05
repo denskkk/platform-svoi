@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useI18n } from '@/i18n/client';
 import { authHeaders } from '@/lib/feedClient';
 import { isAppPath, SITE_URL } from '@/lib/appLinks';
-import { checkAppUpdate, haptic, isNative, setBadge } from '@/lib/native';
+import { checkAppUpdate, ensurePush, haptic, isNative, setBadge } from '@/lib/native';
 
 /**
  * Запуск нативних можливостей застосунку: посилання з шарингу, кнопка «назад» (Android), клавіатура, статус-бар,
@@ -18,6 +18,7 @@ export function NativeBoot() {
   const { t } = useI18n();
   const pathRef = useRef(pathname);
   pathRef.current = pathname;
+  const pushAsked = useRef(false);
   const [offline, setOffline] = useState(false);
   const [update, setUpdate] = useState<{ version?: string; open: () => Promise<void> } | null>(null);
 
@@ -86,6 +87,7 @@ export function NativeBoot() {
         const a = n.ok ? Number((await n.json()).unreadCount) || 0 : 0;
         const b = m.ok ? Number((await m.json()).unreadCount) || 0 : 0;
         await setBadge(a + b);
+        if (!pushAsked.current) { pushAsked.current = true; ensurePush((u) => router.push(u), authHeaders); }
       } catch { /* мережа недоступна */ }
     };
     syncBadge();
