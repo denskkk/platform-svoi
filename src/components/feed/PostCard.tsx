@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { FeedPost, authHeaders, jsonHeaders, timeAgo } from '@/lib/feedClient';
 import { PostComments } from './PostComments';
 import { RichText } from './RichText';
+import { nativeShare } from '@/lib/native';
 
 interface Props {
   post: FeedPost;
@@ -86,7 +87,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
   const sharePost = async () => {
     const url = `${window.location.origin}/feed/${post.id}`;
     try {
-      if (navigator.share) { await navigator.share({ title: author.name, url }); return; }
+      if (await nativeShare({ title: author.name, url })) return;
       await navigator.clipboard.writeText(url);
       toast.success(t('feed.post.linkCopied'));
     } catch { /* користувач скасував */ }

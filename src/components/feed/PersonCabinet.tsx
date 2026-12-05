@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { authHeaders, jsonHeaders } from '@/lib/feedClient';
 import { formatRating } from '@/lib/format';
 import { translateEducation } from '@/lib/translations';
+import { nativeShare } from '@/lib/native';
 
 interface Stats { followers: number; following: number; isFollowing: boolean; likes?: number; invited?: number; completedDeals?: number; isActiveParticipant?: boolean }
 
@@ -88,7 +89,7 @@ export function PersonCabinet({ profile, isOwn, currentUser, isFavorite, onToggl
   const share = async () => {
     const url = `${window.location.origin}/profile/${userId}`;
     try {
-      if (navigator.share) { await navigator.share({ title: name, url }); return; }
+      if (await nativeShare({ title: name, url })) return;
       await navigator.clipboard.writeText(url);
       toast.success(t('profile.cabinet.linkCopied'));
     } catch { /* користувач скасував */ }

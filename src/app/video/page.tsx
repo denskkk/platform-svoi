@@ -14,6 +14,7 @@ import { useI18n } from '@/i18n/client';
 import { FeedPost, authHeaders, jsonHeaders, readStoredUser } from '@/lib/feedClient';
 import { cn } from '@/lib/utils';
 import { useGuestGate } from '@/components/ui/GuestGate';
+import { nativeShare } from '@/lib/native';
 
 type Tab = 'all' | 'following' | 'business' | 'live';
 
@@ -113,7 +114,7 @@ export default function VideoPage() {
   const share = useCallback(async (post: FeedPost) => {
     const url = `${window.location.origin}/feed/${post.id}`;
     try {
-      if (navigator.share) { await navigator.share({ title: post.author.name, url }); return; }
+      if (await nativeShare({ title: post.author.name, url })) return;
       await navigator.clipboard.writeText(url);
       toast.success(t('feed.post.linkCopied'));
     } catch { /* скасовано */ }

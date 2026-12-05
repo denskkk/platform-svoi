@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { authHeaders, jsonHeaders, readStoredUser } from '@/lib/feedClient';
 import type { SettingsData } from '@/lib/userSettings';
+import { nativeShare } from '@/lib/native';
 
 type Field =
   | { type: 'toggle'; group: keyof SettingsData; key: string; label: string; hint?: string }
@@ -153,8 +154,7 @@ export default function SettingsSectionPage() {
   const shareProfile = async () => {
     const url = `${window.location.origin}/profile/${me?.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: t('cabinet.settings.shareText'), url });
-      else { await navigator.clipboard.writeText(url); toast.success(t('cabinet.settings.linkCopied')); }
+      if (!(await nativeShare({ title: t('cabinet.settings.shareText'), url }))) { await navigator.clipboard.writeText(url); toast.success(t('cabinet.settings.linkCopied')); }
     } catch { /* вікно «Поділитися» закрито */ }
   };
 

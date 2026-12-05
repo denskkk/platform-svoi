@@ -7,6 +7,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { cn } from '@/lib/utils';
 import { authHeaders, jsonHeaders, readStoredUser } from '@/lib/feedClient';
+import { currentPosition } from '@/lib/native';
 
 interface Application {
   id: number; companyName: string; status: 'pending' | 'approved' | 'rejected';
@@ -78,13 +79,10 @@ export default function BusinessApplyPage() {
       setUploading(null);
     }
   };
-  const locate = () => {
-    if (!navigator.geolocation) { toast.error(t('business.media.noGeo')); return; }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => setForm((f) => ({ ...f, latitude: pos.coords.latitude.toFixed(6), longitude: pos.coords.longitude.toFixed(6) })),
-      () => toast.error(t('business.media.geoDenied')),
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+  const locate = async () => {
+    const pos = await currentPosition();
+    if (!pos) { toast.error(t('business.media.geoDenied')); return; }
+    setForm((f) => ({ ...f, latitude: pos.lat.toFixed(6), longitude: pos.lng.toFixed(6) }));
   };
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
 

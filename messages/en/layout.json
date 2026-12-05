@@ -1,4 +1,10 @@
 {
+  "native": {
+    "offline": "No internet connection.",
+    "updateText": "A new app version {version} is available. Update to get the latest features.",
+    "update": "Update",
+    "later": "Later"
+  },
   "brand": {
     "name": "Sviy dlya Svoikh",
     "logoAlt": "Sviy dlya Svoikh logo",
