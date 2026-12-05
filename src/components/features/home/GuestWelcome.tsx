@@ -19,10 +19,24 @@ export function GuestWelcome() {
   const { status } = useAuthStatus();
   const [langStep, setLangStep] = useState(false);
 
-  useEffect(() => { try { if (!localStorage.getItem(LANG_CHOSEN_KEY)) setLangStep(true); } catch { /* ignore */ } }, []);
-  useEffect(() => { if (status === 'authed') router.replace('/feed'); }, [status, router]);
+  // Вибір мови — лише для тих, хто точно не авторизований; поки статус невідомий, показуємо заставку (без «блимання» екранів у вже зареєстрованих)
+  useEffect(() => {
+    if (status === 'authed') {
+      try { localStorage.setItem(LANG_CHOSEN_KEY, '1'); } catch { /* ignore */ }
+      router.replace('/feed');
+    } else if (status === 'guest' || status === 'unavailable') {
+      try { if (!localStorage.getItem(LANG_CHOSEN_KEY)) setLangStep(true); } catch { /* ignore */ }
+    }
+  }, [status, router]);
 
-  if (status === 'authed') return <div className="fixed inset-0 z-[60] bg-white" aria-hidden />;
+  if (status === 'authed' || status === 'loading') {
+    return (
+      <div className="fixed inset-0 z-[60] bg-white flex items-center justify-center" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon-192.png" alt="" width={88} height={88} className="rounded-3xl" style={{ height: 88, width: 88 }} />
+      </div>
+    );
+  }
   if (langStep) return <div className="fixed inset-0 z-[60] overflow-y-auto bg-white"><LanguageStep onDone={() => setLangStep(false)} /></div>;
 
   const points = [
