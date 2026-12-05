@@ -11,6 +11,7 @@ import { setAuthCookie, setRefreshCookie } from '@/lib/cookies';
 import { createSession } from '@/lib/session';
 import { getApiT } from '@/i18n/server';
 import { newRefCode, normalizeRefCode } from '@/lib/invites';
+import { sendBusinessQuestions } from '@/lib/businessQuestions';
 
 export async function POST(request: NextRequest) {
   const t = getApiT(request);
@@ -255,6 +256,9 @@ export async function POST(request: NextRequest) {
 
       return { user, business };
     });
+
+    // Перше повідомлення від адміністрації із запитаннями для індивідуальної пропозиції
+    await sendBusinessQuestions(result.user.id);
 
     const { token, refreshToken } = await createSession(
       {

@@ -9,6 +9,7 @@ import { requireAuth } from '@/lib/api-middleware';
 import { getApiT } from '@/i18n/server';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { getProject } from '@/lib/projects';
+import { sendBusinessQuestions } from '@/lib/businessQuestions';
 
 export const dynamic = 'force-dynamic';
 
@@ -136,6 +137,7 @@ export async function POST(request: NextRequest) {
         message: 'Адміністратор розгляне заявку й надішле вам докладні запитання. Умови співпраці формулюються індивідуально — на основі ваших відповідей.', // i18n-ignore
         relatedEntityType: 'business_application', relatedEntityId: created.id } });
     } catch (e) { console.error('Business application receipt error:', e); }
+    await sendBusinessQuestions(userId);
     return NextResponse.json({ application: serializeApplication(created), message: t('api.businessApplications.submitted') }, { status: 201 });
   } catch (error) {
     console.error('Create business application error:', error);
