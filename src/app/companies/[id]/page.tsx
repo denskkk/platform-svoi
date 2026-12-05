@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { cn } from '@/lib/utils';
 import { authHeaders, jsonHeaders, readStoredUser } from '@/lib/feedClient';
+import { copyText, nativeShare } from '@/lib/native';
 
 interface Company {
   id: number; name: string; logoUrl: string | null; bannerUrl: string | null; category: string | null; description: string | null; mission: string | null;
@@ -94,7 +95,7 @@ export default function CompanyPage() {
   const share = async () => {
     const url = window.location.href;
     try {
-      if (navigator.share) { await navigator.share({ title: c.name, url }); return; }
+      if (await nativeShare({ title: c.name, url })) return;
       await navigator.clipboard.writeText(url);
       toast.success(t('feed.post.linkCopied'));
     } catch { /* користувач закрив діалог */ }
@@ -104,7 +105,7 @@ export default function CompanyPage() {
   const copyRefLink = async () => {
     if (!me) return;
     const url = `${window.location.origin}/companies/${c.id}?ref=${me.id}`;
-    try { await navigator.clipboard.writeText(url); toast.success(t('deals.linkCopied')); } catch { toast.info(url); }
+    if (await copyText(url)) toast.success(t('deals.linkCopied')); else toast.info(url);
   };
   const sendDeal = async (body: Record<string, unknown>) => {
     if (dealBusy) return;

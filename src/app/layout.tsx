@@ -5,7 +5,7 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { MobileNav } from '@/components/layout/MobileNav'
 import { OpenInAppBanner } from '@/components/layout/OpenInAppBanner'
-import { NativeLinkHandler } from '@/components/layout/NativeLinkHandler'
+import { NativeBoot } from '@/components/layout/NativeBoot'
 import { NativeLock } from '@/components/layout/NativeLock'
 import { ViewportSync } from '@/components/layout/ViewportSync'
 import AdminRedirect from '@/components/AdminRedirect'
@@ -58,7 +58,7 @@ export default function RootLayout({
             <AuthSessionMonitor />
             <ServiceWorkerRegister />
             <AdminRedirect />
-            <NativeLinkHandler />
+            <NativeBoot />
             <NativeLock />
             <ViewportSync />
             <OpenInAppBanner />

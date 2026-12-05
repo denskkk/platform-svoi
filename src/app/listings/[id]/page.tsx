@@ -12,6 +12,7 @@ import { useI18n } from '@/i18n/client';
 import { cn } from '@/lib/utils';
 import { authHeaders, readStoredUser } from '@/lib/feedClient';
 import { detailRows, formatPrice } from '@/components/listings/helpers';
+import { nativeShare } from '@/lib/native';
 
 interface Listing {
   id: number;
@@ -79,7 +80,7 @@ export default function ListingPage() {
   const share = async () => {
     const url = window.location.href;
     try {
-      if (navigator.share) { await navigator.share({ title: listing?.title, url }); return; }
+      if (await nativeShare({ title: listing?.title, url })) return;
       await navigator.clipboard.writeText(url);
       toast.success(t('listings.common.linkCopied'));
     } catch { /* користувач скасував */ }

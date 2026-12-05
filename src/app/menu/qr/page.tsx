@@ -7,6 +7,7 @@ import { QrCode, downloadQrSvg } from '@/components/ui/QrCode';
 import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { authHeaders } from '@/lib/feedClient';
+import { copyText, keepAwake, nativeShare } from '@/lib/native';
 
 /** QR-код і посилання-запрошення. Показує лише кількість запрошених, не список. */
 export default function MyQrPage() {
@@ -22,17 +23,18 @@ export default function MyQrPage() {
       .then((d) => { setData(d); setState('ready'); }).catch(() => setState('error'));
   };
   useEffect(load, []);
+  // Поки показано QR, екран не гасне — людині зручно дати його відсканувати
+  useEffect(() => { keepAwake(true); return () => { keepAwake(false); }; }, []);
 
   const link = data ? `${window.location.origin}/invite/${data.refCode}` : '';
 
   const copy = async () => {
-    try { await navigator.clipboard.writeText(link); toast.success(t('cabinet.qr.copied')); }
-    catch { window.prompt(t('cabinet.qr.link'), link); }
+    if (await copyText(link)) toast.success(t('cabinet.qr.copied'));
+    else window.prompt(t('cabinet.qr.link'), link);
   };
   const share = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: t('cabinet.qr.shareText'), text: t('cabinet.qr.shareText'), url: link });
-      else await copy();
+      if (!(await nativeShare({ title: t('cabinet.qr.shareText'), text: t('cabinet.qr.shareText'), url: link }))) await copy();
     } catch { /* користувач закрив вікно «Поділитися» */ }
   };
 
