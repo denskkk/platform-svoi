@@ -9,6 +9,7 @@ import { FIELDS, FORMS, parseField } from '@/lib/projectForms';
 
 const inputCls = 'w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400';
 const MAX_TEXT = 3000;
+const BIZ_CATS = ['food', 'auto', 'home', 'sto', 'wash', 'carDealer', 'beauty', 'health', 'shops', 'services', 'construction', 'education'];
 
 /**
  * Структурна анкета проєкту (поля з projectForms). Відповіді збираються в одне звернення «[Розділ] Поле: значення | …»
@@ -24,6 +25,7 @@ export function FieldsForm({ projectSlug, formId, label, onSent, section }: { pr
   const [sending, setSending] = useState(false);
   const [step, setStep] = useState(0);
   const [confirmed, setConfirmed] = useState(false);
+  const [otherCat, setOtherCat] = useState('');
   if (!def) return null;
 
   const set = (k: string, v: string) => setVals((p) => ({ ...p, [k]: v }));
@@ -63,6 +65,7 @@ export function FieldsForm({ projectSlug, formId, label, onSent, section }: { pr
     if (sending || uploading) return;
     if (wizard && !onReview) { next(); return; }
     if (wizard && !confirmed) { toast.error(t('projects.f.confirmRequired')); return; }
+    if (specs.some((x) => x.key === 'bizCat' && x.required) && !(vals.bizCat || '').trim()) { toast.error(t('projects.f.stepRequired')); return; }
     const phone = (vals.phone || '').trim();
     if (phone && !/^\+?[0-9 ()-]{7,30}$/.test(phone)) { toast.error(t('projects.china.phoneInvalid')); return; }
     const parts: string[] = [];
@@ -89,14 +92,14 @@ export function FieldsForm({ projectSlug, formId, label, onSent, section }: { pr
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d?.error);
         toast.success(t('projects.f.sent'));
-        setVals({}); setPhotos([]); setStep(0); setConfirmed(false);
+        setVals({}); setPhotos([]); setStep(0); setConfirmed(false); setOtherCat('');
         onSent?.();
         return;
       }
       const res = await fetch('/api/project-suggestions', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ projectSlug, kind: def.kind, text: body }) });
       if (!res.ok) throw new Error();
       toast.success(t('projects.f.sent'));
-      setVals({}); setPhotos([]); setStep(0); setConfirmed(false);
+      setVals({}); setPhotos([]); setStep(0); setConfirmed(false); setOtherCat('');
       onSent?.();
     } catch (err: any) { toast.error(err?.message || t('feed.toast.actionFailed')); } finally { setSending(false); }
   };
@@ -127,6 +130,25 @@ export function FieldsForm({ projectSlug, formId, label, onSent, section }: { pr
         const f = FIELDS[s.key];
         if (!f) return null;
         const lab = t(`projects.fld.${s.key}`);
+        if (s.key === 'bizCat') {
+          // Категорії: до 3 з готового списку + власний варіант («Інше») — значення зберігається одним рядком через кому
+          const known = BIZ_CATS.map((k) => t(`projects.fld.bizCat_${k}`));
+          const cur = (vals.bizCat || '').split(',').map((x) => x.trim()).filter((c) => known.includes(c));
+          const write = (list: string[], o: string) => set('bizCat', [...list, ...(o.trim() ? [o.trim().replace(/,/g, ' ')] : [])].slice(0, 3).join(', '));
+          const toggle = (name: string) => write(cur.includes(name) ? cur.filter((c) => c !== name) : cur.length >= 3 ? cur : [...cur, name], otherCat);
+          return (
+            <div key={s.key} className="space-y-2">
+              <span className="block text-sm font-semibold text-neutral-700">{lab}{s.required ? ' *' : ''}</span>
+              <div className="flex flex-wrap gap-2">
+                {BIZ_CATS.map((k, i) => (
+                  <button key={k} type="button" aria-pressed={cur.includes(known[i])} onClick={() => toggle(known[i])}
+                    className={`rounded-full px-3 py-1.5 text-sm font-semibold border ${cur.includes(known[i]) ? 'bg-primary-500 border-primary-500 text-white' : 'bg-white border-neutral-300 text-neutral-800'}`}>{known[i]}</button>
+                ))}
+              </div>
+              <input type="text" maxLength={60} placeholder={t('projects.fld.bizCatOther')} value={otherCat} className={inputCls} onChange={(e) => { setOtherCat(e.target.value); write(cur, e.target.value); }} />
+            </div>
+          );
+        }
         const common = { id: `f-${formId}-${s.key}`, required: s.required, value: vals[s.key] ?? '', 'aria-label': lab, className: inputCls };
         return (
           <label key={s.key} className="block text-sm font-semibold text-neutral-700">
