@@ -76,6 +76,7 @@ export async function GET(request: NextRequest) {
       wantBusiness
         ? prisma.businessInfo.findMany({
             where: {
+              isApproved: true,
               user: { isActive: true, id: { notIn: excluded } },
               ...textOr(['companyName', 'businessType', 'businessCategory', 'description', 'servicesList', 'city']),
               ...cityIs(),

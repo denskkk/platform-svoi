@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
 
     // Бізнеси
     const bizSelect = { userId: true, companyName: true, logoUrl: true, bannerUrl: true, city: true, businessType: true, user: { select: { isVerified: true } } } as const;
-    const bizBase = { user: { isActive: true, id: { notIn: excluded } } };
+    const bizBase = { isApproved: true, user: { isActive: true, id: { notIn: excluded } } };
     const bizSame = city
       ? await prisma.businessInfo.findMany({ where: { ...bizBase, city: { equals: city, mode: 'insensitive' } }, select: bizSelect, orderBy: { id: 'desc' }, take: LIMIT })
       : [];
