@@ -260,6 +260,10 @@ export async function GET(
       const access = await getAdminAccess(viewerId).catch(() => null);
       privileged = !!(access && (access.isAdmin || access.role));
     }
+    // Бізнес, чия заявка ще не схвалена, бачить лише власник і адміністратори
+    if (!privileged && (user as any).businessInfo?.isApproved === false) {
+      return NextResponse.json({ error: t('api.common.userNotFound') }, { status: 404 });
+    }
     if (!privileged) {
       const settings = await getSettings(userId);
       const hidden: Record<string, unknown> = {};

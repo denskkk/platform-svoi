@@ -22,6 +22,7 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit;
 
     const where: any = {
+      NOT: { businessInfo: { is: { isApproved: false } } }, // бізнес до схвалення не показуємо
       role: { in: ['user','business'] },
     };
 

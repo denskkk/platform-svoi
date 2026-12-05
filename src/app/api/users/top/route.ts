@@ -45,6 +45,7 @@ export async function GET(request: NextRequest) {
 
     const users = await prisma.user.findMany({
       where: {
+        NOT: { businessInfo: { is: { isApproved: false } } },
         role: {
           in: ['user', 'business']
         },
