@@ -1,1 +1,10 @@
 "CFBundleDisplayName" = "Sviy dlya Svoih";
+"NSCameraUsageDescription" = "The camera is used to take photos, videos and stories, and to scan QR codes.";
+"NSMicrophoneUsageDescription" = "The microphone is used to record sound in videos and stories and for voice input.";
+"NSPhotoLibraryUsageDescription" = "Photo library access lets you choose photos and videos to publish.";
+"NSPhotoLibraryAddUsageDescription" = "Permission is needed to save photos, videos and QR codes to your library.";
+"NSLocationWhenInUseUsageDescription" = "Your location is used to show businesses and people near you.";
+"NSFaceIDUsageDescription" = "Face ID is used for quick and secure sign-in.";
+"NSContactsUsageDescription" = "Contacts let you invite friends to the platform.";
+"NSMotionUsageDescription" = "Motion data powers the shake-your-phone gesture to send or pay an invoice.";
+"NSSpeechRecognitionUsageDescription" = "Speech recognition is used for voice text input.";

@@ -1,1 +1,10 @@
 "CFBundleDisplayName" = "Свій для Своїх";
+"NSCameraUsageDescription" = "Камера потрібна, щоб знімати фото, відео та історії, а також сканувати QR-коди.";
+"NSMicrophoneUsageDescription" = "Мікрофон потрібен, щоб записувати звук у відео та історіях і для голосового вводу.";
+"NSPhotoLibraryUsageDescription" = "Доступ до галереї потрібен, щоб вибрати фото й відео для публікації.";
+"NSPhotoLibraryAddUsageDescription" = "Дозвіл потрібен, щоб зберігати фото, відео та QR-коди у вашу галерею.";
+"NSLocationWhenInUseUsageDescription" = "Місцезнаходження потрібне, щоб показувати бізнеси та людей поруч із вами.";
+"NSFaceIDUsageDescription" = "Face ID потрібен для швидкого й безпечного входу в акаунт.";
+"NSContactsUsageDescription" = "Контакти потрібні, щоб ви могли запросити друзів на платформу.";
+"NSMotionUsageDescription" = "Датчик руху потрібен для жесту «струсити телефон», щоб виставити або сплатити рахунок.";
+"NSSpeechRecognitionUsageDescription" = "Розпізнавання мови потрібне для голосового введення тексту.";
