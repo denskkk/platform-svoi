@@ -44,6 +44,15 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
   const { t, locale, formatDate } = useI18n();
   const [profile, setProfile] = useState<any>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
+  // Чи є в бізнесу вже оголошення (інакше показуємо заклик створити перше)
+  const [hasAds, setHasAds] = useState(true);
+  useEffect(() => {
+    if (!profile?.businessInfo || profile.businessInfo.isApproved !== true || !currentUser || currentUser.id !== profile.id) return;
+    fetch('/api/listings/mine', { credentials: 'include', headers: authHeaders(), cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && Array.isArray(d.listings)) setHasAds(d.listings.length > 0); })
+      .catch(() => { /* банер не критичний */ });
+  }, [profile?.id, profile?.businessInfo?.isApproved, currentUser?.id]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isFavorite, setIsFavorite] = useState(false);
@@ -264,6 +273,12 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
           <div className="mx-3 mt-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4">
             <p className="text-lg font-extrabold text-neutral-900">{t('profile.businessPending.title')}</p>
             <p className="mt-1 text-sm font-semibold text-neutral-800">{t('profile.businessPending.text')}</p>
+          </div>
+        )}
+        {isOwnProfile && profile?.businessInfo?.isApproved === true && !hasAds && (
+          <div className="mx-3 mt-3 rounded-2xl border-2 border-primary-400 bg-primary-50 p-4">
+            <p className="text-sm font-bold text-neutral-900">{t('business.ad.banner')}</p>
+            <Link href="/business/ad" className="mt-2 inline-block rounded-xl bg-primary-500 px-4 py-2 text-sm font-extrabold text-neutral-900">{t('business.ad.bannerBtn')}</Link>
           </div>
         )}
         {/* Повна візитівка — лише для бізнес-профілів; кабінет людини її не містить */}
