@@ -67,14 +67,34 @@ export async function waitVideoReady(id: number, t: T): Promise<number> {
 }
 
 /** Стискає фото з телефона (довга сторона до 1600 px, JPEG): 8–12 МБ → <1 МБ, швидко вантажиться навіть по мобільному інтернету. */
+/**
+ * Декодує зображення з урахуванням EXIF-орієнтації (інакше фото з iPhone стають боком).
+ * Спершу createImageBitmap з imageOrientation, якщо браузер не знає опції — через <img>, який повертає фото вже прямим.
+ */
+export async function decodeUpright(blob: Blob): Promise<{ source: CanvasImageSource; width: number; height: number }> {
+  try {
+    const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' } as any);
+    return { source: bmp, width: bmp.width, height: bmp.height };
+  } catch { /* старий WebView — пробуємо через <img> */ }
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return { source: img, width: img.naturalWidth, height: img.naturalHeight };
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+}
+
 export async function shrinkImage(file: File): Promise<File> {
   try {
     if (!file.type.startsWith('image/') || file.type === 'image/gif' || file.size < 1.2 * 1024 * 1024) return file;
-    const bmp = await createImageBitmap(file);
+    const bmp = await decodeUpright(file);
     const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+    c.getContext('2d')!.drawImage(bmp.source, 0, 0, c.width, c.height);
     const out: Blob | null = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85));
     if (!out || out.size >= file.size) return file;
     return new File([out], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });

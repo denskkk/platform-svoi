@@ -253,8 +253,13 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
             onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setProgress(v.currentTime / v.duration); }}
             onEnded={next} className="w-full h-full object-contain" />
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={story.id} src={story.mediaUrl} alt="" className="w-full h-full object-contain" />
+          <div key={story.id} className="relative w-full h-full overflow-hidden">
+            {/* Розмите тло з тієї ж картинки: горизонтальні фото не лишають чорних смуг, головне фото завжди ціле й рівне */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={story.mediaUrl} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={story.mediaUrl} alt="" className="relative w-full h-full object-contain" style={{ imageOrientation: 'from-image' }} />
+          </div>
         )}
         {story.caption && <p className={`absolute inset-x-0 p-4 pb-8 ${group.author.isOwn ? 'bottom-0' : 'bottom-28'} text-white text-sm bg-gradient-to-t from-black/70 to-transparent`}>{story.caption}</p>}
 
