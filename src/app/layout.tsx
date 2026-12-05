@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/Footer'
 import { MobileNav } from '@/components/layout/MobileNav'
 import { OpenInAppBanner } from '@/components/layout/OpenInAppBanner'
 import { NativeBoot } from '@/components/layout/NativeBoot'
+import { SwipeBack } from '@/components/layout/SwipeBack'
 import { NativeLock } from '@/components/layout/NativeLock'
 import { ViewportSync } from '@/components/layout/ViewportSync'
 import AdminRedirect from '@/components/AdminRedirect'
@@ -59,6 +60,7 @@ export default function RootLayout({
             <ServiceWorkerRegister />
             <AdminRedirect />
             <NativeBoot />
+            <SwipeBack />
             <NativeLock />
             <ViewportSync />
             <OpenInAppBanner />

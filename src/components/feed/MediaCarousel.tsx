@@ -15,6 +15,8 @@ export function MediaCarousel({ media, onOpenImage }: { media: FeedMedia[]; onOp
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  // Пропорції кадру беремо з першого фото (в межах від 4:5 до 5:4), щоб не було чорних смуг
+  const [ratio, setRatio] = useState(4 / 5);
 
   const onScroll = useCallback(() => {
     const el = ref.current;
@@ -32,20 +34,28 @@ export function MediaCarousel({ media, onOpenImage }: { media: FeedMedia[]; onOp
   };
 
   return (
-    <div className="relative mt-3 bg-neutral-950 select-none" role="group" aria-roledescription="carousel">
+    <div className="relative mt-3 overflow-hidden bg-neutral-100 select-none" role="group" aria-roledescription="carousel">
       <div
         ref={ref}
         onScroll={onScroll}
-        className="flex overflow-x-auto snap-x snap-mandatory overscroll-x-contain [touch-action:pan-x_pan-y] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden aspect-[4/5] max-h-[75vh]"
+        className="flex overflow-x-auto snap-x snap-mandatory overscroll-x-contain [touch-action:pan-x_pan-y] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-h-[75vh]"
+        style={{ aspectRatio: String(ratio) }}
       >
         {media.map((m, i) => (
           <div key={`${m.type}-${m.id}`} className="relative w-full h-full shrink-0 snap-center snap-always flex items-center justify-center" aria-label={t('feed.post.carousel.slide', { n: i + 1, total: media.length })}>
             {m.type === 'video' ? (
-              <FeedVideo src={m.url} poster={m.posterUrl} className="h-full w-full object-contain" />
+              <div className="h-full w-full bg-black"><FeedVideo src={m.url} poster={m.posterUrl} className="h-full w-full object-contain" /></div>
             ) : (
-              <button type="button" onClick={() => onOpenImage(m.url)} aria-label={t('feed.post.openPhoto')} className="h-full w-full">
+              <button type="button" onClick={() => onOpenImage(m.url)} aria-label={t('feed.post.openPhoto')} className="relative h-full w-full overflow-hidden">
+                {/* Размытая копия фото на фоне: вместо чёрных полос по бокам */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} className="h-full w-full object-contain pointer-events-none select-none [-webkit-touch-callout:none]" />
+                <img src={m.url} alt="" aria-hidden loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-80 pointer-events-none" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={m.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()}
+                  onLoad={i === 0 ? (e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) setRatio(Math.min(1.25, Math.max(0.8, im.naturalWidth / im.naturalHeight))); } : undefined}
+                  className="relative h-full w-full object-contain pointer-events-none select-none [-webkit-touch-callout:none]"
+                />
               </button>
             )}
           </div>
