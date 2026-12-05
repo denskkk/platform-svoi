@@ -108,7 +108,7 @@ export const FORMS: Record<string, FormDef> = {
   // Нерухомість: заявка на підбір (оголошення подаються окремо)
   pickProperty: base('request', 'propDeal*', 'propKind*', 'country*', 'city*', 'district', 'budget*', 'marketKind', 'area', 'rooms', 'desc', ...P),
   // Бізнес офлайн / онлайн: коротка заявка адміністратору (докладну анкету адміністратор надішле сам)
-  bizOfflineApply: base('request', 'name*', 'country*', 'city*', 'address*', 'bizCat*', 'desc*', 'social', ...P),
+  bizOfflineApply: base('request', 'name*', 'country*', 'region*', 'city*', 'address*', 'bizCat*', 'desc*', 'social', ...P),
   bizOnlineApply: base('request', 'name*', 'country*', 'coverage*', 'bizCat*', 'desc*', 'site', 'social', ...P),
   // Бізнес під ключ
   partnerSearch: base('request', 'country*', 'city', 'company*', 'buy*', 'desc*', 'volumes', 'freq', 'supplier', ...P),

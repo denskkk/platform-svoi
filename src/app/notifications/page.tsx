@@ -135,6 +135,7 @@ export default function NotificationsPage() {
     if (n.type === 'listing_approved') return t('feed.notifications.listingApproved');
     if (n.type === 'listing_rejected') return t('feed.notifications.listingRejected');
     if (n.type === 'business_approved') return t('feed.notifications.businessApproved');
+    if (n.type === 'business_received') return t('feed.notifications.businessReceived');
     if (n.type === 'business_rejected') return t('feed.notifications.businessRejected');
     if (n.type === 'organization_approved') return t('feed.notifications.organizationApproved');
     if (n.type === 'organization_rejected') return t('feed.notifications.organizationRejected');

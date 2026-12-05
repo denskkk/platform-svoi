@@ -176,7 +176,7 @@ export default function ProjectPage() {
                     {found?.folder.kind ? null : (<>
                     {project.slug === 'real-estate' && found?.folder.sectionId === 'real_estate_home_moving' && <MovingActions />}
                     {project.slug === 'china' && found?.folder.sectionId && <ChinaActions sectionLabel={t(found.folder.labelKey)} />}
-                    {found?.folder.acts && <SectionActions key={folderPath} projectSlug={project.slug} acts={found.folder.acts} label={t(found.folder.labelKey)} />}
+                    {found?.folder.acts && <SectionActions key={folderPath} projectSlug={project.slug} section={found.folder.sectionId} acts={found.folder.acts} label={t(found.folder.labelKey)} />}
                     {found?.folder.directory && found.folder.sectionId
                       ? <BusinessDirectory key={folderPath} slug={project.slug} sectionId={found.folder.sectionId} />
                       : found?.folder.drill?.length

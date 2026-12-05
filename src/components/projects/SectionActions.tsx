@@ -9,7 +9,7 @@ import { MyRequests } from './MyRequests';
  * Кнопки-заявки над каталогом розділу («Подати заявку на консультацію», «Приєднатися до команди», «Мої заявки»…).
  * Суфікс «!» в описі папки — форму відкрито одразу.
  */
-export function SectionActions({ projectSlug, acts, label }: { projectSlug: string; acts: string[]; label: string }) {
+export function SectionActions({ projectSlug, acts, label, section }: { projectSlug: string; acts: string[]; label: string; section?: string }) {
   const { t } = useI18n();
   const ids = acts.map((a) => a.replace('!', ''));
   const [open, setOpen] = useState<string | null>(acts.find((a) => a.endsWith('!'))?.replace('!', '') ?? null);
@@ -27,7 +27,7 @@ export function SectionActions({ projectSlug, acts, label }: { projectSlug: stri
       {open === 'mine' && <MyRequests projectSlug={projectSlug} />}
       {open && open !== 'mine' && (
         <div className="space-y-2">
-          <FieldsForm key={open} projectSlug={projectSlug} formId={open} label={label} onSent={() => setOpen(null)} />
+          <FieldsForm key={open} projectSlug={projectSlug} formId={open} label={label} section={section} onSent={() => setOpen(null)} />
         </div>
       )}
     </div>
