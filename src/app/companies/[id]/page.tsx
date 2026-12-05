@@ -4,6 +4,7 @@ import { OwnerClubs } from '@/components/clubs/OwnerClubs';
 import { bannerFallbackStyle } from '@/lib/banner';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BackLink } from '@/components/ui/BackLink';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, BadgeCheck, Bookmark, BookmarkCheck, Clock, Globe, Loader2, MapPin, MessageCircle, Navigation, Phone, QrCode as QrCodeIcon, Share2, Star } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -133,7 +134,7 @@ export default function CompanyPage() {
         <div className="bg-white shadow-sm md:rounded-b-2xl overflow-hidden">
           <div className="h-36 sm:h-52 relative" style={bannerFallbackStyle(c.id)}>
             {c.bannerUrl && <img src={c.bannerUrl} alt="" decoding="async" className="w-full h-full object-cover" />}
-            <Link href="/companies" aria-label={t('companies.backToList')} className="absolute top-3 left-3 bg-white/90 rounded-full p-2 shadow"><ArrowLeft className="w-5 h-5" /></Link>
+            <BackLink href="/companies" aria-label={t('companies.backToList')} className="absolute top-3 left-3 bg-white/90 rounded-full p-2 shadow"><ArrowLeft className="w-5 h-5" /></BackLink>
           </div>
           <div className="px-4 pb-4">
             <div className="relative z-10 flex items-end gap-3 -mt-10">

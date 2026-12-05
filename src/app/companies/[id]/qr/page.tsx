@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BackLink } from '@/components/ui/BackLink';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Download, Printer } from 'lucide-react';
 import { QrCode, downloadQrSvg } from '@/components/ui/QrCode';
@@ -26,9 +27,9 @@ export default function CompanyQrPage() {
   return (
     <div className="min-h-screen bg-neutral-50 print:bg-white">
       <div className="mx-auto max-w-md px-4 pt-4 pb-28 md:pb-10 space-y-4">
-        <Link href={`/companies/${params.id}`} className="print:hidden inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-primary-700">
+        <BackLink href={`/companies/${params.id}`} className="print:hidden inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-primary-700">
           <ArrowLeft className="w-4 h-4" /> {t('companies.qr.back')}
-        </Link>
+        </BackLink>
         <div className="bg-white rounded-3xl border border-neutral-200/70 shadow-sm p-6 text-center space-y-4 print:shadow-none print:border-0">
           {name && <h1 className="text-xl font-bold text-neutral-900">{name}</h1>}
           <p className="text-sm text-neutral-600">{t('companies.qr.hint')}</p>

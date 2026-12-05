@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BackLink } from '@/components/ui/BackLink';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { PostCard } from '@/components/feed/PostCard';
@@ -46,9 +47,9 @@ export default function SinglePostPage() {
   return (
     <div className="min-h-screen bg-neutral-50">
       <div className="mx-auto w-full max-w-xl px-3 sm:px-4 pt-4 pb-28 md:pb-10 space-y-4">
-        <Link href="/feed" className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-primary-700">
+        <BackLink href="/feed" className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-primary-700">
           <ArrowLeft className="w-4 h-4" /> {t('feed.single.back')}
-        </Link>
+        </BackLink>
 
         {state === 'loading' && <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-neutral-400" /></div>}
 
