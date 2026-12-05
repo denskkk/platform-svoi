@@ -36,7 +36,7 @@ export function MediaCarousel({ media, onOpenImage }: { media: FeedMedia[]; onOp
       <div
         ref={ref}
         onScroll={onScroll}
-        className="flex overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden aspect-[4/5] max-h-[75vh]"
+        className="flex overflow-x-auto snap-x snap-mandatory overscroll-x-contain [touch-action:pan-x_pan-y] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden aspect-[4/5] max-h-[75vh]"
       >
         {media.map((m, i) => (
           <div key={`${m.type}-${m.id}`} className="relative w-full h-full shrink-0 snap-center snap-always flex items-center justify-center" aria-label={t('feed.post.carousel.slide', { n: i + 1, total: media.length })}>
@@ -45,7 +45,7 @@ export function MediaCarousel({ media, onOpenImage }: { media: FeedMedia[]; onOp
             ) : (
               <button type="button" onClick={() => onOpenImage(m.url)} aria-label={t('feed.post.openPhoto')} className="h-full w-full">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="h-full w-full object-contain" />
+                <img src={m.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} className="h-full w-full object-contain pointer-events-none select-none [-webkit-touch-callout:none]" />
               </button>
             )}
           </div>
