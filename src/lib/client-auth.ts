@@ -75,6 +75,11 @@ export function clearAuth() {
  */
 export async function logout() {
   try {
+    // Цей телефон більше не має отримувати push цього акаунта
+    const [{ dropPushToken }, { authHeaders }] = await Promise.all([import('@/lib/native'), import('@/lib/feedClient')]);
+    await dropPushToken(authHeaders);
+  } catch { /* ignore */ }
+  try {
     let token: string | null = null;
     try { token = localStorage.getItem('token'); } catch { /* noop */ }
     await fetch('/api/auth/logout', {

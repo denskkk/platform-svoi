@@ -248,6 +248,13 @@ export async function POST(
       data: { lastMessageAt: new Date() }
     });
 
+    // Push отримувачу: ім'я автора + початок тексту
+    import('@/lib/push').then((m) => m.sendPushToUser(receiverId, {
+      title: [message.sender?.firstName, message.sender?.lastName].filter(Boolean).join(' ') || 'Свій для своїх', // i18n-ignore
+      body: content.trim().slice(0, 120),
+      url: `/chat?with=${userId}`,
+    }, 'new_message')).catch(() => undefined);
+
     return NextResponse.json({
       message
     }, { status: 201 });

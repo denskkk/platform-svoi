@@ -59,12 +59,20 @@ export const prisma = global.prisma || new PrismaClient({
     $allOperations({ operation, model, args, query }: any) {
       // Додаємо timeout для всіх запитів (запобігає зависанню)
       const timeout = 10000; // 10 секунд
-      return Promise.race([
+      const run = Promise.race([
         query(args),
         new Promise((_, reject) =>
           setTimeout(() => reject(new Error('Database query timeout')), timeout)
         ),
       ]);
+      // Кожне нове сповіщення в БД дублюємо push-ом на телефон (якщо налаштовано ключі APNs/FCM)
+      if (model === 'Notification' && operation === 'create') {
+        return run.then((n: any) => {
+          import('@/lib/push').then((m) => m.sendPushToUser(n.userId, { title: 'Свій для своїх', body: n.title, url: m.pushUrlFor(n) }, n.type)).catch(() => undefined); // i18n-ignore
+          return n;
+        });
+      }
+      return run;
     },
   },
 });
