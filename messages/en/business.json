@@ -23,6 +23,16 @@
   "submit": "Submit application",
   "sending": "Sending…",
   "success": "Application sent. We will notify you of the decision.",
+  "ad": {
+    "title": "Create a business listing",
+    "lead": "Choose the project and section where your business will appear. Then fill in the form with photos and a description; once an admin approves it, the listing shows up in the catalog automatically.",
+    "search": "Search sections",
+    "empty": "Nothing found",
+    "needBusiness": "Business listings are available for business accounts.",
+    "banner": "Your application is approved! Now create your listing: what you do, with photos and a description.",
+    "bannerBtn": "Create listing",
+    "menu": "Create a business listing"
+  },
   "failed": "Could not submit the application",
   "loadFailed": "Could not load data",
   "status": {

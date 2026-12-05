@@ -113,7 +113,7 @@ export default function NotificationsPage() {
     if (n.relatedEntityType === 'listing' && n.relatedEntityId) return `/listings/${n.relatedEntityId}`;
     if (n.relatedEntityType === 'invoice') return '/invoices';
     if (n.relatedEntityType === 'club' && n.relatedEntityId) return `/clubs/${n.relatedEntityId}`;
-    if (n.relatedEntityType === 'business_application') return '/business/apply';
+    if (n.relatedEntityType === 'business_application') return n.type === 'business_approved' ? '/business/ad' : '/business/apply';
     if (n.relatedEntityType === 'negotiation') return '/projects/export-alliance?folder=markets.talks.active';
     if (n.relatedEntityType === 'deal') return n.type === 'deal_new' ? '/business/clients' : '/earnings';
     if (n.relatedEntityType === 'partner_application') return '/projects';

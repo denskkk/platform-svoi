@@ -67,6 +67,7 @@ export default function MenuPage() {
       </MenuGroup>
 
       <MenuGroup title={t('cabinet.menu.applications')}>
+        <MenuRow href="/business/ad" icon={<Building2 className="w-5 h-5" />} label={t('business.ad.menu')} />
         <MenuRow href="/business/apply" icon={<Building2 className="w-5 h-5" />} label={t('layout.navbar.businessApply')} />
         <MenuRow href="/organizations/apply" icon={<Building2 className="w-5 h-5" />} label={t('layout.navbar.organizationApply')} />
         <MenuRow href="/blocked" icon={<Ban className="w-5 h-5" />} label={t('layout.navbar.blockedUsers')} />

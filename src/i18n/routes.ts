@@ -61,6 +61,7 @@ export const PRIVATE_PATH_PREFIXES = [
   '/friends',
   '/video',
   '/business/apply',
+  '/business/ad',
   '/organizations',
   '/companies',
   '/clubs',
