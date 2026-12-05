@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, ChevronLeft, ChevronRight, ImageIcon, Loader2, Play, Plus, RefreshCw, X } from 'lucide-react';
+import { Camera, ChevronLeft, ChevronRight, Grid3x3, ImageIcon, Loader2, Play, Plus, RefreshCw, Timer, X, Zap } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { jsonHeaders } from '@/lib/feedClient';
@@ -68,6 +68,13 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
   const camRef = useRef<CamState>('starting');
   camRef.current = camera;
   const [recording, setRecording] = useState(false);
+  // Налаштування камери (як у стандартній камері телефона): спалах, зум, сітка, таймер
+  const [caps, setCaps] = useState<{ zoom: { min: number; max: number; step: number } | null; torch: boolean }>({ zoom: null, torch: false });
+  const [zoom, setZoom] = useState(1);
+  const [torch, setTorch] = useState(false);
+  const [grid, setGrid] = useState(false);
+  const [timer, setTimer] = useState<0 | 3 | 10>(0);
+  const [countdown, setCountdown] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [items, setItems] = useState<Item[]>([]);
   const [preview, setPreview] = useState(false);
@@ -97,8 +104,8 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
     stopStream();
     if (!navigator.mediaDevices?.getUserMedia) { setCamera('off'); return; }
     setCamera('starting'); setCamErr('');
-    // 720p вистачає для рілсів і значно легший для телефона (пам’ять, нагрів, розмір файлу)
-    const video = { facingMode: face, width: { ideal: 720 }, height: { ideal: 1280 } };
+    // 3:4 — повне поле зору сенсора (як у стандартній камері, без «наближення»); 1080×1440 вистачає і для фото, і для відео
+    const video = { facingMode: face, width: { ideal: 1080 }, height: { ideal: 1440 } };
     const open = (audio: boolean) => navigator.mediaDevices.getUserMedia({ video, audio });
     try {
       let s: MediaStream;
@@ -113,6 +120,12 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
         else throw e;
       }
       streamRef.current = s;
+      try {
+        const track = s.getVideoTracks()[0];
+        const c: any = (track as any)?.getCapabilities?.() || {};
+        setCaps({ zoom: c.zoom && c.zoom.max > c.zoom.min ? { min: c.zoom.min, max: Math.min(c.zoom.max, 10), step: c.zoom.step || 0.1 } : null, torch: !!c.torch });
+        setZoom(c.zoom?.min || 1); setTorch(false);
+      } catch { setCaps({ zoom: null, torch: false }); }
       const el = videoRef.current;
       if (el) { el.srcObject = s; await el.play().catch(() => undefined); }
       setCamera('on');
@@ -121,6 +134,13 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
       setCamera(e?.name === 'NotAllowedError' ? 'denied' : 'off');
     }
   }, [stopStream]);
+
+  const applyTrack = (adv: Record<string, unknown>) => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    try { (track as any)?.applyConstraints?.({ advanced: [adv] }); } catch { /* пристрій не підтримує */ }
+  };
+  const changeZoom = (v: number) => { setZoom(v); applyTrack({ zoom: v }); };
+  const toggleTorch = () => { const n = !torch; setTorch(n); applyTrack({ torch: n }); };
 
   const allowCamera = () => { camAsked.current = true; startCamera(facing, true); };
 
@@ -243,7 +263,14 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
   };
   const up = () => {
     if (holdRef.current) { clearTimeout(holdRef.current); holdRef.current = null; }
-    if (heldRef.current) stopRec(); else takePhoto();
+    if (heldRef.current) { stopRec(); return; }
+    if (timer > 0) {
+      // Таймер: відлік 3 або 10 с і знімок
+      let left: number = timer; setCountdown(left);
+      const iv = setInterval(() => { left -= 1; setCountdown(left); if (left <= 0) { clearInterval(iv); setCountdown(0); takePhoto(); } }, 1000);
+      return;
+    }
+    takePhoto();
   };
 
   /** Галерея: можна вибрати кілька файлів, фото й відео разом — кожен стає слайдом каруселі у порядку вибору. */
@@ -331,7 +358,16 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
 
       {!preview && mode !== 'text' && (
         <>
-          <video ref={videoRef} playsInline muted autoPlay className={`absolute inset-0 h-full w-full object-cover ${facing === 'user' ? '-scale-x-100' : ''}`} />
+          <div className="absolute inset-0 bg-black">
+            {/* object-contain: кадр 3:4 без обрізання і «зуму» (як у стандартній камері) */}
+            <video ref={videoRef} playsInline muted autoPlay className={`h-full w-full object-contain ${facing === 'user' ? '-scale-x-100' : ''}`} />
+            {grid && camera === 'on' && (
+              <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3" aria-hidden>
+                {Array.from({ length: 9 }).map((_, i) => <span key={i} className="border border-white/25" />)}
+              </div>
+            )}
+            {countdown > 0 && <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-8xl font-extrabold text-white drop-shadow-lg">{countdown}</div>}
+          </div>
           {camera !== 'on' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-gradient-to-b from-[#0a1f44] to-neutral-900 px-8 py-24 text-center">
               {camera === 'starting' ? <Loader2 className="h-8 w-8 animate-spin" /> : (
@@ -358,6 +394,19 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
             {recording && <span className="rounded-full bg-red-600 px-3 py-1 text-sm font-bold tabular-nums">● {String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</span>}
             <button type="button" onClick={() => !recording && setFacing((f) => (f === 'user' ? 'environment' : 'user'))} aria-label={t('cabinet.studio.flip')} disabled={camera !== 'on' || recording} className="rounded-full bg-black/40 p-2.5 disabled:opacity-40"><RefreshCw className="h-6 w-6" /></button>
           </div>
+          {camera === 'on' && !recording && (
+            <div className="absolute right-3 top-[calc(5rem+var(--safe-area-inset-top,0px))] flex flex-col items-center gap-3">
+              {caps.torch && <button type="button" onClick={toggleTorch} aria-pressed={torch} aria-label={t('cabinet.studio.flash')} className={`rounded-full p-2.5 ${torch ? 'bg-primary-500 text-neutral-900' : 'bg-black/40'}`}><Zap className="h-5 w-5" /></button>}
+              <button type="button" onClick={() => setTimer((v) => (v === 0 ? 3 : v === 3 ? 10 : 0))} aria-label={t('cabinet.studio.timer')} className={`relative rounded-full p-2.5 ${timer ? 'bg-primary-500 text-neutral-900' : 'bg-black/40'}`}><Timer className="h-5 w-5" />{timer > 0 && <span className="absolute -bottom-1 -right-1 rounded-full bg-white px-1 text-[10px] font-bold text-neutral-900">{timer}</span>}</button>
+              <button type="button" onClick={() => setGrid((v) => !v)} aria-pressed={grid} aria-label={t('cabinet.studio.grid')} className={`rounded-full p-2.5 ${grid ? 'bg-primary-500 text-neutral-900' : 'bg-black/40'}`}><Grid3x3 className="h-5 w-5" /></button>
+            </div>
+          )}
+          {camera === 'on' && caps.zoom && (
+            <div className="absolute inset-x-10 bottom-[calc(10.5rem+var(--safe-area-inset-bottom,0px))] flex items-center gap-3 text-white">
+              <span className="w-10 text-right text-xs font-bold tabular-nums">{zoom.toFixed(1)}×</span>
+              <input type="range" min={caps.zoom.min} max={caps.zoom.max} step={caps.zoom.step} value={zoom} onChange={(e) => changeZoom(Number(e.target.value))} aria-label={t('cabinet.studio.zoom')} className="h-1 flex-1 accent-primary-500" />
+            </div>
+          )}
           <div className="absolute inset-x-0 bottom-0 pb-[calc(1rem+var(--safe-area-inset-bottom,0px))] pt-10 bg-gradient-to-t from-black/70 to-transparent">
             <p className="mb-3 text-center text-xs text-white/80">{hint}</p>
             <div className="flex items-center justify-around px-6">

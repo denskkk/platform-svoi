@@ -11,6 +11,7 @@ import { BlockButton } from './BlockButton';
 import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { FeedVideo } from '@/components/feed/FeedVideo';
+import { ZoomImage } from '@/components/ui/ZoomImage';
 import { MediaCarousel } from '@/components/feed/MediaCarousel';
 import { cn } from '@/lib/utils';
 import { FeedPost, authHeaders, jsonHeaders, timeAgo } from '@/lib/feedClient';
@@ -487,8 +488,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
           <button type="button" aria-label={t('feed.post.closePhoto')} className="absolute right-3 top-[calc(0.75rem+var(--safe-area-inset-top,0px))] p-2 rounded-full bg-white/15 text-white">
             <X className="w-6 h-6" />
           </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={lightbox} alt="" className="max-h-full max-w-full object-contain" />
+          <ZoomImage src={lightbox} />
         </div>
       , document.body)}
     </article>
