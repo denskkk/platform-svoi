@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
 
     const blocked = await getBlockedIds(userId);
     const contains = (field: string, v: string) => ({ [field]: { contains: v, mode: 'insensitive' as const } });
-    const and: any[] = [{ user: { isActive: true, ...(blocked.length ? { id: { notIn: blocked } } : {}) } }];
+    const and: any[] = [{ isApproved: true }, { user: { isActive: true, ...(blocked.length ? { id: { notIn: blocked } } : {}) } }];
     if (q) and.push({ OR: [contains('companyName', q), contains('businessType', q), contains('description', q), contains('servicesList', q)] });
     if (city) and.push(contains('city', city));
     if (category) and.push({ OR: [contains('businessType', category), contains('businessCategory', category)] });

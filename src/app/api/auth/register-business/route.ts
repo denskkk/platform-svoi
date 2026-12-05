@@ -191,6 +191,7 @@ export async function POST(request: NextRequest) {
       const business = await tx.businessInfo.create({
         data: {
           userId: user.id,
+          isApproved: false, // у каталозі з'явиться після схвалення заявки адміністратором
           companyName,
           companyCode: companyCode || null,
           city: city || null,
@@ -234,6 +235,22 @@ export async function POST(request: NextRequest) {
           offerToInvestors: true,
           createdAt: true,
         }
+      });
+
+      // Заявка для адмін-панелі: адміністратор бачить, хто що подав, і схвалює — лише тоді бізнес потрапляє в каталог
+      await tx.businessApplication.create({
+        data: {
+          userId: user.id,
+          companyName,
+          activity: String(businessCategory || companyType || '—').slice(0, 150),
+          city: String(city || '—').slice(0, 100),
+          country: typeof bizCountry === 'string' && bizCountry.trim() ? bizCountry.trim().slice(0, 100) : null,
+          contactName: `${firstName} ${lastName}`.trim().slice(0, 100),
+          phone: String(phone || '—').slice(0, 30),
+          website: website ? String(website).slice(0, 255) : null,
+          description: String(description || companyName).slice(0, 4000),
+          status: 'pending',
+        },
       });
 
       return { user, business };

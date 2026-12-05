@@ -364,6 +364,8 @@ model Service {
 model BusinessInfo {
   id            Int      @id @default(autoincrement()) @map("business_id")
   userId        Int      @unique @map("user_id")
+  // Видимість у каталозі: нова реєстрація бізнесу чекає схвалення адміністратора (старі записи вважаються схваленими)
+  isApproved    Boolean  @default(true) @map("is_approved")
   
   // Основна інформація
   companyName   String   @map("company_name") @db.VarChar(200)

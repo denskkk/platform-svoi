@@ -19,7 +19,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     const id = parseId(params.id);
     const c = id
       ? await prisma.businessInfo.findFirst({
-          where: { userId: id, user: { isActive: true } },
+          where: { userId: id, user: { isActive: true }, OR: [{ isApproved: true }, { userId: viewerId }] },
           include: { user: { select: { id: true, isVerified: true, avgRating: true, totalReviews: true, coverUrl: true } } },
         })
       : null;

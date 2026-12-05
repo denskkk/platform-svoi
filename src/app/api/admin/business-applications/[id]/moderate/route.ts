@@ -51,7 +51,9 @@ async function handler(request: NextRequest, idParam: string) {
     if (approve) {
       try {
         const existing = await prisma.businessInfo.findUnique({ where: { userId: row.userId }, select: { id: true } });
-        if (!existing) {
+        if (existing) {
+          await prisma.businessInfo.update({ where: { userId: row.userId }, data: { isApproved: true } });
+        } else {
           await prisma.businessInfo.create({
             data: {
               userId: row.userId,
