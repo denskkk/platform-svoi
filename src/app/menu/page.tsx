@@ -3,12 +3,13 @@
 import { performLogout } from '@/lib/client-auth';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BarChart3, Banknote, Bookmark, Building2, ClipboardList, Clapperboard, Heart, Inbox, Receipt, Eye, Handshake, MessagesSquare, QrCode, Settings, Store, UserCircle, UserPlus, Users, UsersRound, Wallet, Wrench, Ban, LogOut, Pencil } from 'lucide-react';
+import { BarChart3, Banknote, Bookmark, Building2, ClipboardList, Clapperboard, Heart, Inbox, Receipt, Eye, Handshake, MessagesSquare, QrCode, Settings, Smartphone, Store, UserCircle, UserPlus, Users, UsersRound, Wallet, Wrench, Ban, LogOut, Pencil } from 'lucide-react';
 import { MenuGroup, MenuRow, MenuShell } from '@/components/cabinet/MenuShell';
 import { AccountSwitcher } from '@/components/cabinet/AccountSwitcher';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { useI18n } from '@/i18n/client';
 import { authHeaders, readStoredUser } from '@/lib/feedClient';
+import { isNative } from '@/lib/native';
 
 interface Cabinet { invited: number; completedDeals: number; isBusiness: boolean }
 
@@ -18,7 +19,8 @@ export default function MenuPage() {
   const router = useRouter();
   const [c, setC] = useState<Cabinet | null>(null);
   const [me, setMe] = useState<{ id: number } | null>(null);
-  useEffect(() => { setMe(readStoredUser()); }, []);
+  const [native, setNative] = useState(false);
+  useEffect(() => { setMe(readStoredUser()); setNative(isNative()); }, []);
 
   useEffect(() => {
     fetch('/api/me/cabinet', { credentials: 'include', headers: authHeaders(), cache: 'no-store' })
@@ -41,6 +43,7 @@ export default function MenuPage() {
       <MenuGroup title={t('cabinet.menu.tools')}>
         <MenuRow href="/menu/earn" icon={<Handshake className="w-5 h-5" />} label={t('cabinet.menu.earn')} />
         <MenuRow href="/menu/qr" icon={<QrCode className="w-5 h-5" />} label={t('cabinet.menu.qr')} />
+        {native && <MenuRow href="/menu/app" icon={<Smartphone className="w-5 h-5" />} label={t('cabinet.app.menuRow')} />}
         <MenuRow href="/menu/viewers" icon={<Eye className="w-5 h-5" />} label={t('cabinet.menu.viewers')} />
         <MenuRow href="/invoices" icon={<Receipt className="w-5 h-5" />} label={t('cabinet.menu.invoices')} />
         <MenuRow href="/earnings" icon={<Banknote className="w-5 h-5" />} label={t('cabinet.menu.deals')} />

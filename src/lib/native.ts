@@ -226,3 +226,30 @@ export async function dropPushToken(authHeaders: () => Record<string, string>): 
     await fetch('/api/push/register', { method: 'DELETE', credentials: 'include', headers: { 'content-type': 'application/json', ...authHeaders() }, body: JSON.stringify({ token }) });
   } catch { /* ignore */ }
 }
+
+/* ---------- «Струсни телефон» ---------- */
+/** Дозвіл на датчики руху (iOS просить його лише з жесту користувача). */
+export async function enableMotion(): Promise<boolean> {
+  try {
+    const DME: any = (window as any).DeviceMotionEvent;
+    if (DME && typeof DME.requestPermission === 'function') return (await DME.requestPermission()) === 'granted';
+    return true;
+  } catch { return false; }
+}
+/** Підписка на струс (два різкі поштовхи за ~0.8 с). Повертає функцію відписки. */
+export async function watchShake(onShake: () => void): Promise<() => void> {
+  if (!isNative()) return () => undefined;
+  return safe(async () => {
+    const m: any = await import('@capacitor/motion');
+    let last = 0; let spikes: number[] = [];
+    const h = await m.Motion.addListener('accel', (e: any) => {
+      const a = e?.acceleration || {};
+      const g = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2);
+      const now = Date.now();
+      if (g < 22) return;
+      spikes = spikes.filter((t) => now - t < 800).concat(now);
+      if (spikes.length >= 2 && now - last > 2500) { last = now; spikes = []; onShake(); }
+    });
+    return () => { try { h.remove(); } catch { /* ignore */ } };
+  }, () => undefined);
+}
