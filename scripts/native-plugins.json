@@ -31,9 +31,8 @@
     "@capawesome/capacitor-app-update": "пропозиція оновитись",
     "@capacitor-community/in-app-review": "запит оцінки",
     "@capacitor-community/keep-awake": "екран не гасне",
-    "@capacitor-community/speech-recognition": "голосовий ввід",
-    "@aparajita/capacitor-biometric-auth": "Face ID / відбиток",
     "@capacitor-community/apple-sign-in": "вхід через Apple",
-    "@capacitor-community/contacts": "запросити друзів із контактів"
+    "@capacitor-community/contacts": "запросити друзів із контактів",
+    "@capgo/capacitor-native-biometric": "Face ID / відбиток"
   }
 }
