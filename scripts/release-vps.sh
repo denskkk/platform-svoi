@@ -6,6 +6,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+unset NODE_ENV   # якщо в терміналі раніше підвантажили .env, NODE_ENV=production змусить npm пропустити пакети для збірки
 cd "$ROOT"
 PM2_APP="${PM2_APP:-sviy}"
 BACKUP_DIR="${BACKUP_DIR:-$HOME/backups}"

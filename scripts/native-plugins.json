@@ -1,0 +1,39 @@
+{
+  "officialMajor": 7,
+  "official": {
+    "@capacitor/app": "посилання-запрошення, кнопка «назад»",
+    "@capacitor/app-launcher": "відкрити Instagram, Telegram, Maps",
+    "@capacitor/browser": "зовнішні сторінки",
+    "@capacitor/camera": "фото й камера",
+    "@capacitor/clipboard": "копіювання коду й посилань",
+    "@capacitor/device": "модель і версія телефона",
+    "@capacitor/dialog": "рідні вікна",
+    "@capacitor/filesystem": "збереження файлів (рахунки, QR)",
+    "@capacitor/geolocation": "поруч зі мною",
+    "@capacitor/haptics": "вібрація",
+    "@capacitor/keyboard": "клавіатура в чаті",
+    "@capacitor/local-notifications": "нагадування",
+    "@capacitor/motion": "струсити телефон",
+    "@capacitor/network": "немає інтернету",
+    "@capacitor/preferences": "рідне сховище налаштувань",
+    "@capacitor/push-notifications": "пуші",
+    "@capacitor/screen-orientation": "блокування повороту",
+    "@capacitor/share": "рідне меню «Поділитися»",
+    "@capacitor/splash-screen": "екран завантаження",
+    "@capacitor/status-bar": "статус-бар",
+    "@capacitor/toast": "рідні підказки",
+    "@capacitor/action-sheet": "рідні меню",
+    "@capacitor/text-zoom": "розмір шрифту"
+  },
+  "community": {
+    "@capacitor/barcode-scanner": "сканер QR",
+    "@capawesome/capacitor-badge": "число на іконці",
+    "@capawesome/capacitor-app-update": "пропозиція оновитись",
+    "@capacitor-community/in-app-review": "запит оцінки",
+    "@capacitor-community/keep-awake": "екран не гасне",
+    "@capacitor-community/speech-recognition": "голосовий ввід",
+    "@aparajita/capacitor-biometric-auth": "Face ID / відбиток",
+    "@capacitor-community/apple-sign-in": "вхід через Apple",
+    "@capacitor-community/contacts": "запросити друзів із контактів"
+  }
+}

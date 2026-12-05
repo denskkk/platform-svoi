@@ -5,17 +5,19 @@
 
 Перевірити, чого бракує: `npm run check:plugins` (список — у `scripts/check-plugins.mjs`).
 
-## Встановлення (один раз, на комп'ютері зі збіркою)
+## Встановлення (один раз) — одним скриптом
+Список плагінів лежить у `scripts/native-plugins.json`. Скрипт сам підбирає версії, сумісні з нашим Capacitor 7, ставить плагіни по одному,
+робить `cap sync`, перевіряє `package-lock.json` і пушить окрему гілку. Запускати в **окремій копії** (не в `/var/www/sviy`):
 ```bash
-git pull origin main
-npm install @capacitor/app@7 @capacitor/app-launcher@7 @capacitor/browser@7 @capacitor/camera@7 @capacitor/clipboard@7 @capacitor/device@7 @capacitor/dialog@7 @capacitor/filesystem@7 @capacitor/geolocation@7 @capacitor/haptics@7 @capacitor/keyboard@7 @capacitor/local-notifications@7 @capacitor/motion@7 @capacitor/network@7 @capacitor/preferences@7 @capacitor/push-notifications@7 @capacitor/screen-orientation@7 @capacitor/share@7 @capacitor/splash-screen@7 @capacitor/status-bar@7 @capacitor/toast@7 @capacitor/action-sheet@7 @capacitor/text-zoom@7
-npm install @capacitor/barcode-scanner
-npm install @capawesome/capacitor-badge @capawesome/capacitor-app-update @capacitor-community/in-app-review @capacitor-community/keep-awake @capacitor-community/speech-recognition @aparajita/capacitor-biometric-auth @capacitor-community/apple-sign-in @capacitor-community/contacts
-npx cap sync
-npm run check:plugins
-git add package.json package-lock.json ios android && git commit -m "Add native plugins" && git push
+cd ~
+git clone https://github.com/denskkk/platform-svoi.git platform-svoi-build
+cd platform-svoi-build
+DRY_RUN=1 bash scripts/install-native-plugins.sh   # спершу лише показати план (нічого не змінює)
+bash scripts/install-native-plugins.sh             # потім повний запуск
 ```
-Якщо `npm` пише про несумісні версії — не форсувати (`--force` не використовувати), надіслати текст помилки. `package-lock.json` обов'язково комітити: на VPS стоїть `npm ci`.
+У кінці скрипт друкує підсумок: що встановлено, що пропущено (немає сумісної версії), що не пройшло. Далі створити Pull Request з нової гілки в `main`.
+Якщо `git push` не має прав — виконати `gh auth login` (або налаштувати токен GitHub) і повторити команду `git push`, яку покаже скрипт.
+`--force` не використовується. Перевірка після: `npm run check:plugins`.
 
 ## Уже прописано в репозиторії (збірка підхопить сама)
 - iOS `Info.plist` + `en/uk InfoPlist.strings`: камера, мікрофон, галерея (читання й збереження), геолокація, Face ID, контакти, рух, розпізнавання мови; фоновий режим `remote-notification`.
