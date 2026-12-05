@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { saveUser, saveToken } from '@/lib/client-auth'
 import { getSafeRedirect } from '@/components/ui/AuthGate'
@@ -10,6 +10,8 @@ import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { useI18n } from '@/i18n/client'
 import { localizedPath } from '@/i18n/routes'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
+import { askConfirm } from '@/components/ui/ConfirmHost'
+import { biometricAvailable, biometricLogin, hasSavedLogin, saveLogin } from '@/lib/native'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -20,10 +22,15 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const [bioReady, setBioReady] = useState(false)
+  useEffect(() => { hasSavedLogin().then(setBioReady) }, [])
+
+  const handleSubmit = async (e: React.FormEvent, creds?: { email: string; password: string }) => {
     e.preventDefault()
     setError('')
     setLoading(true)
+    const loginEmail = (creds?.email ?? email).trim()
+    const loginPassword = creds?.password ?? password
     try {
       let res: Response
       try {
@@ -31,7 +38,7 @@ export default function LoginPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ email: email.trim(), password })
+          body: JSON.stringify({ email: loginEmail, password: loginPassword })
         })
       } catch {
         throw new Error(t('auth.login.errors.network'))
@@ -54,6 +61,16 @@ export default function LoginPage() {
         window.dispatchEvent(new Event('auth:changed'))
       }
       
+      // Запропонувати швидкий вхід за Face ID / відбитком (один раз)
+      if (!creds && (await biometricAvailable()) && !(await hasSavedLogin())) {
+        let declined = false
+        try { declined = localStorage.getItem('svoi_bio_declined') === '1' } catch { /* ignore */ }
+        if (!declined) {
+          if (await askConfirm(t('auth.login.bioAsk'))) await saveLogin(loginEmail, loginPassword)
+          else { try { localStorage.setItem('svoi_bio_declined', '1') } catch { /* ignore */ } }
+        }
+      }
+
       // Якщо користувач адміністратор - перехід на адмін-панель
       const redirectTo = getSafeRedirect(new URLSearchParams(window.location.search).get('redirect') || new URLSearchParams(window.location.search).get('returnUrl'), '')
       if (data.user?.isAdmin) {
@@ -70,6 +87,11 @@ export default function LoginPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const bioLogin = async (e: React.MouseEvent) => {
+    const c = await biometricLogin(t('auth.login.bioReason'))
+    if (c) handleSubmit(e as unknown as React.FormEvent, { email: c.username, password: c.password })
   }
 
   return (
@@ -177,6 +199,12 @@ export default function LoginPage() {
                 {t('auth.login.needHelp')}
               </Link>
             </div>
+
+            {bioReady && (
+              <button type="button" onClick={bioLogin} disabled={loading} className="w-full border border-neutral-300 bg-white text-neutral-900 font-semibold py-3 px-4 rounded-lg">
+                {t('auth.login.bioButton')}
+              </button>
+            )}
 
             {/* Кнопка входу */}
             <button

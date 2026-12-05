@@ -5,7 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useI18n } from '@/i18n/client';
 import { authHeaders } from '@/lib/feedClient';
 import { isAppPath, SITE_URL } from '@/lib/appLinks';
-import { checkAppUpdate, ensurePush, haptic, isNative, setBadge } from '@/lib/native';
+import { checkAppUpdate, ensurePush, haptic, isNative, maybeAskReview, setBadge, watchShake } from '@/lib/native';
+import { readStoredUser } from '@/lib/feedClient';
 
 /**
  * Запуск нативних можливостей застосунку: посилання з шарингу, кнопка «назад» (Android), клавіатура, статус-бар,
@@ -87,7 +88,16 @@ export function NativeBoot() {
         const a = n.ok ? Number((await n.json()).unreadCount) || 0 : 0;
         const b = m.ok ? Number((await m.json()).unreadCount) || 0 : 0;
         await setBadge(a + b);
-        if (!pushAsked.current) { pushAsked.current = true; ensurePush((u) => router.push(u), authHeaders); }
+        if (!pushAsked.current) {
+          pushAsked.current = true;
+          ensurePush((u) => router.push(u), authHeaders);
+          // Просимо оцінку лише після кількох запусків і з паузою, щоб не заважати
+          try {
+            const n = Number(localStorage.getItem('svoi_launches') || 0) + 1;
+            localStorage.setItem('svoi_launches', String(n));
+            if (n >= 6) setTimeout(() => { maybeAskReview(); }, 45_000);
+          } catch { /* ignore */ }
+        }
       } catch { /* мережа недоступна */ }
     };
     syncBadge();
@@ -97,10 +107,23 @@ export function NativeBoot() {
       keep(await App.addListener('appStateChange', (s: { isActive: boolean }) => { if (s.isActive) syncBadge(); }));
     });
 
+    // «Струсни — виставити рахунок» (лише для бізнесу й лише якщо людина сама ввімкнула)
+    let stopShake: (() => void) | null = null;
+    const applyShake = async () => {
+      if (stopShake) { stopShake(); stopShake = null; }
+      let on = false;
+      try { on = localStorage.getItem('svoi_shake_invoice') === '1' && readStoredUser()?.accountType === 'business'; } catch { /* ignore */ }
+      if (!on || cancelled) return;
+      stopShake = await watchShake(() => { haptic('medium'); router.push('/invoices/new'); });
+    };
+    applyShake();
+    window.addEventListener('svoi:shake-changed', applyShake);
+    window.addEventListener('auth:changed', applyShake);
+
     // Нагадування про нову версію (раз за запуск, із затримкою)
     const upd = setTimeout(() => { checkAppUpdate().then((r) => { if (r.available) setUpdate({ version: r.version, open: r.open }); }).catch(() => undefined); }, 6000);
 
-    return () => { cancelled = true; clearInterval(timer); clearTimeout(upd); handles.forEach((h) => { try { h?.remove?.(); } catch { /* ignore */ } }); };
+    return () => { cancelled = true; if (stopShake) stopShake(); window.removeEventListener('svoi:shake-changed', applyShake); window.removeEventListener('auth:changed', applyShake); clearInterval(timer); clearTimeout(upd); handles.forEach((h) => { try { h?.remove?.(); } catch { /* ignore */ } }); };
   }, [router]);
 
   return (
