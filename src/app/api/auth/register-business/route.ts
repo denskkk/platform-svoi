@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
 
     if (existingUser) {
       return NextResponse.json(
-        { error: t('api.auth.emailExists') },
+        { error: t('api.auth.businessEmailExists') },
         { status: 409 }
       );
     }

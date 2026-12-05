@@ -111,6 +111,7 @@ model User {
   passwordHash String   @map("password_hash") @db.VarChar(255)
   
   // Локація
+  country      String?  @db.VarChar(100)
   city         String?  @db.VarChar(100)
   region       String?  @db.VarChar(100)
   housingType  String?  @map("housing_type") @db.VarChar(50) // будинок / квартира / інше

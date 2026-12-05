@@ -55,7 +55,9 @@
   "location": {
     "title": "Residence & Transport",
     "city": "City *",
-    "selectCity": "Select a city",
+    "country": "Country",
+      "countryPlaceholder": "Start typing a country",
+      "selectCity": "Select a city",
     "region": "Region",
     "housingType": "Housing type",
     "livingSituation": "Living arrangement",

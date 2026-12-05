@@ -103,6 +103,7 @@ export async function GET(
         phone: true,
         avatarUrl: true,
         coverUrl: true,
+        country: true,
         city: true,
         region: true,
         housingType: true,
@@ -374,7 +375,8 @@ export async function PUT(
     }
 
     // Локация
-    if (body.city !== undefined) updateData.city = body.city;
+    if (body.country !== undefined) updateData.country = typeof body.country === 'string' ? body.country.trim().slice(0, 100) || null : null;
+    if (body.city !== undefined) updateData.city = typeof body.city === 'string' ? body.city.trim().slice(0, 100) : body.city;
     if (body.region !== undefined) updateData.region = body.region;
     if (body.housingType !== undefined) updateData.housingType = body.housingType;
     if (body.livingSituation !== undefined) updateData.livingSituation = body.livingSituation;
