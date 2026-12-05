@@ -133,7 +133,8 @@ export async function POST(request: NextRequest) {
   const isBanner = safeDir === 'banners';
   const isPost = safeDir === 'posts' || safeDir === 'listings';
 
-    let pipeline = sharp(buffer);
+    // rotate() без аргументів = застосувати EXIF-орієнтацію (фото з телефона не лежать боком) для всіх типів
+    let pipeline = sharp(buffer).rotate();
 
     if (isAvatar) {
       pipeline = pipeline.resize(400, 400, {
@@ -148,7 +149,7 @@ export async function POST(request: NextRequest) {
       });
     } else if (isPost) {
       // Фото в стрічці: зберігаємо пропорції (без обрізання), до 1440px по більшій стороні
-      pipeline = pipeline.rotate().resize(1440, 1440, {
+      pipeline = pipeline.resize(1440, 1440, {
         fit: 'inside',
         withoutEnlargement: true,
       });

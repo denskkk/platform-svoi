@@ -6,7 +6,7 @@ import { Camera, ChevronLeft, ChevronRight, ImageIcon, Loader2, Play, Plus, Refr
 import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { jsonHeaders } from '@/lib/feedClient';
-import { VIDEO_MAX_BYTES } from '@/lib/videoClient';
+import { VIDEO_MAX_BYTES, decodeUpright } from '@/lib/videoClient';
 import { startPublish } from '@/lib/publishQueue';
 import { PublishBar } from './PublishBar';
 import { nativePlatform, openAppSettings, shellOutdated } from '@/lib/nativeApp';
@@ -29,11 +29,11 @@ let seq = 0;
 async function shrink(blob: Blob): Promise<Blob> {
   try {
     if (blob.size < 1.2 * 1024 * 1024 || !blob.type.startsWith('image/')) return blob;
-    const bmp = await createImageBitmap(blob);
+    const bmp = await decodeUpright(blob);
     const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+    c.getContext('2d')!.drawImage(bmp.source, 0, 0, c.width, c.height);
     const out: Blob | null = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85));
     return out && out.size < blob.size ? out : blob;
   } catch { return blob; }
