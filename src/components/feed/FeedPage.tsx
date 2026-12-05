@@ -13,6 +13,7 @@ import { PostCard } from './PostCard';
 import { Recommendations } from './Recommendations';
 import { ProjectsStrip } from './ProjectsStrip';
 import { ListingsStrip } from './ListingsStrip';
+import { BusinessForYouStrip } from './BusinessForYouStrip';
 import { FeedMenuDrawer, FeedSidebar } from './FeedSidebar';
 import { StoriesBar } from './StoriesBar';
 import { PostComposer } from './PostComposer';
@@ -307,13 +308,14 @@ export function FeedPage() {
           {!isGuest && !isDesktop && scope === 'all' && blockSlot(index) >= 0 && (() => {
             // Через нерівні проміжки (3–7 дописів) — новий блок по черзі, потім коло повторюється з іншими людьми/бізнесами/оголошеннями
             const slot = blockSlot(index);
-            const round = Math.floor(slot / 5);
+            const round = Math.floor(slot / 6);
             const follow = (id: number) => setFollowing(id, true);
-            switch (slot % 5) {
+            switch (slot % 6) {
               case 0: return <Recommendations only="people" round={round} canFollow={canInteract} onFollowed={follow} />;
               case 1: return <ProjectsStrip round={round} />;
               case 2: return <Recommendations only="business" round={round} canFollow={canInteract} onFollowed={follow} />;
               case 3: return <ListingsStrip round={round} canSave={canInteract} onSeeAll={() => { setView('market'); window.scrollTo({ top: 0 }); }} />;
+              case 4: return <BusinessForYouStrip round={round} canSave={canInteract} />;
               default: return <Recommendations only="interesting" round={round} canFollow={canInteract} onFollowed={follow} />;
             }
           })()}
