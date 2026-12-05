@@ -151,6 +151,8 @@
     "someone": "Someone",
     "postLike": "{name} liked your post",
     "postComment": "{name} commented on your post",
+    "storyReaction": "{name} reacted to your story {emoji}",
+    "newMessage": "{name} sent you a message",
     "newFollower": "{name} started following you",
     "loadFailed": "Could not load notifications",
     "empty": {

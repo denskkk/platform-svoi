@@ -12,6 +12,7 @@ import { requireAuthWithPermission } from '@/lib/api-middleware';
 import { getApiT } from '@/i18n/server';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { isBlockedBetween } from '@/lib/blocks';
+import { notifyFeed } from '@/lib/notify';
 import { isAllowedByOwner, businessAcceptsMessages } from '@/lib/userSettings';
 
 // GET - Отримати повідомлення
@@ -180,16 +181,8 @@ export async function POST(request: NextRequest) {
 
     await prisma.conversation.update({ where: { id: conversation.id }, data: { lastMessageAt: new Date() } });
 
-    // Створити сповіщення
-    await prisma.notification.create({
-      data: {
-        userId: Number(receiverId),
-        type: 'new_message',
-        title: 'Нове повідомлення', // i18n-ignore
-        message: `${auth.user.email} надіслав вам повідомлення`, // i18n-ignore
-        relatedUserId: auth.user.userId,
-      }
-    });
+    // Сповіщення без персональних даних: імʼя автора підставляє клієнт за relatedUserId
+    await notifyFeed({ type: 'new_message', recipientId: other, actorId: me, entityType: 'user', entityId: me });
 
     return NextResponse.json({
       success: true,
