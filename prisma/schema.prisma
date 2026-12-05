@@ -1235,6 +1235,8 @@ model BusinessApplication {
   offerings             String?   @db.VarChar(1000)
   // Пропозиція самого бізнесу (не зобов’язання; затверджений відсоток — proposedRewardPercent)
   offeredRewardPercent  Decimal?  @map("offered_reward_percent") @db.Decimal(5, 2)
+  // Заявка з папки «Бізнес офлайн/онлайн»: розділ, область, категорії, охоплення — з неї після схвалення створюється запис у каталозі
+  folderData            Json?     @map("folder_data")
   offeredRewardTerms    String?   @map("offered_reward_terms") @db.VarChar(300)
   logoUrl               String?   @map("logo_url") @db.VarChar(255)
   bannerUrl             String?   @map("banner_url") @db.VarChar(255)

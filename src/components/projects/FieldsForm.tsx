@@ -14,7 +14,7 @@ const MAX_TEXT = 3000;
  * Структурна анкета проєкту (поля з projectForms). Відповіді збираються в одне звернення «[Розділ] Поле: значення | …»
  * і потрапляють в адмінку «Пропозиції»; користувач бачить статус у «Мої заявки».
  */
-export function FieldsForm({ projectSlug, formId, label, onSent }: { projectSlug: string; formId: string; label: string; onSent?: () => void }) {
+export function FieldsForm({ projectSlug, formId, label, onSent, section }: { projectSlug: string; formId: string; label: string; onSent?: () => void; section?: string }) {
   const { t } = useI18n();
   const toast = useToast();
   const def = FORMS[formId];
@@ -77,12 +77,28 @@ export function FieldsForm({ projectSlug, formId, label, onSent }: { projectSlug
     if (body.length > MAX_TEXT) { toast.error(t('projects.f.tooLong')); return; }
     setSending(true);
     try {
+      // Анкета бізнесу з папок «Бізнес офлайн/онлайн» — це заявка для адмін-панелі: після схвалення бізнес з'являється в каталозі
+      if ((formId === 'bizOfflineApply' || formId === 'bizOnlineApply') && section) {
+        const v = (k: string) => (vals[k] || '').trim();
+        const online = formId === 'bizOnlineApply';
+        const r = await fetch('/api/business-applications', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({
+          companyName: v('name'), activity: v('bizCat'), country: v('country'), city: online ? v('country') : v('city'), address: v('address'),
+          description: v('desc'), phone: v('phone'), website: v('site'), socialLinks: v('social'), projectSlug,
+          folderData: { section, region: v('region'), bizCategories: v('bizCat'), coverage: v('coverage') },
+        }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d?.error);
+        toast.success(t('projects.f.sent'));
+        setVals({}); setPhotos([]); setStep(0); setConfirmed(false);
+        onSent?.();
+        return;
+      }
       const res = await fetch('/api/project-suggestions', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ projectSlug, kind: def.kind, text: body }) });
       if (!res.ok) throw new Error();
       toast.success(t('projects.f.sent'));
       setVals({}); setPhotos([]); setStep(0); setConfirmed(false);
       onSent?.();
-    } catch { toast.error(t('feed.toast.actionFailed')); } finally { setSending(false); }
+    } catch (err: any) { toast.error(err?.message || t('feed.toast.actionFailed')); } finally { setSending(false); }
   };
 
   return (

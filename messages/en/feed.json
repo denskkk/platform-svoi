@@ -161,6 +161,7 @@
     },
     "listingApproved": "Your listing was approved and published",
     "listingRejected": "Your listing was rejected",
+    "businessReceived": "Your business application was received. An admin will review it and send detailed questions.",
     "businessApproved": "Your business application was approved",
     "businessRejected": "Your business application was rejected",
     "partnerApproved": "Your partnership application was approved",

@@ -115,15 +115,27 @@ export async function POST(request: NextRequest) {
     let longitude = coord(body?.longitude, 180);
     if (latitude === null || longitude === null) { latitude = null; longitude = null; }
 
-    const active = await prisma.businessApplication.findFirst({
+    // Заявка з папки каталогу: розділ — лише з відомих, категорії/область/охоплення зберігаємо для автоствореної картки
+    const FOLDER_SECTIONS = ['consumer_platform_offline', 'consumer_platform_online_ua', 'consumer_platform_online_eu', 'consumer_platform_online_other'];
+    const fd = body?.folderData && typeof body.folderData === 'object' ? body.folderData : null;
+    const folderData = fd && FOLDER_SECTIONS.includes(fd.section)
+      ? { section: fd.section as string, region: str(fd.region, 100), bizCategories: str(fd.bizCategories, 150), coverage: str(fd.coverage, 150) }
+      : null;
+    const active = folderData ? null : await prisma.businessApplication.findFirst({
       where: { userId, status: { in: ['pending', 'approved'] } },
       select: { id: true },
     });
     if (active) return NextResponse.json({ error: t('api.businessApplications.alreadyExists') }, { status: 409 });
 
     const created = await prisma.businessApplication.create({
-      data: { userId, companyName, activity, city, phone, description, contactName, website, projectSlug, country, address, workHours, socialLinks, offerings, offeredRewardPercent, offeredRewardTerms, logoUrl, bannerUrl, latitude, longitude },
+      data: { userId, companyName, activity, city, phone, description, contactName, website, projectSlug, country, address, workHours, socialLinks, offerings, offeredRewardPercent, offeredRewardTerms, logoUrl, bannerUrl, latitude, longitude, ...(folderData ? { folderData } : {}) },
     });
+    // Перше повідомлення: заявку прийнято й що буде далі (докладну індивідуальну анкету адміністратор надішле після розгляду)
+    try {
+      await prisma.notification.create({ data: { userId, type: 'business_received', title: 'Заявку отримано', // i18n-ignore
+        message: 'Адміністратор розгляне заявку й надішле вам докладні запитання. Умови співпраці формулюються індивідуально — на основі ваших відповідей.', // i18n-ignore
+        relatedEntityType: 'business_application', relatedEntityId: created.id } });
+    } catch (e) { console.error('Business application receipt error:', e); }
     return NextResponse.json({ application: serializeApplication(created), message: t('api.businessApplications.submitted') }, { status: 201 });
   } catch (error) {
     console.error('Create business application error:', error);

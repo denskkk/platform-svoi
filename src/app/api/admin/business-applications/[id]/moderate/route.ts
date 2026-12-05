@@ -80,6 +80,35 @@ async function handler(request: NextRequest, idParam: string) {
       }
     }
 
+    // Заявка з папки каталогу: після схвалення створюємо запис — так «з'являються» папки країна → область → місто й категорія
+    const fd = (row as any).folderData as { section?: string; region?: string; bizCategories?: string; coverage?: string } | null;
+    if (approve && fd?.section) {
+      try {
+        const online = fd.section !== 'consumer_platform_offline';
+        await prisma.listing.create({
+          data: {
+            projectSlug: row.projectSlug || 'consumer-platform',
+            ownerId: row.userId,
+            title: row.companyName.slice(0, 150),
+            description: row.description,
+            city: online ? null : row.city,
+            contactName: row.contactName,
+            phone: row.phone,
+            status: 'approved',
+            moderatedAt: new Date(),
+            moderatedById: adminId,
+            expiresAt: new Date(Date.now() + 365 * 86400000),
+            data: {
+              section: fd.section, adKind: 'offer', country: row.country || '', region: fd.region || '', address: row.address || '',
+              bizCategories: fd.bizCategories || row.activity, coverage: fd.coverage || '', socials: row.socialLinks || '',
+            },
+          },
+        });
+      } catch (e) {
+        console.error('Create listing from application error:', e);
+      }
+    }
+
     await logAudit({
       actorId: adminId,
       action: approve ? 'business_application.approve' : 'business_application.reject',
