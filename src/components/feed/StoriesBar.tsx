@@ -191,7 +191,10 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
     setSending(true);
     try {
       const text = `${t(kind === 'reaction' ? 'feed.stories.reactionPrefix' : 'feed.stories.replyPrefix')}: ${body}`;
-      const res = await fetch('/api/messages', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ receiverId: group.author.id, text }) });
+      // Реакція — лише сповіщення автору; відповідь текстом — звичайне особисте повідомлення
+      const res = kind === 'reaction' && story
+        ? await fetch(`/api/stories/${story.id}/react`, { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ emoji: body }) })
+        : await fetch('/api/messages', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ receiverId: group.author.id, text }) });
       if (!res.ok) {
         // Показуємо справжню причину від сервера (обмеження типу акаунта, блокування, ліміт), а не лише «не вдалося»
         const d = await res.json().catch(() => ({}));

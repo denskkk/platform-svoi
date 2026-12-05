@@ -151,6 +151,8 @@
     "someone": "Хтось",
     "postLike": "{name} вподобав(ла) ваш допис",
     "postComment": "{name} прокоментував(ла) ваш допис",
+    "storyReaction": "{name} відреагував(ла) на вашу історію {emoji}",
+    "newMessage": "{name} надіслав(ла) вам повідомлення",
     "newFollower": "{name} підписався(лась) на вас",
     "loadFailed": "Не вдалося завантажити сповіщення",
     "empty": {
