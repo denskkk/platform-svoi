@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
 
     // Люди
     const personSelect = { id: true, firstName: true, lastName: true, avatarUrl: true, city: true, profession: true, isVerified: true } as const;
-    const personBase = { isActive: true, id: { notIn: excluded }, accountType: { not: 'business' as const }, role: { in: ['user', 'business'] as ('user' | 'business')[] } };
+    const personBase = { NOT: { businessInfo: { is: { isApproved: false } } }, isActive: true, id: { notIn: excluded }, accountType: { not: 'business' as const }, role: { in: ['user', 'business'] as ('user' | 'business')[] } };
     const sameCity = city
       ? await prisma.user.findMany({
           where: { ...personBase, city: { equals: city, mode: 'insensitive' } },

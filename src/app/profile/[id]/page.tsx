@@ -260,6 +260,12 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
             {profile?.id && <ProfilePosts authorId={Number(profile.id)} />}
           </div>
         )}
+        {isOwnProfile && profile?.businessInfo?.isApproved === false && (
+          <div className="mx-3 mt-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4">
+            <p className="text-lg font-extrabold text-neutral-900">{t('profile.businessPending.title')}</p>
+            <p className="mt-1 text-sm font-semibold text-neutral-800">{t('profile.businessPending.text')}</p>
+          </div>
+        )}
         {/* Повна візитівка — лише для бізнес-профілів; кабінет людини її не містить */}
         {!ttMode && (
         <div>

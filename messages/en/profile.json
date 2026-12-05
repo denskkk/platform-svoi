@@ -1,4 +1,8 @@
 {
+  "businessPending": {
+    "title": "Your business application is under review",
+    "text": "An administrator will check it. Until it is approved, your business is not shown in the catalog, search or recommendations. Answer the admin questions in chat to speed it up."
+  },
   "loading": "Loading...",
   "public": {
     "brand": "Sviy dlya Svoikh",
