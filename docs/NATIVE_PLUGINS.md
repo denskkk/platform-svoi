@@ -51,3 +51,40 @@ iOS-проєкт зібраний на SPM. Плагін **без `Package.swift
 
 ## Свідомо не додано
 Платежі (Apple Pay, Google Pay, Stripe), фонова геолокація, Bluetooth, NFC — потребують окремого рішення й додаткових перевірок у магазинах.
+
+## Что уже работает на плагинах (веб-код, доезжает через VPS)
+Весь код лежит в `src/lib/native.ts` (обёртки) и `src/components/layout/NativeBoot.tsx` (запуск). Без плагина в сборке функция молча отключается, в браузере ничего не ломается.
+
+| Плагин | Что делает в приложении | Где в коде |
+|---|---|---|
+| app | ссылки из шаринга открывают нужный экран; кнопка «назад» на Android; число на иконке при возврате в приложение | NativeBoot |
+| share, clipboard | системное «Поделиться» и копирование ссылок (посты, профили, компании, объявления, QR) | `nativeShare`, `copyText` |
+| haptics | отклик на действия (рядом со сканером, шейком, обновлением) | `haptic` |
+| network | баннер «Нет интернета» | NativeBoot |
+| keyboard, status-bar, splash-screen | без панели над клавиатурой, тёмный текст на жёлтом, сплэш скрывается сам | NativeBoot |
+| badge | число непрочитанных (уведомления + сообщения) на иконке | `setBadge` |
+| app-update | баннер «Доступна новая версия» со ссылкой в стор | `checkAppUpdate` |
+| in-app-review | запрос оценки после 6 запусков, не чаще раза в 90 дней | `maybeAskReview` |
+| keep-awake | экран не гаснет на странице QR | `keepAwake` |
+| geolocation | кнопка «Определить место» в бизнес-анкете | `currentPosition` |
+| push-notifications | push на каждое новое уведомление и сообщение, тап открывает нужный экран | `ensurePush`, `src/lib/push.ts` |
+| barcode-scanner | «Сканировать QR» в `/menu/app` | `scanQr` |
+| contacts | «Пригласить из контактов» → SMS с реф-ссылкой | `pickContacts` |
+| native-biometric | вход по Face ID/отпечатку, пароль в Keychain/Keystore | `biometricLogin` |
+| motion | бизнес: встряхнуть телефон → создание счёта (включается в `/menu/app`) | `watchShake` |
+| browser | внешние ссылки во встроенном окне | `openExternal` |
+
+Ещё установлены и ждут применения (подключать только веб-кодом, пересборка не нужна): camera, filesystem, device, dialog, toast, action-sheet, text-zoom, preferences, local-notifications, screen-orientation, app-launcher, apple-sign-in.
+
+## Push: что нужно положить на VPS (один раз)
+Без ключей код ничего не отправляет и ничего не ломает. В `.env` на VPS:
+- iOS (APNs, ключ .p8 из Apple Developer → Keys → Apple Push Notifications service): `APNS_KEY_P8` (содержимое файла; переводы строк можно писать как `\n`), `APNS_KEY_ID`, `APPLE_TEAM_ID`; для тестовой сборки TestFlight/Xcode добавить `APNS_SANDBOX=1`; `APNS_BUNDLE_ID` по умолчанию `com.sviy-dlya-svoih.ios`.
+- Android (FCM): Firebase → Project settings → Service accounts → Generate new private key → весь JSON одной строкой в `FIREBASE_SERVICE_ACCOUNT_JSON`.
+- В сборку: `GoogleService-Info.plist` (iOS), `google-services.json` (Android), в Xcode включить Push Notifications и Background Modes → Remote notifications.
+После правки `.env`: `pm2 reload sviy --update-env`. Миграция `20261206_push_devices.sql` применится через `bash scripts/release-vps.sh`.
+
+## Что отдать сборщику (одно обновление приложения)
+1. `git pull`, `npm ci`, `npx cap sync`: в выводе не должно быть `Package.swift` предупреждений.
+2. Положить Firebase-файлы, включить Push и Background Modes в Xcode, загрузить APNs-ключ в Firebase (если используем FCM для iOS) или использовать прямой APNs-ключ из env.
+3. Поднять iOS Build (больше 15) и Android versionCode (больше 9), собрать и выложить.
+4. Проверка на телефоне: открыть `/menu/app` (должен быть пункт «Можливості застосунку»), отсканировать QR, войти с паролем и согласиться на Face ID, выйти и войти кнопкой Face ID, отправить сообщение с другого аккаунта при свёрнутом приложении (должен прийти push).
