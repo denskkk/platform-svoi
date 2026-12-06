@@ -54,6 +54,8 @@ async function listHandler(request: NextRequest) {
     });
     return NextResponse.json({ success: true, items: flags.filter((f: any) => f.post).map((f: any) => shape(f.post, f)) });
   } catch (error) {
+    // Таблицы post_flags ещё нет (миграция не применена): показываем пустой список, а не ошибку
+    if ((error as any)?.code === 'P2021') return NextResponse.json({ success: true, items: [], setupNeeded: true });
     console.error('Admin post-flags list error:', error);
     return NextResponse.json({ error: t('api.common.serverError') }, { status: 500 });
   }
