@@ -1,5 +1,9 @@
 {
   "app": {
+    "diagTitle": "Build diagnostics",
+    "diagText": "Native modules included in this app version. If one is missing, a new build is needed.",
+    "diagCount": "Modules: {n}",
+    "diagNone": "No modules found",
     "title": "App features",
     "hint": "Phone features",
     "menuRow": "App features",
