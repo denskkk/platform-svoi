@@ -1,4 +1,5 @@
 """Shared helpers for the iOS build scripts (not meant to be run directly)."""
+import contextlib
 import glob
 import json
 import os
@@ -26,7 +27,16 @@ APP_NAME = "Свій для Своїх"
 
 def run(cmd, **kwargs):
     print("+", " ".join(cmd))
-    return subprocess.run(cmd, check=True, **kwargs)
+    # Stream output live but keep it, so a failure's `error:` lines reach error_log.json.
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            errors="replace", **kwargs)
+    lines = []
+    for line in proc.stdout:
+        print(line, end="")
+        lines.append(line)
+    if proc.wait():
+        errors = [l for l in lines if "error:" in l] or lines[-30:]
+        raise subprocess.CalledProcessError(proc.returncode, cmd, stderr="".join(errors))
 
 
 def install_profile(profile_path):
@@ -56,6 +66,30 @@ def prepare_web_assets():
                 'xmlns:cdv="http://cordova.apache.org/ns/1.0">\n  <access origin="*" />\n</widget>\n')
 
 
+@contextlib.contextmanager
+def manual_signing(profile_name, identity=SIGNING_IDENTITY):
+    """Temporarily set manual signing on the App target only.
+
+    Global xcodebuild overrides also hit Swift package targets (e.g. resource bundles), which reject profiles.
+    """
+    pbxproj = os.path.join(IOS_APP_DIR, "App.xcodeproj", "project.pbxproj")
+    with open(pbxproj) as f:
+        original = f.read()
+    patched = original.replace(
+        "CODE_SIGN_STYLE = Automatic;",
+        f'CODE_SIGN_STYLE = Manual;\n\t\t\t\tCODE_SIGN_IDENTITY = "{identity}";\n'
+        f'\t\t\t\tDEVELOPMENT_TEAM = {TEAM_ID};\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{profile_name}";')
+    if patched == original:
+        sys.exit("manual_signing: 'CODE_SIGN_STYLE = Automatic;' not found in project.pbxproj")
+    with open(pbxproj, "w") as f:
+        f.write(patched)
+    try:
+        yield
+    finally:
+        with open(pbxproj, "w") as f:
+            f.write(original)
+
+
 def _build_and_export(profile_file, profile_name, export_method, output_prefix):
     """Archive the app signed with `profile_name`, export it and save into binaries/
 
@@ -67,12 +101,10 @@ def _build_and_export(profile_file, profile_name, export_method, output_prefix):
 
     with tempfile.TemporaryDirectory(prefix="svoi-ios-") as tmp:
         archive = os.path.join(tmp, "App.xcarchive")
-        run(["xcodebuild", "archive", "-project", "App.xcodeproj", "-scheme", "App",
-             "-configuration", "Release", "-destination", "generic/platform=iOS",
-             "-archivePath", archive, "-derivedDataPath", os.path.join(tmp, "dd"),
-             "CODE_SIGN_STYLE=Manual", f"CODE_SIGN_IDENTITY={SIGNING_IDENTITY}",
-             f"DEVELOPMENT_TEAM={TEAM_ID}", f"PROVISIONING_PROFILE_SPECIFIER={profile_name}",
-             f"PRODUCT_BUNDLE_IDENTIFIER={BUNDLE_ID}"], cwd=IOS_APP_DIR)
+        with manual_signing(profile_name):
+            run(["xcodebuild", "archive", "-project", "App.xcodeproj", "-scheme", "App",
+                 "-configuration", "Release", "-destination", "generic/platform=iOS",
+                 "-archivePath", archive, "-derivedDataPath", os.path.join(tmp, "dd")], cwd=IOS_APP_DIR)
 
         options = os.path.join(tmp, "ExportOptions.plist")
         with open(options, "wb") as f:

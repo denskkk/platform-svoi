@@ -16,7 +16,7 @@ import subprocess
 import sys
 import tempfile
 
-from ios_build import BUNDLE_ID, IOS_APP_DIR, SIGNING_DIR, TEAM_ID, install_profile, prepare_web_assets, run
+from ios_build import BUNDLE_ID, IOS_APP_DIR, SIGNING_DIR, install_profile, manual_signing, prepare_web_assets, run
 
 PROFILE_FILE = "Sviy_Dlya_Svoih_iOS_Development.mobileprovision"
 PROFILE_NAME = "Sviy_Dlya_Svoih_iOS_Development"
@@ -53,10 +53,9 @@ if __name__ == "__main__":
     udid = pick_device(args.device)
     install_profile(os.path.join(SIGNING_DIR, PROFILE_FILE))
     prepare_web_assets()
-    run(["xcodebuild", "build", "-project", "App.xcodeproj", "-scheme", "App", "-configuration", "Debug",
-         "-destination", f"id={udid}", "-derivedDataPath", DERIVED, "CODE_SIGN_STYLE=Manual",
-         "CODE_SIGN_IDENTITY=Apple Development", f"DEVELOPMENT_TEAM={TEAM_ID}",
-         f"PROVISIONING_PROFILE_SPECIFIER={PROFILE_NAME}", f"PRODUCT_BUNDLE_IDENTIFIER={BUNDLE_ID}"], cwd=IOS_APP_DIR)
+    with manual_signing(PROFILE_NAME, "Apple Development"):
+        run(["xcodebuild", "build", "-project", "App.xcodeproj", "-scheme", "App", "-configuration", "Debug",
+             "-destination", f"id={udid}", "-derivedDataPath", DERIVED], cwd=IOS_APP_DIR)
     app = os.path.join(DERIVED, "Build", "Products", "Debug-iphoneos", "App.app")
     run(["xcrun", "devicectl", "device", "install", "app", "--device", udid, app])
     run(["xcrun", "devicectl", "device", "process", "launch", "--device", udid, "--terminate-existing"]
