@@ -422,7 +422,8 @@ html[data-keyboard="open"] .kb-sticky { bottom: calc(var(--kb, 0px) + 0.5rem); }
 html[data-keyboard="open"] body { padding-bottom: var(--kb, 0px); }
 
 /* ===== Застосунок (Capacitor): усе «закріплено», нічого не тягнеться й не виділяється ===== */
-html.native-app, html.native-app body { overscroll-behavior: none; overflow-x: hidden; }
+/* overflow-x: clip (а не hidden): hidden на html і body разом робить body окремим скролером і на частині Android стрічка перестає гортатись */
+html.native-app, html.native-app body { overscroll-behavior: none; overflow-x: clip; }
 html.native-app { -webkit-touch-callout: none; }
 html.native-app body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* Текст можна виділяти лише там, де його вводять */
