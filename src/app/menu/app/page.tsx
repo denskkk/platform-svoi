@@ -22,9 +22,11 @@ export default function AppFeaturesPage() {
   const [contacts, setContacts] = useState<PhoneContact[] | null>(null);
   const [q, setQ] = useState('');
   const [refCode, setRefCode] = useState('');
+  const [plugins, setPlugins] = useState<string[]>([]);
 
   useEffect(() => {
     setNative(isNative());
+    try { setPlugins(((window as any).Capacitor?.PluginHeaders || []).map((h: { name: string }) => h.name).sort()); } catch { /* ignore */ }
     try { setShake(localStorage.getItem('svoi_shake_invoice') === '1'); } catch { /* ignore */ }
     setIsBiz(readStoredUser()?.accountType === 'business');
     Promise.all([biometricAvailable(), hasSavedLogin()]).then(([available, saved]) => setBio({ available, saved }));
@@ -122,6 +124,13 @@ export default function AppFeaturesPage() {
                 </button>
               </div>
             )}
+
+            <div className={card}>
+              <h2 className="text-sm font-extrabold text-neutral-900">{t('cabinet.app.diagTitle')}</h2>
+              <p className="text-sm text-neutral-600">{t('cabinet.app.diagText')}</p>
+              <p className="text-sm font-semibold text-neutral-900">{plugins.length ? t('cabinet.app.diagCount', { n: plugins.length }) : t('cabinet.app.diagNone')}</p>
+              <p className="text-xs leading-relaxed text-neutral-500 break-words selectable">{plugins.join(', ')}</p>
+            </div>
 
             <div className={card}>
               <h2 className="flex items-center gap-2 text-sm font-extrabold text-neutral-900"><Star className="h-5 w-5" />{t('cabinet.app.rateTitle')}</h2>
