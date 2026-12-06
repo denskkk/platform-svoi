@@ -147,5 +147,61 @@
     "filterKind": "Filter by type",
     "allKinds": "All types",
     "count": "Found: {count}"
+  },
+  "postReview": {
+    "title": "Ads from personal accounts",
+    "tab": "Ads",
+    "subtitle": "Advertising goods and services is allowed only from a business account. Here are posts that look like ads and all new posts from personal accounts.",
+    "tabs": {
+      "new": "Suspicious",
+      "recent": "All new posts",
+      "contacted": "Contacted",
+      "hidden": "Hidden",
+      "dismissed": "Not an ad"
+    },
+    "empty": "Nothing here",
+    "loadError": "Failed to load",
+    "hiddenBadge": "Hidden",
+    "videos": "videos: {n}",
+    "account": {
+      "business": "Business",
+      "basic": "Personal",
+      "premium": "Personal",
+      "viewer": "Viewer"
+    },
+    "reasons": {
+      "price": "price",
+      "phone": "phone",
+      "order": "call to order",
+      "sale": "discount/sale",
+      "service": "services",
+      "link": "link",
+      "tag": "#ad",
+      "manual": "manual"
+    },
+    "actions": {
+      "write": "Message",
+      "hide": "Hide",
+      "unhide": "Show",
+      "dismiss": "Not an ad",
+      "openPost": "Open post",
+      "openProfile": "Profile",
+      "done": "Done"
+    },
+    "compose": {
+      "title": "Message to {name}",
+      "template": "Template",
+      "tplWarn": "Remind about business account",
+      "tplHidden": "Post hidden",
+      "send": "Send",
+      "cancel": "Cancel",
+      "sent": "Message sent",
+      "placeholder": "Message text",
+      "empty": "Enter text"
+    },
+    "templates": {
+      "warn": "Hello! Your post looks like an ad for goods or services. Advertising is only possible from a business account on the platform. Register one here: {link}. After review you will be able to publish your offer in the Projects section.",
+      "hidden": "Hello! We hid your post because it is an ad from a personal account. Goods and services can only be advertised from a business account: {link}. If this is a mistake, just reply to this message."
+    }
   }
 }

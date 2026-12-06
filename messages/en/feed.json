@@ -138,7 +138,8 @@
     "blocked": "User blocked",
     "unblocked": "User unblocked",
     "madePrivate": "Post is private: only you can see it",
-    "madePublic": "Post is public again"
+    "madePublic": "Post is public again",
+    "adHint": "This looks like an ad. Goods and services can only be advertised from a business account: register one in your profile."
   },
   "errors": {
     "load": "Could not load the feed",
