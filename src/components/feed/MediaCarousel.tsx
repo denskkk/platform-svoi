@@ -1,11 +1,38 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { useI18n } from '@/i18n/client';
 import { cn } from '@/lib/utils';
 import { FeedMedia } from '@/lib/feedClient';
 import { FeedVideo } from '@/components/feed/FeedVideo';
+
+/**
+ * Фото одного слайда. Фон за ним — один усереднений колір самого фото (без важкого blur: на слабких Android він гальмував стрічку).
+ */
+function SlideImage({ url, label, eager, onOpen, onFirstSize }: { url: string; label: string; eager: boolean; onOpen: () => void; onFirstSize?: (w: number, h: number) => void }) {
+  const [bg, setBg] = useState<string>('#f5f5f5');
+  const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
+    const im = e.currentTarget;
+    if (onFirstSize && im.naturalWidth && im.naturalHeight) onFirstSize(im.naturalWidth, im.naturalHeight);
+    try {
+      const c = document.createElement('canvas');
+      c.width = 1; c.height = 1;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(im, 0, 0, 1, 1);
+      const d = ctx.getImageData(0, 0, 1, 1).data;
+      setBg(`rgb(${d[0]}, ${d[1]}, ${d[2]})`);
+    } catch { /* фото з іншого домену без CORS: лишається світло-сірий */ }
+  };
+  return (
+    <button type="button" onClick={onOpen} aria-label={label} className="relative h-full w-full overflow-hidden" style={{ backgroundColor: bg }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={url} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} onLoad={onLoad}
+        className="h-full w-full object-contain pointer-events-none select-none [-webkit-touch-callout:none]" />
+    </button>
+  );
+}
 
 /**
  * Карусель допису, як в Instagram: фото й відео в одній стрічці зі свайпом, лічильник «2/5» і крапки.
@@ -46,17 +73,10 @@ export function MediaCarousel({ media, onOpenImage }: { media: FeedMedia[]; onOp
             {m.type === 'video' ? (
               <div className="h-full w-full bg-black"><FeedVideo src={m.url} poster={m.posterUrl} className="h-full w-full object-contain" /></div>
             ) : (
-              <button type="button" onClick={() => onOpenImage(m.url)} aria-label={t('feed.post.openPhoto')} className="relative h-full w-full overflow-hidden">
-                {/* Размытая копия фото на фоне: вместо чёрных полос по бокам */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.url} alt="" aria-hidden loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-80 pointer-events-none" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={m.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()}
-                  onLoad={i === 0 ? (e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) setRatio(Math.min(1.25, Math.max(0.8, im.naturalWidth / im.naturalHeight))); } : undefined}
-                  className="relative h-full w-full object-contain pointer-events-none select-none [-webkit-touch-callout:none]"
-                />
-              </button>
+              <SlideImage
+                url={m.url} label={t('feed.post.openPhoto')} eager={i === 0} onOpen={() => onOpenImage(m.url)}
+                onFirstSize={i === 0 ? (w, h) => setRatio(Math.min(1.25, Math.max(0.8, w / h))) : undefined}
+              />
             )}
           </div>
         ))}
