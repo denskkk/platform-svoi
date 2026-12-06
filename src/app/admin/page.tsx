@@ -254,6 +254,12 @@ export default function AdminDashboard() {
               {t('admin.dashboard.tabs.reports')}
             </button>
             <button
+              onClick={() => router.push('/admin/posts-review')}
+              className="shrink-0 whitespace-nowrap md:flex-1 px-4 py-3 rounded-lg font-medium transition-all text-neutral-600 hover:bg-neutral-100"
+            >
+              {t('admin.postReview.tab')}
+            </button>
+            <button
               onClick={() => router.push('/admin/suggestions')}
               className="shrink-0 whitespace-nowrap md:flex-1 px-4 py-3 rounded-lg font-medium transition-all text-neutral-600 hover:bg-neutral-100"
             >

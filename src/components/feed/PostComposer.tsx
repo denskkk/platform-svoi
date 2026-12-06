@@ -183,6 +183,7 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
       if (!res.ok) throw new Error(data.error);
       onPosted(data.post);
       toast.success(t('feed.toast.posted'));
+      if (data.adHint) toast.info(t('feed.toast.adHint'));
       reset();
     } catch (e: any) {
       toast.error(e?.message || t('feed.errors.publish'));

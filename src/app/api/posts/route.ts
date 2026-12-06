@@ -7,6 +7,7 @@
 import { getClubAccess } from '@/lib/clubAccess';
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
+import { detectAd } from '@/lib/adContent';
 import { prisma } from '@/lib/prisma';
 import { requireAuthWithPermission } from '@/lib/api-middleware';
 import { checkRateLimit } from '@/lib/rateLimit';
@@ -122,9 +123,23 @@ export async function POST(request: NextRequest) {
       post.videos = await prisma.postVideo.findMany({ where: { postId: post.id }, orderBy: [{ position: 'asc' }, { id: 'asc' }], select: { id: true, status: true, url: true, posterUrl: true, durationSec: true, position: true } });
     }
 
+    // Реклама товаров и услуг разрешена только с бизнес-аккаунта: подозрительный пост попадает в очередь админа,
+    // а автору показывается подсказка (пост не блокируем: решает человек)
+    let adHint = false;
+    try {
+      const verdict = detectAd(content);
+      if (verdict.flagged) {
+        const author = await prisma.user.findUnique({ where: { id: userId }, select: { accountType: true, isAdmin: true } });
+        if (author && author.accountType !== 'business' && !author.isAdmin) {
+          adHint = true;
+          await prisma.postFlag.upsert({ where: { postId: post.id }, update: {}, create: { postId: post.id, authorId: userId, reasons: verdict.reasons.join(','), score: verdict.score } });
+        }
+      }
+    } catch (e) { console.error('[postFlag]', e); }
+
     const state = await loadViewerState(userId, [post.id], [userId]);
     return NextResponse.json(
-      { success: true, post: serializePost(post, state), message: t('api.feed.postCreated') },
+      { success: true, post: serializePost(post, state), message: t('api.feed.postCreated'), adHint },
       { status: 201 }
     );
   } catch (error) {
