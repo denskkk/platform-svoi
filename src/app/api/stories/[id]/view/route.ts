@@ -19,8 +19,9 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     if (!story) return NextResponse.json({ error: t('api.stories.notFound') }, { status: 404 });
     if (story.ownerId === userId) return NextResponse.json({ success: true });
     try {
-      await prisma.storyView.create({ data: { storyId: story.id, userId } });
-      await prisma.story.update({ where: { id: story.id }, data: { viewsCount: { increment: 1 } } });
+      // skipDuplicates: повторний перегляд не викликає помилку в логах і не збільшує лічильник
+      const created = await prisma.storyView.createMany({ data: [{ storyId: story.id, userId }], skipDuplicates: true });
+      if (created.count > 0) await prisma.story.update({ where: { id: story.id }, data: { viewsCount: { increment: 1 } } });
     } catch { /* уже переглянуто */ }
     return NextResponse.json({ success: true });
   } catch (error) {
