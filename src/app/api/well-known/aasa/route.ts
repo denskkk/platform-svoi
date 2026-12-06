@@ -1,14 +1,14 @@
 /**
  * /.well-known/apple-app-site-association (через rewrite у next.config.js) — universal links для iOS.
- * Потрібна змінна APPLE_TEAM_ID (10 символів із developer.apple.com → Membership). Без неї — 404.
+ * Team ID за замовчуванням у appLinks.ts; змінна APPLE_TEAM_ID перекриває його.
  */
 import { NextResponse } from 'next/server';
-import { APP_PATH_PREFIXES, IOS_BUNDLE_ID } from '@/lib/appLinks';
+import { APP_PATH_PREFIXES, DEFAULT_APPLE_TEAM_ID, IOS_BUNDLE_ID } from '@/lib/appLinks';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const team = (process.env.APPLE_TEAM_ID || '').trim();
+  const team = (process.env.APPLE_TEAM_ID || DEFAULT_APPLE_TEAM_ID).trim();
   if (!/^[A-Z0-9]{10}$/.test(team)) return new NextResponse('Not configured', { status: 404 });
   const appID = `${team}.${IOS_BUNDLE_ID}`;
   const paths = APP_PATH_PREFIXES.map((p) => (p.endsWith('/') ? `${p}*` : `${p}*`));

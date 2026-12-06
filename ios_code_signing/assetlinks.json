@@ -1,0 +1,21 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["957LXSXH3D.com.sviy-dlya-svoih.ios"],
+        "components": [
+          { "/": "/feed/*" },
+          { "/": "/video*" },
+          { "/": "/profile/*" },
+          { "/": "/listings/*" },
+          { "/": "/clubs/*" },
+          { "/": "/companies/*" },
+          { "/": "/invite/*" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["957LXSXH3D.com.sviy-dlya-svoih.ios"]
+  }
+}
