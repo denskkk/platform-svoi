@@ -312,6 +312,8 @@ function Reel({ post, muted, signedIn, nearEnd, onUnmute, onForceMute, onLike, o
     if (!el || !video) return;
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && entry.intersectionRatio > 0.65) {
+        // Колбэк срабатывает на каждом пороге (0.65 и 1.0): без этой проверки ролик на секунде возвращался в начало и «запускался второй раз»
+        if (visibleRef.current) { if (video.paused && !userPausedRef.current) startPlay(video); return; }
         visibleRef.current = true;
         userPausedRef.current = false;
         if (video.currentTime > 0.5) video.currentTime = 0;
