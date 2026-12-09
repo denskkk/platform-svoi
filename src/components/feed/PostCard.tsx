@@ -5,7 +5,7 @@ import { memo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { BadgeCheck, Building2, ThumbsUp, MessageCircle, Bookmark, Share2, MoreHorizontal, Pencil, Trash2, X, UserPlus, UserCheck, Repeat2, Link2, Send, Lock, Unlock } from 'lucide-react';
+import { BadgeCheck, Building2, ThumbsUp, MessageCircle, Bookmark, Share2, MoreHorizontal, Pencil, Trash2, X, UserPlus, UserCheck, Repeat2, Link2, Send, Lock, Unlock, FolderInput } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { ReportButton } from '@/components/ui/ReportButton';
 import { BlockButton } from './BlockButton';
@@ -19,6 +19,7 @@ import { FeedPost, authHeaders, jsonHeaders, timeAgo } from '@/lib/feedClient';
 import { PostComments } from './PostComments';
 import { RichText } from './RichText';
 import { ShareToChatSheet } from './ShareToChatSheet';
+import { PostToProjectSheet } from './PostToProjectSheet';
 import { cutText } from '@/lib/mentions';
 import { nativeShare } from '@/lib/native';
 
@@ -54,6 +55,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [toProject, setToProject] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [likeBusy, setLikeBusy] = useState(false);
@@ -280,6 +282,9 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
                       <button type="button" onClick={startEdit} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-neutral-800 rounded-lg hover:bg-neutral-50">
                         <Pencil className="w-4 h-4" /> {t('feed.post.edit')}
                       </button>
+                      <button type="button" onClick={() => { setMenuOpen(false); setToProject(true); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-neutral-800 rounded-lg hover:bg-neutral-50">
+                        <FolderInput className="w-4 h-4" /> {t('feed.toProject.menu')}
+                      </button>
                       <button type="button" onClick={togglePrivate} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-neutral-800 rounded-lg hover:bg-neutral-50">
                         {post.isPrivate ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />} {post.isPrivate ? t('feed.post.makePublic') : t('feed.post.makePrivate')}
                       </button>
@@ -499,6 +504,8 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
           onCountChange={(delta) => onChange(post.id, { commentsCount: Math.max(0, post.commentsCount + delta) })}
         />
       )}
+
+      {toProject && typeof document !== 'undefined' && <PostToProjectSheet postId={post.id} onClose={() => setToProject(false)} />}
 
       {chatShare && typeof document !== 'undefined' && createPortal(
         <ShareToChatSheet url={`${window.location.origin}/feed/${post.id}`} onClose={() => setChatShare(false)} onMore={sharePost} />,

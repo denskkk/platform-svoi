@@ -407,5 +407,12 @@
     "empty": "No trends yet",
     "emptyHint": "Add posts with #tags — the most popular ones will show up here.",
     "posts": "{count} posts"
+  },
+  "toProject": {
+    "menu": "Place in a project",
+    "title": "Place in a project",
+    "hint": "Choose the project where your listing from this post will appear.",
+    "pickFolder": "Choose a folder (section). You'll set the country and city in the form — that's how people will find the listing in the catalog.",
+    "none": "There are no projects for listings yet."
   }
 }

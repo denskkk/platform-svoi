@@ -10,7 +10,7 @@ import { PostPicker, type PostPrefill } from '@/components/listings/PostPicker';
 import { useI18n } from '@/i18n/client';
 import { hasListings } from '@/lib/listingFields';
 import { findSection } from '@/lib/projectFolders';
-import { readStoredUser } from '@/lib/feedClient';
+import { jsonHeaders, readStoredUser } from '@/lib/feedClient';
 
 export default function NewListingPage() {
   const params = useParams<{ slug: string }>();
@@ -32,6 +32,14 @@ export default function NewListingPage() {
     setSection(found ? found.id : '');
     setNeedBusiness(!!found?.business && user.accountType !== 'business');
     setOk(true);
+    // ?fromPost=<id> — форма відкривається вже заповненою з допису
+    const fromPost = Number(new URLSearchParams(window.location.search).get('fromPost'));
+    if (Number.isInteger(fromPost) && fromPost > 0) {
+      fetch('/api/listings/from-post', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ postId: fromPost }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (d?.prefill) { setPrefill(d.prefill); setFormKey((k) => k + 1); } })
+        .catch(() => {});
+    }
   }, [router, params.slug]);
 
   if (!ok) return null;
