@@ -5,7 +5,7 @@ import { memo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { BadgeCheck, ThumbsUp, MessageCircle, Bookmark, Share2, MoreHorizontal, Pencil, Trash2, X, UserPlus, UserCheck, Repeat2, Link2, Send, Lock, Unlock } from 'lucide-react';
+import { BadgeCheck, Building2, ThumbsUp, MessageCircle, Bookmark, Share2, MoreHorizontal, Pencil, Trash2, X, UserPlus, UserCheck, Repeat2, Link2, Send, Lock, Unlock } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { ReportButton } from '@/components/ui/ReportButton';
 import { BlockButton } from './BlockButton';
@@ -223,7 +223,12 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
   return (
     <article className="post-card bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.12)]">
       {/* Автор */}
-      <header className="flex items-center gap-2 min-[400px]:gap-3 px-3 min-[400px]:px-4 pt-4">
+      {post.author.accountType === 'business' && (
+        <div className="flex items-center gap-1.5 px-3 min-[400px]:px-4 pt-3 text-[12px] font-bold uppercase tracking-wide text-primary-700">
+          <Building2 className="h-4 w-4 shrink-0" /> <span className="truncate">{t('feed.post.businessBadge')}</span>
+        </div>
+      )}
+      <header className={cn('flex items-center gap-2 min-[400px]:gap-3 px-3 min-[400px]:px-4', post.author.accountType === 'business' ? 'pt-2' : 'pt-4')}>
         <Link href={`/profile/${author.id}`} className="shrink-0">
           <UserAvatar src={author.avatarUrl} alt={author.name} fallbackName={author.name} className="w-11 h-11 rounded-full" />
         </Link>

@@ -12,6 +12,7 @@ import { authHeaders, jsonHeaders, readStoredUser } from '@/lib/feedClient';
 type Status = 'pending' | 'approved' | 'rejected';
 interface Item {
   id: number; companyName: string; activity: string; city: string; contactName: string | null;
+  legalName?: string | null; legalForm?: string | null;
   phone: string; website: string | null; description: string; projectSlug: string | null;
   createdAt: string; rejectReason: string | null; proposedRewardPercent: number | null;
   country: string | null; address: string | null; workHours: string | null; socialLinks: string | null; offerings: string | null;
@@ -111,6 +112,7 @@ export default function AdminBusinessApplicationsPage() {
                 <span className="text-xs text-neutral-400">{formatDate(a.createdAt)}</span>
               </div>
               <p className="text-sm text-neutral-700">{a.activity} · {a.city}</p>
+              {(a.legalName || a.legalForm) && <p className="rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-900">🔒 {t('business.legal.title')}: {[a.legalForm, a.legalName].filter(Boolean).join(' · ')}</p>}
               <p className="text-xs text-neutral-500">
                 {t('business.admin.applicant')}: <Link href={`/profile/${a.user.id}`} className="underline">{a.user.name}</Link> · {a.contactName ? `${a.contactName} · ` : ''}<a href={`tel:${a.phone.replace(/[^+0-9]/g, '')}`} className="underline">{a.phone}</a>
                 {a.website && <> · <a href={a.website} target="_blank" rel="noopener noreferrer" className="underline">{a.website}</a></>}

@@ -30,7 +30,7 @@ async function handler(request: NextRequest) {
 
     return NextResponse.json({
       applications: page.map((a: any) => ({
-        id: a.id, companyName: a.companyName, activity: a.activity, city: a.city, contactName: a.contactName,
+        id: a.id, companyName: a.companyName, legalName: a.legalName ?? null, legalForm: a.legalForm ?? null, activity: a.activity, city: a.city, contactName: a.contactName,
         phone: a.phone, website: a.website, description: a.description, projectSlug: a.projectSlug,
         status: a.status, createdAt: a.createdAt, rejectReason: a.rejectReason,
         proposedRewardPercent: a.proposedRewardPercent === null ? null : Number(a.proposedRewardPercent),

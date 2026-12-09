@@ -4,6 +4,7 @@
  * Публічний (обмежені поля)
  */
 
+import { maskBusinessPerson } from '@/lib/businessPrivacy';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getApiT } from '@/i18n/server';
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
     ]);
 
     return NextResponse.json({
-      users,
+      users: (users as any[]).map(maskBusinessPerson),
       pagination: {
         page,
         limit,

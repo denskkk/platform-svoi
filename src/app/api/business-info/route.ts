@@ -9,6 +9,7 @@
  * Оновити бізнес-профіль
  */
 
+import { getViewerAccess, redactBusinessInfo } from '@/lib/businessPrivacy';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getTokenFromHeader } from '@/lib/auth';
@@ -63,7 +64,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ businessInfo });
+    // Внутренние данные (юр. форма, сайты, соцсети, e-mail) отдаём только владельцу и персоналу
+    const { internal } = await getViewerAccess(request, businessInfo.userId);
+    return NextResponse.json({ businessInfo: internal ? businessInfo : redactBusinessInfo(businessInfo) });
 
   } catch (error) {
     console.error('Get business info error:', error);
@@ -105,6 +108,8 @@ export async function POST(request: NextRequest) {
 
     if (body.companyName !== undefined) createData.companyName = body.companyName;
     if (body.companyCode !== undefined) createData.companyCode = body.companyCode;
+    if (body.legalName !== undefined) createData.legalName = typeof body.legalName === 'string' ? body.legalName.trim().slice(0, 200) || null : null;
+    if (body.legalForm !== undefined) createData.legalForm = typeof body.legalForm === 'string' ? body.legalForm.trim().slice(0, 150) || null : null;
     if (body.companyType !== undefined) createData.companyType = body.companyType;
     if (body.businessCategory !== undefined) createData.businessCategory = body.businessCategory;
     if (body.offerType !== undefined) createData.offerType = body.offerType;
@@ -222,6 +227,8 @@ export async function PUT(request: NextRequest) {
 
     if (body.companyName !== undefined) updateData.companyName = body.companyName;
     if (body.companyCode !== undefined) updateData.companyCode = body.companyCode;
+    if (body.legalName !== undefined) updateData.legalName = typeof body.legalName === 'string' ? body.legalName.trim().slice(0, 200) || null : null;
+    if (body.legalForm !== undefined) updateData.legalForm = typeof body.legalForm === 'string' ? body.legalForm.trim().slice(0, 150) || null : null;
     if (body.companyType !== undefined) updateData.companyType = body.companyType;
     if (body.businessCategory !== undefined) updateData.businessCategory = body.businessCategory;
     if (body.offerType !== undefined) updateData.offerType = body.offerType;

@@ -210,9 +210,9 @@
     },
     "company": {
       "title": "Company information",
-      "name": "Company name",
-      "namePlaceholder": "LLC 'Construction Company'",
-      "code": "Company registration code (EDRPOU)",
+      "name": "Public name (descriptive)",
+      "namePlaceholder": "e.g. Recruiter, Real estate agency, Car wash",
+      "code": "Registration number (EDRPOU, ABN, other) — internal only",
       "city": "City of operation",
       "type": "Company type",
       "selectType": "Select a type",
@@ -234,7 +234,7 @@
     "contacts": {
       "title": "Company contacts & social media",
       "companyPhone": "Company phone",
-      "website": "Website",
+      "website": "Official website — internal only, never shown publicly",
       "address": "Address",
       "addressPlaceholder": "City, street, building",
       "workHours": "Working hours",
