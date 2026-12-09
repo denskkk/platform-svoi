@@ -31,14 +31,15 @@ export function uploadVideo(file: Blob & { name?: string }, t: T, onProgress?: (
     for (const [k, v] of Object.entries(authHeaders())) xhr.setRequestHeader(k, v);
     xhr.timeout = 10 * 60_000;
     xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100)); };
-    xhr.onerror = () => reject(new Error(t('feed.composer.uploadNetwork')));
-    xhr.ontimeout = () => reject(new Error(t('feed.composer.uploadNetwork')));
+    const netErr = () => Object.assign(new Error(t('feed.composer.uploadNetwork')), { retry: true });
+    xhr.onerror = () => reject(netErr());
+    xhr.ontimeout = () => reject(netErr());
     xhr.onload = () => {
       let d: any = {};
       try { d = JSON.parse(xhr.responseText); } catch { /* не JSON — відповідь проксі */ }
       if (xhr.status === 413) return reject(new Error(t('feed.composer.videoTooLarge', { max: VIDEO_MAX_MB })));
       if (xhr.status >= 200 && xhr.status < 300 && d.video?.id) return resolve(d.video.id as number);
-      reject(new Error(d.error || t('feed.composer.videoUploadFailed')));
+      reject(Object.assign(new Error(d.error || t('feed.composer.videoUploadFailed')), { retry: xhr.status >= 500 || xhr.status === 429 || xhr.status === 408 }));
     };
     xhr.send(file);
   });

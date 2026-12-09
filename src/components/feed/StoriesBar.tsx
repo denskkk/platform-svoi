@@ -8,6 +8,8 @@ import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { uploadVideo, waitVideoReady, shrinkImage } from '@/lib/videoClient';
 import { authHeaders, jsonHeaders } from '@/lib/feedClient';
+import { thumb } from '@/lib/img';
+import { isLite } from '@/lib/perf';
 
 interface Story { id: number; mediaType: 'image' | 'video'; mediaUrl: string; posterUrl: string | null; caption: string | null; createdAt: string; seen: boolean; viewsCount?: number }
 interface Group { author: { id: number; name: string; avatarUrl: string | null; isVerified: boolean; isOwn: boolean }; hasUnseen: boolean; stories: Story[] }
@@ -126,6 +128,8 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
   const [pos, setPos] = useState(start);
   const [local, setLocal] = useState(groups);
   const [progress, setProgress] = useState(0);
+  const [lite, setLite] = useState(false);
+  useEffect(() => { setLite(isLite()); }, []);
   const [reply, setReply] = useState('');
   const [, setPaused] = useState(false);
   const [sending, setSending] = useState(false);
@@ -255,10 +259,13 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
         ) : (
           <div key={story.id} className="relative w-full h-full overflow-hidden">
             {/* Розмите тло з тієї ж картинки: горизонтальні фото не лишають чорних смуг, головне фото завжди ціле й рівне */}
+            {/* На слабких телефонах (лёгкий режим) розмите тло не малюємо: повноекранний blur — одна з головних причин гальм */}
+            {!lite && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={thumb(story.mediaUrl, 480)} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60" />
+            )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={story.mediaUrl} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={story.mediaUrl} alt="" className="relative w-full h-full object-contain" style={{ imageOrientation: 'from-image' }} />
+            <img src={thumb(story.mediaUrl, 1080)} alt="" className="relative w-full h-full object-contain" style={{ imageOrientation: 'from-image' }} />
           </div>
         )}
         {story.caption && <p className={`absolute inset-x-0 p-4 pb-8 ${group.author.isOwn ? 'bottom-0' : 'bottom-28'} text-white text-sm bg-gradient-to-t from-black/70 to-transparent`}>{story.caption}</p>}
