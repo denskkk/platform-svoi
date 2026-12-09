@@ -30,6 +30,10 @@ export async function GET() {
   } else {
     error = 'DATABASE_URL not set in process.env';
   }
+  // Публічний ендпоінт: у production не показуємо ні користувача БД, ні текст помилки.
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json({ connectivity }, { status: connectivity === 'ok' ? 200 : 503 });
+  }
   return NextResponse.json({
     database: masked,
     connectivity,

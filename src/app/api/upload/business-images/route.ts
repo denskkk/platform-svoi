@@ -8,7 +8,7 @@ import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
 import { existsSync } from 'fs';
 import sharp from 'sharp';
-import { checkRateLimit } from '@/lib/rateLimit';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { getApiT } from '@/i18n/server';
 
 export async function POST(request: NextRequest) {
@@ -16,8 +16,7 @@ export async function POST(request: NextRequest) {
   try {
     // Ендпоінт використовується при реєстрації бізнесу (користувача ще не існує),
     // тому захищаємо його лімітом за IP.
-    const forwarded = request.headers.get('x-forwarded-for');
-    const ip = forwarded ? forwarded.split(',')[0].trim() : 'unknown';
+    const ip = getClientIp(request);
     const rateLimit = checkRateLimit(`upload-business:${ip}`, {
       interval: 60 * 60 * 1000,
       maxRequests: 10,
