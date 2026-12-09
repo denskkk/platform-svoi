@@ -141,7 +141,7 @@ export default function CreateRequestModal({ open, onClose }: { open: boolean; o
   if (!open) return null;
 
   return (
-    <div className="fixed z-50 inset-0 flex items-center justify-center">
+    <div data-kb-fit className="fixed z-50 inset-0 flex items-center justify-center">
       <div className="fixed inset-0 bg-black opacity-30" onClick={onClose} />
       <div className="relative bg-white rounded-lg max-w-xl w-full p-6 z-20">
         <div className="flex items-start justify-between mb-4">

@@ -403,7 +403,16 @@ img, video, canvas, svg { max-width: 100%; }
 
 /* ===== Клавіатура телефона (змінні задає ViewportSync) ===== */
 /* Діалоги й повноекранні панелі закінчуються над клавіатурою, а не під нею */
-.fixed.inset-0[aria-modal="true"] { top: var(--vv-top, 0px); bottom: auto; height: var(--vvh, 100dvh); }
+.fixed.inset-0[aria-modal="true"],
+.fixed.inset-0[data-kb-fit] { top: var(--vv-top, 0px); bottom: auto; height: var(--vvh, 100dvh); }
+/* Окна с формой внутри: пока открыта клавиатура, не выше видимой части экрана, иначе верх (заголовок, «закрыть») уезжает вверх */
+html[data-keyboard="open"] [aria-modal="true"] .max-h-\[90vh\],
+html[data-keyboard="open"] [data-kb-fit] .max-h-\[90vh\] { max-height: calc(var(--vvh, 100dvh) - 2rem); }
+/* Видео-лента: контейнер и шторка комментариев заканчиваются над клавиатурой */
+@media (max-width: 767px) {
+  html[data-keyboard="open"] .video-shell { top: var(--vv-top, 0px); bottom: auto; height: var(--vvh, 100dvh); }
+  html[data-keyboard="open"] .video-comments { max-height: 100%; min-height: 70%; }
+}
 /* Поки друкуєте, нижнє меню не з'їдає екран над клавіатурою */
 html[data-keyboard="open"] .mobile-nav-bar { display: none; }
 html[data-keyboard="open"] main { padding-bottom: 0.5rem; }

@@ -27,7 +27,15 @@ export function ViewportSync() {
       root.style.setProperty('--vvh', `${Math.round(h2)}px`);
       root.style.setProperty('--vv-top', `${Math.round(top)}px`);
       root.style.setProperty('--kb', `${kb}px`);
+      const was = root.dataset.keyboard;
       root.dataset.keyboard = kb > 120 ? 'open' : 'closed';
+      // Клавіатура щойно виїхала, а поле вже у фокусі — підкручуємо його в центр видимої частини
+      if (kb > 120 && was !== 'open') {
+        setTimeout(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch { /* ignore */ } }
+        }, 120);
+      }
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(apply); };
     apply();
