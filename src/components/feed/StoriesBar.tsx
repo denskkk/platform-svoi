@@ -131,6 +131,8 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
   const [lite, setLite] = useState(false);
   useEffect(() => { setLite(isLite()); }, []);
   const [reply, setReply] = useState('');
+  const [viewersOpen, setViewersOpen] = useState(false);
+  const [viewers, setViewers] = useState<{ id: number; name: string; avatarUrl: string | null; emoji: string | null }[] | null>(null);
   const [, setPaused] = useState(false);
   const [sending, setSending] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
@@ -186,7 +188,19 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
     const v = videoRef.current;
     if (v) { if (on) v.pause(); else v.play().catch(() => undefined); }
   };
-  useEffect(() => { pausedRef.current = false; setPaused(false); setReply(''); }, [story?.id]);
+  useEffect(() => { pausedRef.current = false; setPaused(false); setReply(''); setViewersOpen(false); setViewers(null); }, [story?.id]);
+
+  // Автор открывает «кто смотрел»: история встаёт на паузу, пока открыт список
+  const openViewers = async () => {
+    if (!story) return;
+    hold(true); setViewersOpen(true); setViewers(null);
+    try {
+      const res = await fetch(`/api/stories/${story.id}/viewers`, { credentials: 'include', headers: authHeaders() });
+      const data = await res.json().catch(() => ({}));
+      setViewers(Array.isArray(data.viewers) ? data.viewers : []);
+    } catch { setViewers([]); }
+  };
+  const closeViewers = () => { setViewersOpen(false); hold(false); };
 
   // Реакція або відповідь автору — звичайне особисте повідомлення
   const send = async (kind: 'reaction' | 'reply', value: string) => {
@@ -244,7 +258,7 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
             </Link>
             {group.author.isOwn && (
               <>
-                <span className="inline-flex items-center gap-1 text-xs"><Eye className="w-4 h-4" />{story.viewsCount ?? 0}</span>
+                <button type="button" onClick={openViewers} aria-label={t('feed.stories.viewers')} className="inline-flex items-center gap-1 rounded-full px-2 py-1.5 text-xs hover:bg-white/20"><Eye className="w-4 h-4" />{story.viewsCount ?? 0}</button>
                 <button type="button" onClick={remove} aria-label={t('feed.stories.delete')} className="p-2 rounded-full hover:bg-white/20"><Trash2 className="w-5 h-5" /></button>
               </>
             )}
@@ -291,6 +305,29 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: Group[]; s
                 className="flex-1 min-w-0 rounded-full border border-white/40 bg-black/40 px-4 py-2.5 text-base text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary-400" />
               <button type="submit" disabled={sending || !reply.trim()} aria-label={t('feed.stories.send')} className="shrink-0 rounded-full bg-primary-500 p-3 text-neutral-900 disabled:opacity-40"><Send className="w-5 h-5" /></button>
             </form>
+          </div>
+        )}
+        {viewersOpen && (
+          <div className="absolute inset-0 z-30 flex items-end bg-black/50" role="dialog" aria-modal="true" aria-label={t('feed.stories.viewers')} onClick={closeViewers}>
+            <div className="max-h-[70%] w-full overflow-hidden rounded-t-2xl bg-white text-neutral-900" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
+                <h3 className="font-bold">{t('feed.stories.viewers')} · {story?.viewsCount ?? 0}</h3>
+                <button type="button" onClick={closeViewers} aria-label={t('feed.stories.close')} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-neutral-100"><X className="h-5 w-5" /></button>
+              </div>
+              <ul className="max-h-[50vh] overflow-y-auto px-2 py-2 pb-[calc(0.5rem+var(--safe-area-inset-bottom,0px))]">
+                {viewers === null && <li className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-neutral-400" /></li>}
+                {viewers !== null && viewers.length === 0 && <li className="px-4 py-6 text-center text-sm text-neutral-500">{t('feed.stories.noViewers')}</li>}
+                {(viewers || []).map((v) => (
+                  <li key={v.id}>
+                    <Link href={`/profile/${v.id}`} onClick={onClose} className="flex min-w-0 items-center gap-3 rounded-xl px-2 py-2 hover:bg-neutral-50">
+                      <UserAvatar src={v.avatarUrl} alt={v.name} fallbackName={v.name} className="h-10 w-10 shrink-0 rounded-full" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold">{v.name}</span>
+                      {v.emoji && <span className="text-2xl leading-none" aria-hidden>{v.emoji}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
       </div>
