@@ -416,5 +416,11 @@
     "hint": "Choose the project where your listing from this post will appear.",
     "pickFolder": "Choose a folder (section). You'll set the country and city in the form — that's how people will find the listing in the catalog.",
     "none": "There are no projects for listings yet."
+  },
+  "poll": {
+    "label": "Poll",
+    "option": "Option {n}",
+    "addOption": "+ Add option",
+    "votes": "{count} votes"
   }
 }

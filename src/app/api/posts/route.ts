@@ -81,6 +81,15 @@ export async function POST(request: NextRequest) {
       clubId = cid;
     }
 
+    // Опитування: 2–4 варіанти по 1–80 символів
+    let pollOptions: string[] = [];
+    if (body?.poll && Array.isArray(body.poll.options)) {
+      pollOptions = body.poll.options.map((o: unknown) => String(o ?? '').trim().replace(/\s+/g, ' ')).filter(Boolean);
+      if (pollOptions.length < 2 || pollOptions.length > 4 || pollOptions.some((o) => o.length > 80) || new Set(pollOptions.map((o) => o.toLowerCase())).size !== pollOptions.length) {
+        return NextResponse.json({ error: t('api.feed.pollInvalid') }, { status: 400 });
+      }
+    }
+
     if (!content && images.length === 0 && videos.length === 0) {
       return NextResponse.json({ error: t('api.feed.emptyPost') }, { status: 400 });
     }
@@ -110,6 +119,7 @@ export async function POST(request: NextRequest) {
           clubId,
           content,
           images: { create: images },
+          ...(pollOptions.length ? { poll: { create: { options: { create: pollOptions.map((text, position) => ({ text, position })) } } } } : {}),
         },
         include: postInclude,
       });

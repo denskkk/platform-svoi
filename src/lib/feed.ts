@@ -95,12 +95,34 @@ function firstVideo(videos: RawVideo[] | undefined) {
   return v ? { id: v.id, url: v.url as string, posterUrl: v.posterUrl, durationSec: v.durationSec, isVertical: v.isVertical ?? null } : null;
 }
 
-export function serializePost(post: PostRow, viewer: { liked: Set<number>; following: Set<number>; saved?: Set<number>; reactions?: Map<number, string>; userId: number }) {
+export interface PollDTO { id: number; total: number; myOptionId: number | null; options: { id: number; text: string; votes: number }[] }
+
+/** Опитування допису з підрахунком голосів і голосом глядача */
+export async function loadPolls(userId: number, postIds: number[]): Promise<Map<number, PollDTO>> {
+  const out = new Map<number, PollDTO>();
+  if (!postIds.length) return out;
+  try {
+    const polls = await prisma.postPoll.findMany({
+      where: { postId: { in: postIds } },
+      select: { id: true, postId: true, options: { orderBy: { position: 'asc' }, select: { id: true, text: true, _count: { select: { votes: true } } } }, votes: { where: { userId }, select: { optionId: true } } },
+    });
+    polls.forEach((p: any) => {
+      const options = p.options.map((o: any) => ({ id: o.id, text: o.text, votes: o._count.votes }));
+      out.set(p.postId, { id: p.id, total: options.reduce((s: number, o: any) => s + o.votes, 0), myOptionId: p.votes[0]?.optionId ?? null, options });
+    });
+  } catch {
+    // таблиць опитувань ще немає — стрічка працює без них
+  }
+  return out;
+}
+
+export function serializePost(post: PostRow, viewer: { liked: Set<number>; polls?: Map<number, PollDTO>; following: Set<number>; saved?: Set<number>; reactions?: Map<number, string>; userId: number }) {
   const { author } = post;
   const orig = post.repostOf && !post.repostOf.isHidden && !(post.repostOf as any).isPrivate ? post.repostOf : null;
   return {
     id: post.id,
     content: post.content,
+    poll: viewer.polls?.get(post.id) ?? null,
     isPrivate: !!(post as any).isPrivate,
     likesCount: post.likesCount,
     commentsCount: post.commentsCount,
@@ -164,6 +186,7 @@ export async function loadViewerState(userId: number, postIds: number[], authorI
     reactions: new Map<number, string>((likes as { postId: number; reaction?: string }[]).map((l) => [l.postId, l.reaction || 'like'] as [number, string])),
     following: new Set<number>((follows as { followingId: number }[]).map((f) => f.followingId)),
     saved: new Set<number>(saved),
+    polls: await loadPolls(userId, postIds),
   };
 }
 

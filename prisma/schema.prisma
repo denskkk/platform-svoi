@@ -953,12 +953,53 @@ model Post {
   repostOf     Post?         @relation("PostReposts", fields: [repostOfId], references: [id], onDelete: SetNull)
   reposts      Post[]        @relation("PostReposts")
   flag         PostFlag?
+  poll         PostPoll?
 
   @@index([authorId, createdAt(sort: Desc)])
   @@index([createdAt(sort: Desc), id(sort: Desc)])
   @@index([clubId, id(sort: Desc)])
   @@index([repostOfId])
   @@map("posts")
+}
+
+model PostPoll {
+  id        Int      @id @default(autoincrement()) @map("poll_id")
+  postId    Int      @unique @map("post_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  options   PostPollOption[]
+  votes     PostPollVote[]
+
+  @@map("post_polls")
+}
+
+model PostPollOption {
+  id       Int    @id @default(autoincrement()) @map("option_id")
+  pollId   Int    @map("poll_id")
+  text     String @db.VarChar(80)
+  position Int    @default(0)
+
+  poll     PostPoll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes    PostPollVote[]
+
+  @@index([pollId, position])
+  @@map("post_poll_options")
+}
+
+model PostPollVote {
+  id        Int      @id @default(autoincrement()) @map("vote_id")
+  pollId    Int      @map("poll_id")
+  optionId  Int      @map("option_id")
+  userId    Int      @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  poll      PostPoll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option    PostPollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, userId])
+  @@index([optionId])
+  @@map("post_poll_votes")
 }
 
 model PostImage {

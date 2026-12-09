@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Clapperboard, ImagePlus, Loader2, Play, Plus, Store, X } from 'lucide-react';
+import { BarChart3, ChevronLeft, ChevronRight, Clapperboard, ImagePlus, Loader2, Play, Plus, Store, X } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
@@ -38,6 +38,8 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
   const [items, setItems] = useState<Item[]>([]);
   const [publishing, setPublishing] = useState(false);
   // «Показати також у проєкті»: після публікації відкриваємо вибір проєкту й папки
+  const [pollOn, setPollOn] = useState(false);
+  const [pollOpts, setPollOpts] = useState<string[]>(['', '']);
   const [alsoProject, setAlsoProject] = useState(false);
   const [projectFor, setProjectFor] = useState<number | null>(null);
   // Кнопка «+» у нижньому меню: відкрити форму або одразу вибір фото/відео
@@ -92,7 +94,7 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
     );
   }
 
-  const reset = () => { setText(''); setItems([]); setOpen(false); };
+  const reset = () => { setText(''); setItems([]); setOpen(false); setPollOn(false); setPollOpts(['', '']); };
 
   // Студія створення (камера, галерея, фото/рілс) — та сама, що відкривається кнопкою «+». Якщо її на екрані немає — системний вибір файлу.
   const studioAvailable = () => typeof document !== 'undefined' && !!document.querySelector('[data-creator-host]');
@@ -177,14 +179,16 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
 
   const busy = items.some((i) => i.status === 'uploading' || i.status === 'processing');
   const readyMedia = items.filter((i) => i.status === 'ready');
-  const canSubmit = !publishing && !busy && (text.trim().length > 0 || readyMedia.length > 0);
+  const pollClean = pollOn ? pollOpts.map((o) => o.trim()).filter(Boolean) : [];
+  const pollOk = !pollOn || (pollClean.length >= 2 && new Set(pollClean.map((o) => o.toLowerCase())).size === pollClean.length);
+  const canSubmit = !publishing && !busy && pollOk && (text.trim().length > 0 || readyMedia.length > 0);
 
   const publish = async () => {
     if (!canSubmit) return;
     setPublishing(true);
     try {
       const media = readyMedia.map((i) => (i.type === 'video' ? { type: 'video', id: i.id } : { type: 'image', url: i.url }));
-      const res = await fetch('/api/posts', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ content: text.trim(), media, clubId }) });
+      const res = await fetch('/api/posts', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ content: text.trim(), media, clubId, ...(pollOn ? { poll: { options: pollClean } } : {}) }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error);
       onPosted(data.post);
@@ -297,6 +301,15 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
             </div>
           )}
 
+          {pollOn && (
+            <div className="mt-3 space-y-2">
+              {pollOpts.map((o, i) => (
+                <input key={i} value={o} maxLength={80} onChange={(e) => setPollOpts(pollOpts.map((x, j) => (j === i ? e.target.value : x)))} placeholder={t('feed.poll.option', { n: i + 1 })} aria-label={t('feed.poll.option', { n: i + 1 })} className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
+              ))}
+              {pollOpts.length < 4 && <button type="button" onClick={() => setPollOpts(pollOpts.concat(''))} className="text-sm font-medium text-accent-600">{t('feed.poll.addOption')}</button>}
+            </div>
+          )}
+
           {!clubId && (
             <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm text-neutral-700">
               <input type="checkbox" checked={alsoProject} onChange={(e) => setAlsoProject(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-300" />
@@ -309,6 +322,9 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
               <button type="button" onClick={() => mediaRef.current?.click()} disabled={items.length >= MAX_MEDIA}
                 aria-label={t('feed.composer.addMedia')} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-accent-600 hover:bg-accent-50 disabled:opacity-40">
                 <ImagePlus className="w-5 h-5" /> <Clapperboard className="w-5 h-5 -ml-1 text-rose-500" /> <span className="hidden sm:inline">{t('feed.composer.addMedia')}</span>
+              </button>
+              <button type="button" onClick={() => setPollOn((v) => !v)} aria-pressed={pollOn} aria-label={t('feed.poll.label')} className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium ${pollOn ? 'bg-primary-100 text-primary-800' : 'text-accent-600 hover:bg-accent-50'}`}>
+                <BarChart3 className="w-5 h-5" /> <span className="hidden sm:inline">{t('feed.poll.label')}</span>
               </button>
             </div>
             <div className="flex items-center gap-2 ml-auto">
