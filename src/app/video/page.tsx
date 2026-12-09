@@ -113,6 +113,7 @@ export default function VideoPage() {
     try {
       const res = await fetch('/api/follows', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ userId: authorId }) });
       if (!res.ok) throw new Error();
+      window.dispatchEvent(new CustomEvent('svoi:follow', { detail: { userId: authorId, following: true } }));
     } catch {
       setPosts((prev) => prev.map((p) => (p.author.id === authorId ? { ...p, viewer: { ...p.viewer, following: false } } : p)));
       toast.error(t('feed.toast.actionFailed'));

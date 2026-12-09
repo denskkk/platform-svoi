@@ -115,6 +115,9 @@ function loadRecs(): Promise<any> {
   }
   return recCache.p;
 }
+/** Користувачі, на яких підписалися поза цим блоком (до оновлення сторінки) */
+const FOLLOWED_ELSEWHERE = new Set<number>();
+
 const rotate = <T,>(list: T[], by: number, take: number): T[] => (list.length === 0 ? list : Array.from({ length: Math.min(take, list.length) }, (_, i) => list[(by + i) % list.length]));
 
 /**
@@ -127,6 +130,13 @@ export function Recommendations({ canFollow, onFollowed, vertical = false, only,
   const [data, setData] = useState<{ people: Rec[]; business: Rec[]; interesting?: Rec[] } | null>(null);
   const [followed, setFollowed] = useState<Set<number>>(new Set());
   const [busyId, setBusyId] = useState<number | null>(null);
+  // Підписалися деінде (в стрічці, на профілі) — таких більше не пропонуємо
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent<{ userId: number; following: boolean }>).detail; if (d?.following) FOLLOWED_ELSEWHERE.add(d.userId); else FOLLOWED_ELSEWHERE.delete(d?.userId); bump((n) => n + 1); };
+    window.addEventListener('svoi:follow', on);
+    return () => window.removeEventListener('svoi:follow', on);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -156,10 +166,11 @@ export function Recommendations({ canFollow, onFollowed, vertical = false, only,
   };
 
   if (!data) return null;
+  const fresh = (list: Rec[]) => list.filter((r) => !FOLLOWED_ELSEWHERE.has(r.id));
   const take = only ? 3 : 6;
-  const people = only && only !== 'people' ? [] : rotate(data.people, round * 3, take);
-  const business = only && only !== 'business' ? [] : rotate(data.business, round * 2, only ? 3 : 6);
-  const interesting = only && only !== 'interesting' ? [] : rotate(data.interesting ?? [], round * 2, only ? 3 : 6);
+  const people = only && only !== 'people' ? [] : rotate(fresh(data.people), round * 3, take);
+  const business = only && only !== 'business' ? [] : rotate(fresh(data.business), round * 2, only ? 3 : 6);
+  const interesting = only && only !== 'interesting' ? [] : rotate(fresh(data.interesting ?? []), round * 2, only ? 3 : 6);
   if (people.length === 0 && business.length === 0 && interesting.length === 0) return null;
   const common = { vertical, followed, busyId, onFollow: follow, followLabel: t('feed.recommendations.follow'), followedLabel: t('feed.recommendations.followed') };
   return (

@@ -52,6 +52,10 @@ function PostSkeleton() {
   );
 }
 
+/** Кеш стрічки між переходами (профіль → назад): пости, курсор і позиція прокрутки */
+const FEED_CACHE_TTL = 20 * 60_000;
+let FEED_CACHE: { userId: number; scope: Scope; posts: FeedPost[]; cursor: number | null; scrollY: number; at: number } | null = null;
+
 export function FeedPage() {
   const router = useRouter();
   const { t } = useI18n();
@@ -118,9 +122,40 @@ export function FeedPage() {
     }
   }, [fetchPage, t]);
 
+  // Повернення в стрічку (з профілю, бізнесу, допису): показуємо ті самі пости на тому самому місці, а не з початку
+  const didInit = useRef(false);
+  const skipScope = useRef<Scope | null>(null);
   useEffect(() => {
-    if (ready) reload(scope);
-  }, [ready, scope, reload]);
+    if (!ready) return;
+    if (!didInit.current) {
+      didInit.current = true;
+      const c = FEED_CACHE;
+      if (c && user && c.userId === user.id && Date.now() - c.at < FEED_CACHE_TTL && c.posts.length > 0) {
+        if (c.scope !== scope) skipScope.current = c.scope;
+        setScope(c.scope); setPosts(c.posts); setCursor(c.cursor); setLoading(false);
+        const y = c.scrollY;
+        [0, 80, 300, 800].forEach((ms) => window.setTimeout(() => window.scrollTo(0, y), ms));
+        return;
+      }
+    }
+    if (skipScope.current === scope) { skipScope.current = null; return; }
+    reload(scope);
+  }, [ready, scope, reload, user]);
+
+  useEffect(() => {
+    if (!ready || !user || loading || posts.length === 0) return;
+    FEED_CACHE = { userId: user.id, scope, posts, cursor, scrollY: FEED_CACHE?.scrollY ?? 0, at: Date.now() };
+  }, [ready, user, loading, posts, cursor, scope]);
+
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => { raf = 0; if (FEED_CACHE) FEED_CACHE.scrollY = window.scrollY; });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) window.cancelAnimationFrame(raf); };
+  }, []);
 
   const loadMore = useCallback(async () => {
     if (!cursor || loadingMore || loading) return;
