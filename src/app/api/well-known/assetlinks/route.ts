@@ -1,6 +1,6 @@
 /**
  * /.well-known/assetlinks.json (через rewrite у next.config.js) — app links для Android.
- * Відбиток ключа завантаження зашито в appLinks.ts; ANDROID_CERT_SHA256 (через кому) додає ключ підпису Play (Play Console → Цілісність застосунку).
+ * Відбитки ключа завантаження і ключа підпису Play зашито в appLinks.ts; ANDROID_CERT_SHA256 (через кому) додає інші.
  */
 import { NextResponse } from 'next/server';
 import { ANDROID_PACKAGE, DEFAULT_ANDROID_CERT_SHA256 } from '@/lib/appLinks';
