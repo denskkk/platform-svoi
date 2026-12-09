@@ -2202,7 +2202,8 @@
     "button": {
       "viewing": "Book a viewing",
       "rent": "Apply to rent",
-      "pickup": "Arrange pick-up"
+      "pickup": "Arrange pick-up",
+      "apply": "Apply for this job"
     },
     "when": {
       "viewing": "Preferred viewing date and time",
@@ -2215,8 +2216,10 @@
     "message": {
       "viewing": "I would like to book a viewing: {title}\n{link}\nPreferred time: {when}\nPhone: {phone}\nComment: {note}",
       "rent": "I apply to rent: {title}\n{link}\nPreferred move-in date: {when}\nPhone: {phone}\nComment: {note}",
-      "pickup": "I would like to arrange pick-up: {title}\n{link}\nWhen I can pick it up: {when}\nPhone: {phone}\nComment: {note}"
-    }
+      "pickup": "I would like to arrange pick-up: {title}\n{link}\nWhen I can pick it up: {when}\nPhone: {phone}\nComment: {note}",
+      "apply": "Application for the vacancy: {title}\n{link}\nPhone: {phone}\nAbout me: {note}"
+    },
+    "noteApply": "A few words about you: experience, why you fit"
   },
   "fromPost": {
     "title": "Use one of my posts",
