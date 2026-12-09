@@ -2217,5 +2217,14 @@
       "rent": "I apply to rent: {title}\n{link}\nPreferred move-in date: {when}\nPhone: {phone}\nComment: {note}",
       "pickup": "I would like to arrange pick-up: {title}\n{link}\nWhen I can pick it up: {when}\nPhone: {phone}\nComment: {note}"
     }
+  },
+  "fromPost": {
+    "title": "Use one of my posts",
+    "show": "Show",
+    "hide": "Hide",
+    "hint": "Pick a post from your account — its text, photos and contacts will fill the form. You can edit everything before sending.",
+    "empty": "You have no posts yet. Create a post in the feed and it will appear here.",
+    "noText": "Post without text",
+    "use": "Use"
   }
 }

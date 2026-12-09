@@ -27,19 +27,21 @@ interface Props {
   initial?: ListingFormInitial;
   /** Розділ (папка), з якої людина натиснула «Подати оголошення» */
   presetSection?: string;
+  /** Заготовка з поста: назва, опис, місто, контакти й картинки (створення нового оголошення) */
+  prefill?: { title: string; description: string; city: string; contactName: string; phone: string; images: string[] };
 }
 
-export function ListingForm({ slug, initial, presetSection }: Props) {
+export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
   const { t } = useI18n();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [title, setTitle] = useState(initial?.title ?? '');
-  const [description, setDescription] = useState(initial?.description ?? '');
+  const [title, setTitle] = useState(initial?.title ?? prefill?.title ?? '');
+  const [description, setDescription] = useState(initial?.description ?? prefill?.description ?? '');
   const [price, setPrice] = useState(initial?.price != null ? String(initial.price) : '');
   const [currency, setCurrency] = useState(initial?.currency ?? 'UAH');
-  const [city, setCity] = useState(initial?.city ?? '');
-  const [contactName, setContactName] = useState(initial?.contactName ?? '');
-  const [phone, setPhone] = useState(initial?.phone ?? '');
+  const [city, setCity] = useState(initial?.city ?? prefill?.city ?? '');
+  const [contactName, setContactName] = useState(initial?.contactName ?? prefill?.contactName ?? '');
+  const [phone, setPhone] = useState(initial?.phone ?? prefill?.phone ?? '');
   const [data, setData] = useState<Record<string, string>>(() => {
     const base: Record<string, string> = Object.fromEntries(Object.entries(initial?.data ?? {}).filter(([k]) => !k.endsWith('_l')).map(([k, v]) => [k, String(v)]));
     if (!base.section && presetSection) base.section = presetSection;
@@ -52,7 +54,7 @@ export function ListingForm({ slug, initial, presetSection }: Props) {
   const hasAdKind = allFields.some((f) => f.key === 'adKind');
   const optionLabel = (key: string, value: string) =>
     key === 'section' ? sectionLabelKeys(slug, value).map((k) => t(k)).join(' › ') || value : t(`listings.options.${key}.${value}`);
-  const [images, setImages] = useState<string[]>(initial?.images.map((i) => i.url) ?? []);
+  const [images, setImages] = useState<string[]>(initial?.images.map((i) => i.url) ?? prefill?.images ?? []);
   const [uploading, setUploading] = useState(0);
   const [sending, setSending] = useState(false);
   const [errorField, setErrorField] = useState<string | null>(null);
