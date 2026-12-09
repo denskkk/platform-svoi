@@ -12,6 +12,7 @@ import { getApiT } from '@/i18n/server';
 import { getBlockedIds } from '@/lib/blocks';
 import { getPrivateAuthorIdsHiddenFrom } from '@/lib/userSettings';
 import { authorSelect, isOwnPostImage } from '@/lib/feed';
+import { STORY_BGS, STORY_DURATIONS, STORY_LINK_LABEL_MAX, STORY_TEXT_MAX, cleanStoryLink } from '@/lib/storyStyle';
 import { purgeExpiredStories, STORY_CAPTION_MAX, STORY_TTL_MS } from '@/lib/stories';
 
 export const dynamic = 'force-dynamic';
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
       }
       const seen = s.ownerId === userId || s.views.length > 0;
       if (!seen) g.hasUnseen = true;
-      g.stories.push({ id: s.id, mediaType: s.mediaType, mediaUrl: s.mediaUrl, posterUrl: s.posterUrl, caption: s.caption, createdAt: s.createdAt, seen, viewsCount: s.ownerId === userId ? s.viewsCount : undefined });
+      g.stories.push({ id: s.id, mediaType: s.mediaType, mediaUrl: s.mediaUrl, posterUrl: s.posterUrl, caption: s.caption, linkUrl: s.linkUrl, linkLabel: s.linkLabel, durationSec: s.durationSec, bg: s.bg, createdAt: s.createdAt, seen, viewsCount: s.ownerId === userId ? s.viewsCount : undefined });
     }
     // власні — першими, далі непереглянуті від тих, на кого підписані, потім інші непереглянуті, потім переглянуті
     const groups = Array.from(map.values())
@@ -77,14 +78,34 @@ export async function POST(request: NextRequest) {
     const caption = typeof body?.caption === 'string' ? body.caption.trim().slice(0, STORY_CAPTION_MAX) : '';
     const expiresAt = new Date(Date.now() + STORY_TTL_MS);
 
+    // Кнопка-посилання («Детальніше») і тривалість фото — необов'язкові
+    let linkUrl: string | null = null;
+    let linkLabel: string | null = null;
+    if (body?.linkUrl) {
+      linkUrl = cleanStoryLink(body.linkUrl);
+      if (!linkUrl) return NextResponse.json({ error: t('api.stories.linkInvalid') }, { status: 400 });
+      linkLabel = (typeof body?.linkLabel === 'string' ? body.linkLabel.trim().slice(0, STORY_LINK_LABEL_MAX) : '') || null;
+    }
+    const durationSec = (STORY_DURATIONS as readonly number[]).includes(Number(body?.durationSec)) ? Number(body.durationSec) : null;
+    const extra = { linkUrl, linkLabel, durationSec };
+
+    // Текстова історія на кольоровому фоні
+    if (typeof body?.text === 'string') {
+      const text = body.text.trim().slice(0, STORY_TEXT_MAX);
+      if (!text) return NextResponse.json({ error: t('api.stories.textRequired') }, { status: 400 });
+      const bg = typeof body?.bg === 'string' && STORY_BGS[body.bg] ? body.bg : 'sunset';
+      const story = await prisma.story.create({ data: { ownerId: userId, mediaType: 'text', mediaUrl: '', caption: text, bg, ...extra, expiresAt } });
+      return NextResponse.json({ success: true, id: story.id }, { status: 201 });
+    }
+
     if (body?.videoId) {
       const video = await prisma.postVideo.findFirst({ where: { id: Number(body.videoId), ownerId: userId, postId: null, story: null, status: 'ready' } });
       if (!video?.url) return NextResponse.json({ error: t('api.videos.notReady') }, { status: 400 });
-      const story = await prisma.story.create({ data: { ownerId: userId, mediaType: 'video', mediaUrl: video.url, posterUrl: video.posterUrl, videoId: video.id, caption: caption || null, expiresAt } });
+      const story = await prisma.story.create({ data: { ownerId: userId, mediaType: 'video', mediaUrl: video.url, posterUrl: video.posterUrl, videoId: video.id, caption: caption || null, ...extra, expiresAt } });
       return NextResponse.json({ success: true, id: story.id }, { status: 201 });
     }
     if (!isOwnPostImage(body?.imageUrl)) return NextResponse.json({ error: t('api.stories.mediaRequired') }, { status: 400 });
-    const story = await prisma.story.create({ data: { ownerId: userId, mediaType: 'image', mediaUrl: body.imageUrl, caption: caption || null, expiresAt } });
+    const story = await prisma.story.create({ data: { ownerId: userId, mediaType: 'image', mediaUrl: body.imageUrl, caption: caption || null, ...extra, expiresAt } });
     return NextResponse.json({ success: true, id: story.id }, { status: 201 });
   } catch (error) {
     console.error('Story create error:', error);

@@ -308,7 +308,9 @@
   "stories": {
     "tooMany": "Too many stories today",
     "mediaRequired": "Add a photo or a video",
-    "notFound": "Story not found"
+    "notFound": "Story not found",
+    "linkInvalid": "The link must start with https:// or be an internal path such as /projects/jobs",
+    "textRequired": "Enter the story text"
   },
   "invoices": {
     "invalid": "Invalid invoice data",
