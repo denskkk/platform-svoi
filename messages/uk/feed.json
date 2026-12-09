@@ -48,7 +48,9 @@
     "moveEarlier": "Перенести раніше",
     "moveLater": "Перенести пізніше",
     "mediaProcessing": "Відео обробляється…",
-    "mediaFirst": "Перше в дописі"
+    "mediaFirst": "Перше в дописі",
+    "alsoProject": "Показати також у проєкті",
+    "alsoProjectHint": "(оголошення в каталозі: країна → місто)"
   },
   "post": {
     "follow": "Підписатися",
