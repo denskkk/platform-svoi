@@ -15,6 +15,10 @@ import { FeedPost, authHeaders, jsonHeaders, readStoredUser } from '@/lib/feedCl
 import { cn } from '@/lib/utils';
 import { useGuestGate } from '@/components/ui/GuestGate';
 import { nativeShare } from '@/lib/native';
+import { thumb } from '@/lib/img';
+import { isLite } from '@/lib/perf';
+
+const SOUND_KEY = 'svoi_reels_sound';
 
 type Tab = 'all' | 'following' | 'business' | 'live';
 
@@ -32,7 +36,16 @@ export default function VideoPage() {
   const [cursor, setCursor] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState(false);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMutedState] = useState(true);
+  // Звук запоминаем: если человек включил его раньше, при следующем заходе ролики сразу со звуком
+  const setMuted = useCallback((v: boolean | ((m: boolean) => boolean)) => {
+    setMutedState((m) => {
+      const next = typeof v === 'function' ? v(m) : v;
+      try { localStorage.setItem(SOUND_KEY, next ? '0' : '1'); } catch { /* ignore */ }
+      return next;
+    });
+  }, []);
+  useEffect(() => { try { if (localStorage.getItem(SOUND_KEY) === '1') setMutedState(false); } catch { /* ignore */ } }, []);
   const [commentsFor, setCommentsFor] = useState<FeedPost | null>(null);
   const loadingRef = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -164,7 +177,7 @@ export default function VideoPage() {
         <div ref={listRef} className="mx-auto max-w-md h-full overflow-y-scroll snap-y snap-mandatory scrollbar-none overscroll-contain">
           {posts.map((p, i) => (
             <Reel key={p.id} post={p} muted={muted} active={undefined} signedIn={!!me}
-              onUnmute={() => setMuted(false)} onLike={like} onFollow={follow} onSave={save} onShare={share} onComments={() => setCommentsFor(p)}
+              onUnmute={() => setMuted(false)} onForceMute={() => setMutedState(true)} onLike={like} onFollow={follow} onSave={save} onShare={share} onComments={() => setCommentsFor(p)}
               nearEnd={!done && i >= posts.length - 3} onNearEnd={() => cursor && load(cursor, tab)} />
           ))}
           {loading && <div className="h-full snap-start flex items-center justify-center text-white/60 text-sm">…</div>}
@@ -192,11 +205,11 @@ export default function VideoPage() {
 
 interface ReelProps {
   post: FeedPost; muted: boolean; active?: undefined; signedIn: boolean; nearEnd: boolean;
-  onUnmute: () => void; onLike: (id: number, force?: boolean) => void; onFollow: (p: FeedPost) => void; onSave: (p: FeedPost) => void;
+  onUnmute: () => void; onForceMute: () => void; onLike: (id: number, force?: boolean) => void; onFollow: (p: FeedPost) => void; onSave: (p: FeedPost) => void;
   onShare: (p: FeedPost) => void; onComments: () => void; onNearEnd: () => void;
 }
 
-function Reel({ post, muted, signedIn, nearEnd, onUnmute, onLike, onFollow, onSave, onShare, onComments, onNearEnd }: ReelProps) {
+function Reel({ post, muted, signedIn, nearEnd, onUnmute, onForceMute, onLike, onFollow, onSave, onShare, onComments, onNearEnd }: ReelProps) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const vref = useRef<HTMLVideoElement>(null);
@@ -205,6 +218,11 @@ function Reel({ post, muted, signedIn, nearEnd, onUnmute, onLike, onFollow, onSa
   const [paused, setPaused] = useState(false);
   const [burst, setBurst] = useState<{ x: number; y: number; k: number } | null>(null);
   const [expanded, setExpanded] = useState(false);
+  // Видео держим в памяти только у соседних роликов: на слабых телефонах десятки декодеров = лаги и вылеты
+  const [near, setNear] = useState(true);
+  const [buffering, setBuffering] = useState(false);
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
   const visibleRef = useRef(false);
   const userPausedRef = useRef(false);
   const nearEndRef = useRef(onNearEnd);
@@ -212,6 +230,14 @@ function Reel({ post, muted, signedIn, nearEnd, onUnmute, onLike, onFollow, onSa
   // Прапорець «близько до кінця» тримаємо в ref: інакше при дозавантаженні списку ефект нижче перепідписувався б і перезапускав відео з нуля (це й давало ривки)
   const nearEndFlag = useRef(nearEnd);
   nearEndFlag.current = nearEnd;
+
+  // Старт с запасным вариантом: если браузер не даёт играть со звуком без жеста, включаем ролик без звука, а не чёрный экран
+  const startPlay = (video: HTMLVideoElement) => {
+    video.play().then(() => setPaused(false)).catch(() => {
+      if (!mutedRef.current) { onForceMute(); video.muted = true; video.play().then(() => setPaused(false)).catch(() => setPaused(true)); }
+      else setPaused(true);
+    });
+  };
 
   // Автозапуск, коли рілс займає екран; пауза, коли його прокрутили
   useEffect(() => {
@@ -223,7 +249,7 @@ function Reel({ post, muted, signedIn, nearEnd, onUnmute, onLike, onFollow, onSa
         userPausedRef.current = false;
         if (video.currentTime > 0.5) video.currentTime = 0;
         video.preload = 'auto';
-        video.play().then(() => setPaused(false)).catch(() => setPaused(true));
+        startPlay(video);
         if (nearEndFlag.current) nearEndRef.current();
       } else {
         visibleRef.current = false;
@@ -234,11 +260,26 @@ function Reel({ post, muted, signedIn, nearEnd, onUnmute, onLike, onFollow, onSa
     // Підвантажуємо відео наперед: поточний рілс і наступний (за екран униз) вантажаться вже зараз, тож старт миттєвий, без «прогрузилось — і потім пішло»
     const root = el.parentElement;
     const pre = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && video.preload !== 'auto') { video.preload = 'auto'; }
+      if (entry.isIntersecting && video.preload !== 'auto' && !isLite()) { video.preload = 'auto'; }
     }, { root, rootMargin: '0px 0px 100% 0px', threshold: 0 });
     pre.observe(el);
-    return () => { io.disconnect(); pre.disconnect(); };
+    // Ролики дальше чем на два экрана выгружаем из памяти (остаётся постер)
+    const keep = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { root, rootMargin: '200% 0px 200% 0px', threshold: 0 });
+    keep.observe(el);
+    // Свернули приложение или вкладку: пауза; вернулись: продолжаем, если ролик на экране
+    const onVis = () => {
+      if (document.hidden) video.pause();
+      else if (visibleRef.current && !userPausedRef.current) startPlay(video);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { io.disconnect(); pre.disconnect(); keep.disconnect(); document.removeEventListener('visibilitychange', onVis); };
   }, []);
+
+  // Далёкий ролик освобождает память: убираем источник и сбрасываем декодер
+  useEffect(() => {
+    const v = vref.current;
+    if (v && !near) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch { /* ignore */ } }
+  }, [near]);
 
   // Дозавантаження, коли «близько до кінця» стало true вже після показу рілса
   useEffect(() => { if (nearEnd && visibleRef.current) nearEndRef.current(); }, [nearEnd]);
@@ -246,7 +287,8 @@ function Reel({ post, muted, signedIn, nearEnd, onUnmute, onLike, onFollow, onSa
   // Перший рілс: відео могло ще не завантажитись, коли він став видимим — запускаємо, щойно дані готові
   const onLoaded = () => {
     const v = vref.current;
-    if (v && visibleRef.current && v.paused && !userPausedRef.current) v.play().then(() => setPaused(false)).catch(() => setPaused(true));
+    setBuffering(false);
+    if (v && visibleRef.current && v.paused && !userPausedRef.current) startPlay(v);
   };
 
   const onTime = () => {
@@ -284,8 +326,10 @@ function Reel({ post, muted, signedIn, nearEnd, onUnmute, onLike, onFollow, onSa
 
   return (
     <div ref={ref} className="relative h-full snap-start snap-always bg-black overflow-hidden select-none [contain:layout_paint] [transform:translateZ(0)]">
-      <video ref={vref} src={post.video.url} poster={post.video.posterUrl || undefined} loop playsInline muted={muted} preload="metadata"
-        onLoadedData={onLoaded} onTimeUpdate={onTime} className="absolute inset-0 h-full w-full object-contain bg-black" />
+      <video ref={vref} src={near ? post.video.url : undefined} poster={post.video.posterUrl ? thumb(post.video.posterUrl, 720) : undefined} loop playsInline muted={muted} preload="metadata"
+        onLoadedData={onLoaded} onTimeUpdate={onTime} onWaiting={() => setBuffering(true)} onPlaying={() => setBuffering(false)} onCanPlay={() => setBuffering(false)}
+        className="absolute inset-0 h-full w-full object-contain bg-black" />
+      {buffering && !paused && <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none"><span className="h-10 w-10 rounded-full border-[3px] border-white/30 border-t-white animate-spin" /></div>}
       {/* Область тапу (пауза / подвійний тап) */}
       <div onClick={onTap} className="absolute inset-0 z-10" aria-hidden />
       {paused && <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none"><span className="h-20 w-20 rounded-full bg-black/40 flex items-center justify-center"><Play className="w-10 h-10 text-white fill-white" /></span></div>}
