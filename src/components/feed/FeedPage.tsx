@@ -246,7 +246,7 @@ export function FeedPage() {
                   setView('feed');
                   if (scope !== tab) changeScope(tab);
                 }}
-                className={cn('py-3 px-1 text-[13px] sm:text-[15px] font-semibold border-b-[3px] transition-colors leading-tight', active ? 'text-primary-600 border-primary-500' : 'text-neutral-500 border-transparent hover:bg-neutral-100')}
+                className={cn('min-w-0 break-words py-3 px-1 text-[12.5px] min-[400px]:text-[13px] sm:text-[15px] font-semibold border-b-[3px] transition-colors leading-tight', active ? 'text-primary-600 border-primary-500' : 'text-neutral-500 border-transparent hover:bg-neutral-100')}
               >
                 {t(`feed.tabs.${tab}`)}
               </button>
