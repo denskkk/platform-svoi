@@ -188,6 +188,32 @@ export async function forgetLogin(): Promise<void> {
 
 /* ---------- Push-сповіщення ---------- */
 const PUSH_KEY = 'svoi_push_token';
+// Запобіжник: якщо виклик register() колись вбив застосунок (напр., у збірці немає google-services.json),
+// ми це бачимо за незнятим прапорцем і на 7 днів перестаємо чіпати push, щоб застосунок не падав у циклі.
+const PUSH_GUARD = 'svoi_push_guard';
+const PUSH_GUARD_MS = 7 * 24 * 3600 * 1000;
+// Прапорець у нативному сховищі (Preferences), бо localStorage WebView може не встигнути записатись перед збоєм.
+async function guardGet(): Promise<number> {
+  try {
+    if (hasPlugin('Preferences')) {
+      const m: any = await import('@capacitor/preferences');
+      const r = await m.Preferences.get({ key: PUSH_GUARD });
+      return Number(r?.value || 0);
+    }
+    return Number(localStorage.getItem(PUSH_GUARD) || 0);
+  } catch { return 0; }
+}
+async function guardSet(v: number | null): Promise<void> {
+  try {
+    if (hasPlugin('Preferences')) {
+      const m: any = await import('@capacitor/preferences');
+      if (v === null) await m.Preferences.remove({ key: PUSH_GUARD });
+      else await m.Preferences.set({ key: PUSH_GUARD, value: String(v) });
+      return;
+    }
+    if (v === null) localStorage.removeItem(PUSH_GUARD); else localStorage.setItem(PUSH_GUARD, String(v));
+  } catch { /* ignore */ }
+}
 let pushListening = false;
 /**
  * Просить дозвіл (один раз), реєструє пристрій на сервері й вмикає перехід по тапу на сповіщення.
@@ -195,6 +221,9 @@ let pushListening = false;
  */
 export async function ensurePush(onOpen: (url: string) => void, authHeaders: () => Record<string, string>): Promise<void> {
   if (!hasPlugin('PushNotifications')) return;
+  const g = await guardGet();
+  if (g && Date.now() - g < PUSH_GUARD_MS) return;
+  if (g) await guardSet(null);
   await safe(async () => {
     const m: any = await import('@capacitor/push-notifications');
     const P = m.PushNotifications;
@@ -213,7 +242,13 @@ export async function ensurePush(onOpen: (url: string) => void, authHeaders: () 
     }
     let perm = await P.checkPermissions();
     if (perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await P.requestPermissions();
-    if (perm.receive === 'granted') await P.register();
+    if (perm.receive === 'granted') {
+      await guardSet(Date.now());
+      await new Promise((r) => setTimeout(r, 300)); // дати прапорцю записатись на диск до можливого збою
+      // Якщо за 6 с застосунок не впав — реєстрація безпечна, знімаємо запобіжник.
+      setTimeout(() => { void guardSet(null); }, 6000);
+      await P.register();
+    }
   }, undefined);
 }
 
