@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "125169575092",
+    "project_id": "sviyweb",
+    "storage_bucket": "sviyweb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:125169575092:android:90e6a4460c1090a558a3e1",
+        "android_client_info": {
+          "package_name": "com.sviy_dlya_svoih.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCALRESjfsn7ZLuJvOhZXNYN0eVxj_nHQQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
