@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { ListingForm } from '@/components/listings/ListingForm';
 import { BusinessRequired } from '@/components/listings/BusinessRequired';
+import { PostPicker, type PostPrefill } from '@/components/listings/PostPicker';
 import { useI18n } from '@/i18n/client';
 import { hasListings } from '@/lib/listingFields';
 import { findSection } from '@/lib/projectFolders';
@@ -18,6 +19,8 @@ export default function NewListingPage() {
   const [ok, setOk] = useState(false);
   const [section, setSection] = useState('');
   const [needBusiness, setNeedBusiness] = useState(false);
+  const [prefill, setPrefill] = useState<PostPrefill | null>(null);
+  const [formKey, setFormKey] = useState(0);
 
   useEffect(() => {
     const user = readStoredUser();
@@ -42,7 +45,10 @@ export default function NewListingPage() {
         <h1 className="text-2xl font-bold text-neutral-900">{t('listings.form.titleNew')}</h1>
         {needBusiness
           ? <BusinessRequired returnUrl={`/projects/${params.slug}/new?section=${encodeURIComponent(section)}`} />
-          : <ListingForm slug={params.slug} presetSection={section || undefined} />}
+          : (<>
+              <PostPicker onPick={(p) => { setPrefill(p); setFormKey((k) => k + 1); }} />
+              <ListingForm key={formKey} slug={params.slug} presetSection={section || undefined} prefill={prefill || undefined} />
+            </>)}
       </div>
     </div>
   );
