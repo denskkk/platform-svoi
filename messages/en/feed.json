@@ -48,7 +48,9 @@
     "moveEarlier": "Move earlier",
     "moveLater": "Move later",
     "mediaProcessing": "Processing video…",
-    "mediaFirst": "First in post"
+    "mediaFirst": "First in post",
+    "alsoProject": "Also show in a project",
+    "alsoProjectHint": "(listing in the catalog: country → city)"
   },
   "post": {
     "follow": "Follow",

@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { FeedPost, authHeaders, jsonHeaders } from '@/lib/feedClient';
 import { MentionSuggest } from '@/components/feed/MentionSuggest';
+import { PostToProjectSheet } from '@/components/feed/PostToProjectSheet';
 import { uploadVideo, shrinkImage, VIDEO_MAX_BYTES, VIDEO_MAX_MB } from '@/lib/videoClient';
 
 const MAX_IMAGES = 6;
@@ -36,6 +37,9 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [publishing, setPublishing] = useState(false);
+  // «Показати також у проєкті»: після публікації відкриваємо вибір проєкту й папки
+  const [alsoProject, setAlsoProject] = useState(false);
+  const [projectFor, setProjectFor] = useState<number | null>(null);
   // Кнопка «+» у нижньому меню: відкрити форму або одразу вибір фото/відео
   useEffect(() => {
     const onCompose = (e: Event) => {
@@ -185,6 +189,8 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
       if (!res.ok) throw new Error(data.error);
       onPosted(data.post);
       toast.success(t('feed.toast.posted'));
+      if (alsoProject && !clubId && data.post?.id) setProjectFor(Number(data.post.id));
+      setAlsoProject(false);
       if (data.adHint) toast.info(t('feed.toast.adHint'));
       reset();
     } catch (e: any) {
@@ -291,6 +297,13 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
             </div>
           )}
 
+          {!clubId && (
+            <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm text-neutral-700">
+              <input type="checkbox" checked={alsoProject} onChange={(e) => setAlsoProject(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-300" />
+              <span className="min-w-0"><span className="font-medium">{t('feed.composer.alsoProject')}</span> <span className="text-xs text-neutral-500">{t('feed.composer.alsoProjectHint')}</span></span>
+            </label>
+          )}
+
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1 min-w-0">
               <button type="button" onClick={() => mediaRef.current?.click()} disabled={items.length >= MAX_MEDIA}
@@ -309,6 +322,7 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
           </div>
         </>
       )}
+      {projectFor !== null && <PostToProjectSheet postId={projectFor} onClose={() => setProjectFor(null)} />}
     </div>
   );
 }
