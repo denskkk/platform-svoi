@@ -5,9 +5,10 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createReadStream } from 'fs';
-import { readFile, stat } from 'fs/promises';
+import { mkdir, readFile, rename, stat } from 'fs/promises';
 import { Readable } from 'stream';
 import path from 'path';
+import sharp from 'sharp';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +21,27 @@ const MIME: Record<string, string> = {
   '.gif': 'image/gif',
   '.mp4': 'video/mp4',
 };
+
+const THUMB_W = new Set([240, 480, 720, 1080]);
+const THUMB_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const thumbJobs = new Map<string, Promise<boolean>>();
+
+/** Зменшена WebP-копія, кешується на диску (.thumbs/<ширина>/<папка>/<файл>.webp). true — файл готовий. */
+function makeThumb(src: string, dst: string, w: number): Promise<boolean> {
+  const running = thumbJobs.get(dst);
+  if (running) return running;
+  const job = (async () => {
+    try {
+      await mkdir(path.dirname(dst), { recursive: true });
+      await sharp(src, { failOn: 'none' }).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 78 }).toFile(dst + '.tmp');
+      await rename(dst + '.tmp', dst);
+      return true;
+    } catch { return false; }
+    finally { thumbJobs.delete(dst); }
+  })();
+  thumbJobs.set(dst, job);
+  return job;
+}
 
 function notFound() {
   return new NextResponse('Not found', {
@@ -39,11 +61,20 @@ export async function GET(request: NextRequest, { params }: { params: { path: st
   }
 
   const root = process.env.UPLOADS_DIR || path.join(process.cwd(), 'public', 'uploads');
-  const filePath = path.join(root, dir, file);
+  let filePath = path.join(root, dir, file);
+  let mime = MIME[ext];
 
   try {
     const info = await stat(filePath);
     if (!info.isFile()) return notFound();
+    // ?w=720 — зменшена копія для стрічки (менше трафіку й пам'яті); якщо не вдалось — віддаємо оригінал
+    const w = Number(request.nextUrl.searchParams.get('w') || 0);
+    if (w && THUMB_W.has(w) && THUMB_EXT.has(ext)) {
+      const dst = path.join(root, '.thumbs', String(w), dir, `${file}.webp`);
+      let ready = false;
+      try { ready = (await stat(dst)).isFile(); } catch { ready = await makeThumb(filePath, dst, w); }
+      if (ready) { filePath = dst; mime = 'image/webp'; }
+    }
     // Відео віддаємо потоком і з підтримкою Range (перемотування, iOS/Safari), без читання файлу в пам’ять
     if (ext === '.mp4') {
       const size = info.size;
@@ -74,7 +105,7 @@ export async function GET(request: NextRequest, { params }: { params: { path: st
     return new NextResponse(data, {
       status: 200,
       headers: {
-        'Content-Type': MIME[ext],
+        'Content-Type': mime,
         'Content-Length': String(data.length),
         'Cache-Control': 'public, max-age=31536000, immutable',
         'X-Content-Type-Options': 'nosniff',

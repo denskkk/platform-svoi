@@ -1,5 +1,6 @@
 'use client';
 
+import { thumb } from '@/lib/img';
 import { memo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
@@ -345,7 +346,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
             <img src={post.repostOf.video.posterUrl || ''} alt="" className="mt-2 w-full max-h-72 object-cover bg-black" />
           ) : post.repostOf.images[0] ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={post.repostOf.images[0].url} alt="" loading="lazy" className="mt-2 w-full max-h-72 object-cover" />
+            <img src={thumb(post.repostOf.images[0].url, 720)} alt="" loading="lazy" className="mt-2 w-full max-h-72 object-cover" />
           ) : <div className="h-3" />}
         </Link>
       )}
@@ -367,7 +368,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
               className={cn('relative bg-neutral-100 overflow-hidden', imgs.length === 1 ? 'max-h-[28rem]' : 'aspect-square', imgs.length === 3 && i === 0 && 'row-span-2 aspect-auto')}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img.url} alt="" loading="lazy" decoding="async" className={cn('w-full object-cover', imgs.length === 1 ? 'max-h-[28rem]' : 'h-full')} />
+              <img src={thumb(img.url, imgs.length === 1 ? 720 : 480)} alt="" loading="lazy" decoding="async" className={cn('w-full object-cover', imgs.length === 1 ? 'max-h-[28rem]' : 'h-full')} />
               {i === 3 && imgs.length > 4 && (
                 <span className="absolute inset-0 bg-black/50 text-white text-2xl font-semibold flex items-center justify-center">+{imgs.length - 4}</span>
               )}

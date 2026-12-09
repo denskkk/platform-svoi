@@ -1,5 +1,7 @@
 'use client';
 
+import { thumb } from '@/lib/img';
+import { isLite } from '@/lib/perf';
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { useI18n } from '@/i18n/client';
@@ -15,6 +17,7 @@ function SlideImage({ url, label, eager, onOpen, onFirstSize }: { url: string; l
   const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
     const im = e.currentTarget;
     if (onFirstSize && im.naturalWidth && im.naturalHeight) onFirstSize(im.naturalWidth, im.naturalHeight);
+    if (isLite()) return;
     try {
       const c = document.createElement('canvas');
       c.width = 1; c.height = 1;
@@ -28,7 +31,7 @@ function SlideImage({ url, label, eager, onOpen, onFirstSize }: { url: string; l
   return (
     <button type="button" onClick={onOpen} aria-label={label} className="relative h-full w-full overflow-hidden" style={{ backgroundColor: bg }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} onLoad={onLoad}
+      <img src={thumb(url, 720)} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} onLoad={onLoad}
         className="h-full w-full object-contain pointer-events-none select-none [-webkit-touch-callout:none]" />
     </button>
   );

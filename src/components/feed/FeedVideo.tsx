@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { isLite } from '@/lib/perf';
 
 const EVENT = 'svoi:video-playing';
 
@@ -10,10 +11,12 @@ const EVENT = 'svoi:video-playing';
  */
 export function FeedVideo({ src, poster, className, landscape }: { src: string; poster?: string | null; className?: string; landscape?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [lite, setLite] = useState(false);
+  useEffect(() => { setLite(isLite()); }, []);
 
   useEffect(() => {
     const v = ref.current;
-    if (!v) return;
+    if (!v || lite) return; // легкий режим: без автозапуску, відео вмикається торканням
     let manualPause = false;
     let auto = false; // пауза/старт зробили ми, а не користувач
     const stop = () => { auto = true; v.pause(); setTimeout(() => { auto = false; }, 0); };
@@ -41,7 +44,7 @@ export function FeedVideo({ src, poster, className, landscape }: { src: string; 
       window.removeEventListener(EVENT, onOther);
       document.removeEventListener('visibilitychange', onHidden);
     };
-  }, [src]);
+  }, [src, lite]);
 
-  return <video ref={ref} src={src} poster={poster || undefined} controls muted loop playsInline preload="metadata" className={className || (landscape ? 'w-full aspect-video max-h-[80vh] object-contain bg-black' : 'w-full aspect-[4/5] max-h-[80vh] object-contain bg-black')} />;
+  return <video ref={ref} src={src} poster={poster || undefined} controls muted loop playsInline preload={lite ? 'none' : 'metadata'} className={className || (landscape ? 'w-full aspect-video max-h-[80vh] object-contain bg-black' : 'w-full aspect-[4/5] max-h-[80vh] object-contain bg-black')} />;
 }

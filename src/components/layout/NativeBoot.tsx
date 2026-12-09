@@ -7,6 +7,7 @@ import { authHeaders } from '@/lib/feedClient';
 import { isAppPath, SITE_URL } from '@/lib/appLinks';
 import { checkAppUpdate, ensurePush, haptic, isNative, maybeAskReview, setBadge, watchShake } from '@/lib/native';
 import { readStoredUser } from '@/lib/feedClient';
+import { sendAppPing } from '@/lib/appPing';
 
 /**
  * Запуск нативних можливостей застосунку: посилання з шарингу, кнопка «назад» (Android), клавіатура, статус-бар,
@@ -120,10 +121,13 @@ export function NativeBoot() {
     window.addEventListener('svoi:shake-changed', applyShake);
     window.addEventListener('auth:changed', applyShake);
 
+    // Раз на добу повідомляємо серверу про збірку (для діагностики: які модулі/WebView реально є в людей)
+    const pingTimer = setTimeout(() => { sendAppPing(); }, 8000);
+
     // Нагадування про нову версію (раз за запуск, із затримкою)
     const upd = setTimeout(() => { checkAppUpdate().then((r) => { if (r.available) setUpdate({ version: r.version, open: r.open }); }).catch(() => undefined); }, 6000);
 
-    return () => { cancelled = true; if (stopShake) stopShake(); window.removeEventListener('svoi:shake-changed', applyShake); window.removeEventListener('auth:changed', applyShake); clearInterval(timer); clearTimeout(upd); handles.forEach((h) => { try { h?.remove?.(); } catch { /* ignore */ } }); };
+    return () => { cancelled = true; if (stopShake) stopShake(); window.removeEventListener('svoi:shake-changed', applyShake); window.removeEventListener('auth:changed', applyShake); clearInterval(timer); clearTimeout(upd); clearTimeout(pingTimer); handles.forEach((h) => { try { h?.remove?.(); } catch { /* ignore */ } }); };
   }, [router]);
 
   return (
