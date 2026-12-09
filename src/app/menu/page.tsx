@@ -78,6 +78,8 @@ export default function MenuPage() {
 
       {c?.isBusiness && (
         <MenuGroup title={t('cabinet.menu.business')}>
+          <MenuRow href="/business/ad" icon={<Building2 className="w-5 h-5" />} label={t('business.ad.menu')} />
+          <MenuRow href="/my-listings" icon={<ClipboardList className="w-5 h-5" />} label={t('layout.navbar.myListings')} />
           <MenuRow href="/business/stats" icon={<BarChart3 className="w-5 h-5" />} label={t('cabinet.menu.bizStats')} />
           <MenuRow href="/business/clients" icon={<Users className="w-5 h-5" />} label={t('cabinet.menu.bizClients')} />
         </MenuGroup>

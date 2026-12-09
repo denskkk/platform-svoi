@@ -55,6 +55,12 @@ export default function BusinessStatsPage() {
           <h1 className="text-2xl font-bold text-neutral-900">{t('business.stats.title')}</h1>
           <Link href="/business/clients" className="text-sm font-semibold text-primary-700 hover:underline">{t('business.stats.clients')}</Link>
         </div>
+        {state === 'ready' && (
+          <div className="flex flex-wrap gap-2">
+            <Link href="/business/ad" className="rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-extrabold text-neutral-900">{t('business.ad.menu')}</Link>
+            <Link href="/my-listings" className="rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-bold text-neutral-800">{t('layout.navbar.myListings')}</Link>
+          </div>
+        )}
         {state === 'loading' && <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-neutral-400" /></div>}
         {state === 'error' && <p className="text-center text-sm text-red-600 py-6">{t('business.stats.failed')}</p>}
         {state === 'none' && <EmptyState icon={Building2} title={t('business.stats.noCompany')} description={t('business.stats.noCompanyHint')} actionLabel={t('business.stats.apply')} actionHref="/business/apply" />}

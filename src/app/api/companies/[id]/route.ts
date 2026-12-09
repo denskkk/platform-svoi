@@ -6,6 +6,7 @@ import { requireAuth } from '@/lib/api-middleware';
 import { getApiT } from '@/i18n/server';
 import { isBlockedBetween } from '@/lib/blocks';
 import { parseId } from '@/lib/feed';
+import { getViewerAccess } from '@/lib/businessPrivacy';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +33,9 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       : await prisma.favorite.findUnique({ where: { userId_targetUserId: { userId: viewerId, targetUserId: id } }, select: { id: true } });
     const program = await prisma.referralProgram.findFirst({ where: { businessUserId: id, status: 'active' }, select: { percent: true } });
 
+    // Телефон, Viber и Telegram бизнеса видят только владелец и персонал: клиент связывается внутри платформы
+    const { internal } = await getViewerAccess(request, c.userId);
+
     return NextResponse.json({
       company: {
         id: c.userId,
@@ -49,12 +53,12 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         address: c.address || c.serviceLocation,
         latitude: c.latitude === null || c.latitude === undefined ? null : Number(c.latitude),
         longitude: c.longitude === null || c.longitude === undefined ? null : Number(c.longitude),
-        phone: c.phone,
+        phone: internal ? c.phone : null,
         // email, официальный сайт и соцсети — только для нас: клиент связывается внутри платформы
         email: null,
         website: null,
-        telegram: c.telegram,
-        viber: c.viber,
+        telegram: internal ? c.telegram : null,
+        viber: internal ? c.viber : null,
         contactName: null,
         socialLinks: {} as Record<string, string>,
         gallery: Array.isArray(c.gallery) ? (c.gallery as unknown[]).filter((u) => typeof u === 'string').slice(0, 12) : [],

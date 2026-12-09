@@ -277,7 +277,7 @@ export async function GET(
         masked.socialLinks = {};
       }
       const out: any = { ...masked, ...hidden, subscriptionActive: false, subscriptionExpiresAt: null, subscriptionStartedAt: null, trialDaysLeft: 0, trialStatus: 'none' };
-      out.phone = settings.contacts.phone === 'everyone' ? user.phone : null;
+      out.phone = !isBiz && settings.contacts.phone === 'everyone' ? user.phone : null;
       out.email = !isBiz && settings.contacts.email === 'everyone' ? user.email : null;
       out.contactsHidden = !out.phone && !out.email;
       return NextResponse.json({ user: out });
