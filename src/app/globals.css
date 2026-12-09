@@ -432,3 +432,7 @@ html.native-app input, html.native-app textarea, html.native-app [contenteditabl
 html.native-app img, html.native-app video, html.native-app a, html.native-app button { -webkit-user-drag: none; -webkit-touch-callout: none; }
 /* Нижня панель, шапка й кнопки не «їдуть» разом зі свайпом */
 html.native-app nav, html.native-app header, html.native-app button, html.native-app [role="button"] { touch-action: manipulation; }
+
+/* Легкий режим (слабкі телефони): без розмиття фону й нескінченних анімацій — менше навантаження на GPU/пам'ять */
+html.lite [class*="backdrop-blur"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.lite .animate-pulse { animation: none !important; }

@@ -1,5 +1,6 @@
 'use client';
 
+import { thumb } from '@/lib/img';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, Clapperboard, Copy, Grid3x3, Heart, Image as ImageIcon, Loader2, Lock, Play, Repeat2 } from 'lucide-react';
@@ -121,14 +122,14 @@ export function ProfilePosts({ authorId }: { authorId: number }) {
                             const src = it.type === 'image' ? it.url : it.posterUrl;
                             return src
                               // eslint-disable-next-line @next/next/no-img-element
-                              ? <img key={`${it.type}-${it.id}`} src={src} alt="" loading="lazy" className={cn('h-full w-full object-cover', album.length === 3 && i === 0 && 'row-span-2')} />
+                              ? <img key={`${it.type}-${it.id}`} src={thumb(src, 240)} alt="" loading="lazy" className={cn('h-full w-full object-cover', album.length === 3 && i === 0 && 'row-span-2')} />
                               : <span key={`${it.type}-${it.id}`} className={cn('flex h-full w-full items-center justify-center bg-neutral-800', album.length === 3 && i === 0 && 'row-span-2')}><Play className="w-5 h-5 fill-white text-white" aria-hidden /></span>;
                           })}
                         </span>
                       )
                     : m.kind === 'poster' || m.kind === 'image'
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={m.src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      ? <img src={thumb(m.src, 480)} alt="" loading="lazy" className="h-full w-full object-cover" />
                       : m.kind === 'video'
                         ? <video src={`${m.src}#t=0.1`} preload="metadata" muted playsInline className="h-full w-full object-cover" />
                         : <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-500 to-space-700 p-2 text-center text-xs font-semibold text-white line-clamp-6">{post.content}</span>}

@@ -26,6 +26,8 @@
     "shakeText": "For business: shake the phone to open invoice creation right away.",
     "shakeOn": "Enabled",
     "shakeDenied": "Motion sensor permission was denied.",
+    "liteTitle": "Battery & speed saver",
+    "liteText": "For slower phones: no blur effects, videos start on tap. Helps if the feed is laggy.",
     "rateTitle": "Rate the app",
     "rateBtn": "Leave a rating",
     "nativeOnly": "These features are available in the phone app."

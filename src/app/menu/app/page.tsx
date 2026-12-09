@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n/client';
 import { authHeaders, readStoredUser } from '@/lib/feedClient';
 import { isAppPath, SITE_URL } from '@/lib/appLinks';
 import { biometricAvailable, enableMotion, forgetLogin, hasSavedLogin, haptic, isNative, maybeAskReview, pickContacts, scanQr, type PhoneContact } from '@/lib/native';
+import { isLite, LITE_KEY } from '@/lib/perf';
 
 /** «Можливості застосунку»: сканер QR, запрошення з контактів, вхід за біометрією, «струсни — рахунок», оцінка. */
 export default function AppFeaturesPage() {
@@ -18,6 +19,7 @@ export default function AppFeaturesPage() {
   const [native, setNative] = useState(false);
   const [bio, setBio] = useState<{ available: boolean; saved: boolean }>({ available: false, saved: false });
   const [shake, setShake] = useState(false);
+  const [lite, setLite] = useState(false);
   const [isBiz, setIsBiz] = useState(false);
   const [contacts, setContacts] = useState<PhoneContact[] | null>(null);
   const [q, setQ] = useState('');
@@ -28,6 +30,7 @@ export default function AppFeaturesPage() {
     setNative(isNative());
     try { setPlugins(((window as any).Capacitor?.PluginHeaders || []).map((h: { name: string }) => h.name).sort()); } catch { /* ignore */ }
     try { setShake(localStorage.getItem('svoi_shake_invoice') === '1'); } catch { /* ignore */ }
+    setLite(isLite());
     setIsBiz(readStoredUser()?.accountType === 'business');
     Promise.all([biometricAvailable(), hasSavedLogin()]).then(([available, saved]) => setBio({ available, saved }));
     fetch('/api/me/cabinet', { credentials: 'include', headers: authHeaders(), cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => d?.refCode && setRefCode(d.refCode)).catch(() => undefined);
@@ -67,6 +70,13 @@ export default function AppFeaturesPage() {
     try { localStorage.setItem('svoi_shake_invoice', next ? '1' : '0'); } catch { /* ignore */ }
     setShake(next);
     window.dispatchEvent(new Event('svoi:shake-changed'));
+    haptic('select');
+  };
+  const toggleLite = () => {
+    const next = !lite;
+    try { localStorage.setItem(LITE_KEY, next ? '1' : '0'); } catch { /* ignore */ }
+    setLite(next);
+    window.dispatchEvent(new Event('svoi:lite-changed'));
     haptic('select');
   };
   const forget = async () => { await forgetLogin(); setBio((b) => ({ ...b, saved: false })); };
@@ -114,6 +124,14 @@ export default function AppFeaturesPage() {
                 {bio.saved && <button type="button" onClick={forget} className="rounded-xl border border-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-700">{t('cabinet.app.bioForget')}</button>}
               </div>
             )}
+
+            <div className={card}>
+              <h2 className="text-sm font-extrabold text-neutral-900">{t('cabinet.app.liteTitle')}</h2>
+              <p className="text-sm text-neutral-600">{t('cabinet.app.liteText')}</p>
+              <button type="button" onClick={toggleLite} role="switch" aria-checked={lite} aria-label={t('cabinet.app.liteTitle')} className={`relative h-7 w-12 rounded-full transition-colors ${lite ? 'bg-primary-500' : 'bg-neutral-300'}`}>
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${lite ? 'left-[22px]' : 'left-0.5'}`} />
+              </button>
+            </div>
 
             {isBiz && (
               <div className={card}>
