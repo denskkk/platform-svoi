@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bookmark, Building2, Clapperboard, Heart, MessageCircle, Play, Plus, Check, Share2, Volume2, VolumeX, X } from 'lucide-react';
+import { Pencil, Trash2, Bookmark, Building2, Clapperboard, Heart, MessageCircle, Play, Plus, Check, Share2, Volume2, VolumeX, X } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
@@ -49,6 +49,10 @@ export default function VideoPage() {
   useEffect(() => { try { if (localStorage.getItem(SOUND_KEY) === '1') setMutedState(false); } catch { /* ignore */ } }, []);
   const [commentsFor, setCommentsFor] = useState<FeedPost | null>(null);
   const [chatFor, setChatFor] = useState<FeedPost | null>(null);
+  // Керування власним відео: редагувати текст або видалити
+  const [manage, setManage] = useState<{ post: FeedPost; mode: 'edit' | 'delete' } | null>(null);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
   const loadingRef = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -151,6 +155,41 @@ export default function VideoPage() {
 
   const empty = !loading && posts.length === 0;
 
+  const saveEdit = async () => {
+    if (!manage || busy) return;
+    const content = draft.trim();
+    if (!content && !manage.post.video && manage.post.images.length === 0) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/posts/${manage.post.id}`, { method: 'PATCH', credentials: 'include', headers: { ...jsonHeaders(), ...authHeaders() }, body: JSON.stringify({ content }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error);
+      patch(manage.post.id, () => ({ content: data.post.content, edited: data.post.edited }));
+      setManage(null);
+    } catch (e: any) {
+      toast.error(e?.message || t('feed.toast.actionFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doDelete = async () => {
+    if (!manage || busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/posts/${manage.post.id}`, { method: 'DELETE', credentials: 'include', headers: authHeaders() });
+      if (!res.ok) throw new Error();
+      const id = manage.post.id;
+      setPosts((prev) => prev.filter((p) => p.id !== id));
+      setManage(null);
+      toast.success(t('feed.toast.deleted'));
+    } catch {
+      toast.error(t('feed.toast.actionFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div onClickCapture={gate.onClickCapture} className="video-shell fixed inset-x-0 top-0 bottom-[calc(4rem+var(--safe-area-inset-bottom,0px))] z-40 bg-black md:relative md:inset-auto md:z-auto md:h-[calc(100dvh-4rem)]">
       {gate.modal}
@@ -180,12 +219,36 @@ export default function VideoPage() {
           {posts.map((p, i) => (
             <Reel key={p.id} post={p} muted={muted} active={undefined} signedIn={!!me}
               onUnmute={() => setMuted(false)} onForceMute={() => setMutedState(true)} onLike={like} onFollow={follow} onSave={save} onShare={(p2) => (me ? setChatFor(p2) : share(p2))} onComments={() => setCommentsFor(p)}
+              onManage={(mode) => { setDraft(p.content); setManage({ post: p, mode }); }}
               nearEnd={!done && i >= posts.length - 3} onNearEnd={() => cursor && load(cursor, tab)} />
           ))}
           {loading && <div className="h-full snap-start flex items-center justify-center text-white/60 text-sm">…</div>}
         </div>
       )}
 
+      {manage && (
+        <div className="absolute inset-0 z-30 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal="true" onClick={() => !busy && setManage(null)}>
+          <div className="w-full max-w-md rounded-t-3xl bg-white p-4 sm:rounded-3xl space-y-3" onClick={(e) => e.stopPropagation()}>
+            {manage.mode === 'edit' ? (
+              <>
+                <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={5} maxLength={5000} autoFocus aria-label={t('feed.post.edit')} className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setManage(null)} disabled={busy} className="flex-1 rounded-full bg-neutral-100 py-2.5 text-sm font-semibold">{t('feed.post.deleteCancel')}</button>
+                  <button type="button" onClick={saveEdit} disabled={busy} className="flex-1 rounded-full bg-primary-500 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{t('feed.post.save')}</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-base font-semibold text-neutral-900">{t('feed.post.deleteConfirm')}</p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setManage(null)} disabled={busy} className="flex-1 rounded-full bg-neutral-100 py-2.5 text-sm font-semibold">{t('feed.post.deleteCancel')}</button>
+                  <button type="button" onClick={doDelete} disabled={busy} className="flex-1 rounded-full bg-red-600 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{t('feed.post.delete')}</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
       {chatFor && <ShareToChatSheet url={`${typeof window !== 'undefined' ? window.location.origin : ''}/feed/${chatFor.id}`} onClose={() => setChatFor(null)} onMore={() => share(chatFor)} />}
       {/* Коментарі знизу */}
       {commentsFor && (
@@ -209,10 +272,10 @@ export default function VideoPage() {
 interface ReelProps {
   post: FeedPost; muted: boolean; active?: undefined; signedIn: boolean; nearEnd: boolean;
   onUnmute: () => void; onForceMute: () => void; onLike: (id: number, force?: boolean) => void; onFollow: (p: FeedPost) => void; onSave: (p: FeedPost) => void;
-  onShare: (p: FeedPost) => void; onComments: () => void; onNearEnd: () => void;
+  onShare: (p: FeedPost) => void; onComments: () => void; onNearEnd: () => void; onManage: (mode: 'edit' | 'delete') => void;
 }
 
-function Reel({ post, muted, signedIn, nearEnd, onUnmute, onForceMute, onLike, onFollow, onSave, onShare, onComments, onNearEnd }: ReelProps) {
+function Reel({ post, muted, signedIn, nearEnd, onUnmute, onForceMute, onLike, onFollow, onSave, onShare, onComments, onNearEnd, onManage }: ReelProps) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const vref = useRef<HTMLVideoElement>(null);
@@ -363,6 +426,12 @@ function Reel({ post, muted, signedIn, nearEnd, onUnmute, onForceMute, onLike, o
         <button type="button" data-guest-ok onClick={() => onShare(post)} aria-label={t('cabinet.reels.share')} className="flex flex-col items-center gap-0.5 drop-shadow">
           <Share2 className="w-8 h-8" />
         </button>
+        {signedIn && post.viewer.isOwn && (
+          <>
+            <button type="button" onClick={() => onManage('edit')} aria-label={t('feed.post.edit')} className="flex flex-col items-center gap-0.5 drop-shadow"><Pencil className="w-7 h-7" /></button>
+            <button type="button" onClick={() => onManage('delete')} aria-label={t('feed.post.delete')} className="flex flex-col items-center gap-0.5 drop-shadow"><Trash2 className="w-7 h-7" /></button>
+          </>
+        )}
         {signedIn && !post.viewer.isOwn && (
           <ReportButton reportedUserId={author.id} contentType="post" contentId={post.id} label={t('feed.post.report')}
             className="flex flex-col items-center gap-0.5 text-white/90 drop-shadow text-[11px] font-semibold" />

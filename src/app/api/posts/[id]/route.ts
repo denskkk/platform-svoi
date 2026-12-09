@@ -54,7 +54,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
 
     const postId = parseId(params.id);
     const existing = postId
-      ? await prisma.post.findUnique({ where: { id: postId }, select: { authorId: true, images: { select: { id: true } } } })
+      ? await prisma.post.findUnique({ where: { id: postId }, select: { authorId: true, images: { select: { id: true } }, videos: { select: { id: true } } } })
       : null;
     if (!postId || !existing) return NextResponse.json({ error: t('api.feed.postNotFound') }, { status: 404 });
     if (existing.authorId !== userId) return NextResponse.json({ error: t('api.feed.forbidden') }, { status: 403 });
@@ -67,7 +67,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       return NextResponse.json({ success: true, post: serializePost(updated, st) });
     }
     const content = typeof body?.content === 'string' ? body.content.trim() : '';
-    if (!content && existing.images.length === 0) {
+    if (!content && existing.images.length === 0 && existing.videos.length === 0) {
       return NextResponse.json({ error: t('api.feed.emptyPost') }, { status: 400 });
     }
     if (content.length > FEED_LIMITS.postMaxLength) {
