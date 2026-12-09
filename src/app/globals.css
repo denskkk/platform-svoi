@@ -429,6 +429,9 @@ html[data-keyboard="open"] .chat-box { height: calc(var(--vvh, 100dvh) + var(--v
 html[data-keyboard="open"] .kb-sticky { bottom: calc(var(--kb, 0px) + 0.5rem); }
 /* Клавіатура, що лягає поверх сторінки: даємо внизу місце, щоб поле вводу можна було прокрутити над нею */
 html[data-keyboard="open"] body { padding-bottom: var(--kb, 0px); }
+/* Android: вікно вже зменшене клавіатурою — відступ не додаємо, поле вводу притиснуте до клавіатури */
+html[data-keyboard="open"][data-kb-mode="resize"] body { padding-bottom: 0; }
+html[data-keyboard="open"][data-kb-mode="resize"] .kb-sticky { bottom: 0.25rem; }
 
 /* ===== Застосунок (Capacitor): усе «закріплено», нічого не тягнеться й не виділяється ===== */
 /* overflow-x: clip (а не hidden): hidden на html і body разом робить body окремим скролером і на частині Android стрічка перестає гортатись */

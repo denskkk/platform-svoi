@@ -15,6 +15,8 @@ export function ViewportSync() {
     try { if (vk) vk.overlaysContent = true; } catch { /* ignore */ }
     const root = document.documentElement;
     let raf = 0;
+    let base = window.innerHeight; // висота вікна без клавіатури (для Android, де клавіатура ЗМЕНШУЄ вікно)
+    const editing = () => { const a = document.activeElement as HTMLElement | null; return !!a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable) && (a as HTMLInputElement).type !== 'file'; };
     const apply = () => {
       raf = 0;
       const h = vv ? vv.height : window.innerHeight;
@@ -22,11 +24,18 @@ export function ViewportSync() {
       // Екранна клавіатура, що лише лягає поверх сторінки (VirtualKeyboard API / частина оболонок), екран не зменшує —
       // її висоту беремо з API й віднімаємо від видимої області самі
       const vkb = Math.round(vk && vk.boundingRect ? vk.boundingRect.height : 0);
-      const kb = Math.max(0, Math.round(window.innerHeight - h - top), vkb);
+      const overlayKb = Math.max(0, Math.round(window.innerHeight - h - top), vkb);
+      // Android (WebView, adjustResize): клавіатура зменшує саме вікно, тож visualViewport не змінюється й «клавіатури» ніби немає —
+      // сторінка піднімалась разом із нижнім меню. Визначаємо це за падінням висоти вікна, поки поле у фокусі.
+      if (!editing() && overlayKb < 120) base = window.innerHeight;
+      const resizedKb = editing() && overlayKb < 120 && base - window.innerHeight > 120 ? base - window.innerHeight : 0;
+      const kb = resizedKb > 0 ? resizedKb : overlayKb;
       const h2 = vkb > 0 && window.innerHeight - h - top < vkb ? window.innerHeight - vkb - top : h;
       root.style.setProperty('--vvh', `${Math.round(h2)}px`);
       root.style.setProperty('--vv-top', `${Math.round(top)}px`);
-      root.style.setProperty('--kb', `${kb}px`);
+      // У режимі «вікно зменшилось» додаткових відступів знизу не потрібно: сторінка вже закінчується над клавіатурою
+      root.style.setProperty('--kb', `${resizedKb > 0 ? 0 : kb}px`);
+      root.dataset.kbMode = resizedKb > 0 ? 'resize' : 'overlay';
       const was = root.dataset.keyboard;
       root.dataset.keyboard = kb > 120 ? 'open' : 'closed';
       // Клавіатура щойно виїхала, а поле вже у фокусі — підкручуємо його в центр видимої частини
@@ -42,7 +51,10 @@ export function ViewportSync() {
     vk?.addEventListener('geometrychange', schedule);
     vv?.addEventListener('resize', schedule);
     vv?.addEventListener('scroll', schedule);
-    window.addEventListener('orientationchange', schedule);
+    window.addEventListener('orientationchange', () => { base = window.innerHeight; setTimeout(schedule, 300); });
+    window.addEventListener('resize', schedule);
+    const onOut = () => { setTimeout(schedule, 250); };
+    document.addEventListener('focusout', onOut);
     const onFocus = (e: FocusEvent) => {
       const el = e.target as HTMLElement | null;
       if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || (el as HTMLInputElement).type === 'file') return;
@@ -53,7 +65,8 @@ export function ViewportSync() {
       vk?.removeEventListener('geometrychange', schedule);
       vv?.removeEventListener('resize', schedule);
       vv?.removeEventListener('scroll', schedule);
-      window.removeEventListener('orientationchange', schedule);
+      window.removeEventListener('resize', schedule);
+      document.removeEventListener('focusout', onOut);
       document.removeEventListener('focusin', onFocus);
       if (raf) cancelAnimationFrame(raf);
     };
