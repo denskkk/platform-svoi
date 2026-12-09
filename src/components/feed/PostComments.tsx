@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MentionSuggest } from '@/components/feed/MentionSuggest';
+import { RichText } from '@/components/feed/RichText';
 import { Send, Trash2, X } from 'lucide-react';
 import { ReportButton } from '@/components/ui/ReportButton';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -22,6 +24,7 @@ export function PostComments({ postId, canComment, onCountChange }: Props) {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [text, setText] = useState('');
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const [sending, setSending] = useState(false);
   const [replyTo, setReplyTo] = useState<FeedComment | null>(null);
   const [replies, setReplies] = useState<Record<number, FeedComment[]>>({});
@@ -135,7 +138,7 @@ export function PostComments({ postId, canComment, onCountChange }: Props) {
       <div className="min-w-0 flex-1">
         <div className="relative inline-block max-w-full bg-neutral-100 rounded-2xl px-3 py-2">
           <p className="text-xs font-semibold text-neutral-800 truncate">{c.author.name}</p>
-          <p className="text-sm text-neutral-800 whitespace-pre-wrap break-words">{c.content}</p>
+          <p className="text-sm text-neutral-800 whitespace-pre-wrap break-words"><RichText text={c.content} /></p>
           {(c.likesCount || 0) > 0 && (
             <span className="absolute -bottom-2.5 right-1 inline-flex items-center gap-0.5 rounded-full bg-white shadow px-1.5 py-0.5 text-[11px] text-neutral-600">
               <span aria-hidden>👍</span>{c.likesCount}
@@ -202,6 +205,7 @@ export function PostComments({ postId, canComment, onCountChange }: Props) {
           )}
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-end gap-2">
             <textarea
+              ref={inputRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={1000}
@@ -214,6 +218,7 @@ export function PostComments({ postId, canComment, onCountChange }: Props) {
               <Send className="w-4 h-4" />
             </button>
           </form>
+          <MentionSuggest textareaRef={inputRef} value={text} onChange={setText} />
         </div>
       ) : (
         <p className="text-xs text-neutral-500 text-center">{t('feed.comments.viewerNotice')}</p>

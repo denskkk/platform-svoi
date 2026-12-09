@@ -4,6 +4,7 @@
  *  Фото попередньо завантажуються через /api/upload (type=posts).
  */
 
+import { notifyMentions } from '@/lib/notify';
 import { getClubAccess } from '@/lib/clubAccess';
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
@@ -136,6 +137,9 @@ export async function POST(request: NextRequest) {
         }
       }
     } catch (e) { console.error('[postFlag]', e); }
+
+    // Згадані люди (@[Ім'я|id]) отримують сповіщення; помилка тут не ламає публікацію
+    await notifyMentions({ text: content, actorId: userId, postId: post.id });
 
     const state = await loadViewerState(userId, [post.id], [userId]);
     return NextResponse.json(

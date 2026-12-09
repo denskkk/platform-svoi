@@ -13,7 +13,7 @@ import { checkRateLimit } from '@/lib/rateLimit';
 import { getApiT } from '@/i18n/server';
 import { authorSelect, FEED_LIMITS, parseId } from '@/lib/feed';
 import { getBlockedIds, isBlockedBetween } from '@/lib/blocks';
-import { notifyFeed } from '@/lib/notify';
+import { notifyFeed, notifyMentions } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -146,6 +146,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     if (parent && parent.authorId !== post.authorId) {
       await notifyFeed({ type: 'post_comment', recipientId: parent.authorId, actorId: userId, postId, message: content });
     }
+    await notifyMentions({ text: content, actorId: userId, postId, exclude: [post.authorId, parent?.authorId ?? 0] });
 
     return NextResponse.json({ success: true, comment: serializeComment(comment, userId) }, { status: 201 });
   } catch (error) {

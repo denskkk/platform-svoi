@@ -108,7 +108,7 @@ export async function sendPushToUser(userId: number, p: PushPayload, type?: stri
 export function pushUrlFor(n: { type: string; relatedUserId?: number | null; relatedEntityType?: string | null; relatedEntityId?: number | null }): string {
   if (n.type === 'new_message' && n.relatedUserId) return `/chat?with=${n.relatedUserId}`;
   if (n.type === 'new_follower' && n.relatedUserId) return `/profile/${n.relatedUserId}`;
-  if ((n.type === 'post_like' || n.type === 'post_comment') && n.relatedEntityId) return `/feed/${n.relatedEntityId}`;
+  if ((n.type === 'post_like' || n.type === 'post_comment' || n.type === 'mention') && n.relatedEntityId) return `/feed/${n.relatedEntityId}`;
   if (n.type === 'business_approved') return '/business/ad';
   if (n.type.startsWith('invoice_')) return '/invoices';
   return '/notifications';
