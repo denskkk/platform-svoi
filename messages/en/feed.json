@@ -92,7 +92,8 @@
       "slide": "Slide {n} of {total}",
       "prev": "Previous",
       "next": "Next"
-    }
+    },
+    "shareToChat": "Send to chat"
   },
   "comments": {
     "placeholder": "Write a comment…",
@@ -383,5 +384,15 @@
   "listingsStrip": {
     "title": "Classifieds board",
     "hint": "Fresh offers from your own people"
+  },
+  "shareSheet": {
+    "title": "Send to chat",
+    "search": "Search chats",
+    "note": "Add a message (optional)",
+    "send": "Send",
+    "sent": "Sent",
+    "empty": "No chats yet. Start a conversation in Chat first.",
+    "more": "Other ways…",
+    "members": "Members: {count}"
   }
 }

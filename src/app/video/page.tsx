@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { useGuestGate } from '@/components/ui/GuestGate';
 import { nativeShare } from '@/lib/native';
 import { thumb } from '@/lib/img';
+import { ShareToChatSheet } from '@/components/feed/ShareToChatSheet';
 import { isLite } from '@/lib/perf';
 
 const SOUND_KEY = 'svoi_reels_sound';
@@ -47,6 +48,7 @@ export default function VideoPage() {
   }, []);
   useEffect(() => { try { if (localStorage.getItem(SOUND_KEY) === '1') setMutedState(false); } catch { /* ignore */ } }, []);
   const [commentsFor, setCommentsFor] = useState<FeedPost | null>(null);
+  const [chatFor, setChatFor] = useState<FeedPost | null>(null);
   const loadingRef = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -177,13 +179,14 @@ export default function VideoPage() {
         <div ref={listRef} className="mx-auto max-w-md h-full overflow-y-scroll snap-y snap-mandatory scrollbar-none overscroll-contain">
           {posts.map((p, i) => (
             <Reel key={p.id} post={p} muted={muted} active={undefined} signedIn={!!me}
-              onUnmute={() => setMuted(false)} onForceMute={() => setMutedState(true)} onLike={like} onFollow={follow} onSave={save} onShare={share} onComments={() => setCommentsFor(p)}
+              onUnmute={() => setMuted(false)} onForceMute={() => setMutedState(true)} onLike={like} onFollow={follow} onSave={save} onShare={(p2) => (me ? setChatFor(p2) : share(p2))} onComments={() => setCommentsFor(p)}
               nearEnd={!done && i >= posts.length - 3} onNearEnd={() => cursor && load(cursor, tab)} />
           ))}
           {loading && <div className="h-full snap-start flex items-center justify-center text-white/60 text-sm">…</div>}
         </div>
       )}
 
+      {chatFor && <ShareToChatSheet url={`${typeof window !== 'undefined' ? window.location.origin : ''}/feed/${chatFor.id}`} onClose={() => setChatFor(null)} onMore={() => share(chatFor)} />}
       {/* Коментарі знизу */}
       {commentsFor && (
         <div className="absolute inset-0 z-30 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={t('cabinet.reels.comments')}>
