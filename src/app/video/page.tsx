@@ -137,7 +137,7 @@ export default function VideoPage() {
   const empty = !loading && posts.length === 0;
 
   return (
-    <div onClickCapture={gate.onClickCapture} className="fixed inset-x-0 top-0 bottom-[calc(4rem+var(--safe-area-inset-bottom,0px))] z-40 bg-black md:relative md:inset-auto md:z-auto md:h-[calc(100dvh-4rem)]">
+    <div onClickCapture={gate.onClickCapture} className="video-shell fixed inset-x-0 top-0 bottom-[calc(4rem+var(--safe-area-inset-bottom,0px))] z-40 bg-black md:relative md:inset-auto md:z-auto md:h-[calc(100dvh-4rem)]">
       {gate.modal}
       {/* Вкладки зверху */}
       <div data-guest-ok className="absolute top-0 inset-x-0 z-20 flex items-center justify-center gap-4 pr-14 pt-[calc(0.75rem+var(--safe-area-inset-top,0px))] pb-3 bg-gradient-to-b from-black/60 to-transparent pointer-events-none">
@@ -175,7 +175,7 @@ export default function VideoPage() {
       {commentsFor && (
         <div className="absolute inset-0 z-30 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={t('cabinet.reels.comments')}>
           <button type="button" className="absolute inset-0 bg-black/50" aria-label={t('cabinet.feedMenu.close')} onClick={() => setCommentsFor(null)} />
-          <div className="relative mx-auto w-full max-w-md max-h-[75%] min-h-[50%] bg-white rounded-t-2xl flex flex-col overflow-hidden">
+          <div className="video-comments relative mx-auto w-full max-w-md max-h-[75%] min-h-[50%] bg-white rounded-t-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200">
               <h2 className="font-bold">{t('cabinet.reels.comments')} · {commentsFor.commentsCount}</h2>
               <button type="button" onClick={() => setCommentsFor(null)} aria-label={t('cabinet.feedMenu.close')} className="h-8 w-8 rounded-full hover:bg-neutral-100 flex items-center justify-center"><X className="w-5 h-5" /></button>
