@@ -371,6 +371,7 @@ model BusinessInfo {
   // Основна інформація
   companyName   String   @map("company_name") @db.VarChar(200)
   companyCode   String?  @map("company_code") @db.VarChar(50) // Реєстраційний номер (ЄДРПОУ, ABN…) — лише для нас
+  targeting     Json     @default("{}") // налаштування аудиторії: стать, країни, міста, інтереси, для людей чи для бізнесу
   legalName     String?  @map("legal_name") @db.VarChar(200) // Юридична назва / ПІБ ФОП — лише для нас, публічно не показується
   legalForm     String?  @map("legal_form") @db.VarChar(150) // Форма: ФОП, ТОВ, SRO, LLC, самозайнятий… — лише для нас
   representativeName String? @map("representative_name") @db.VarChar(200) // ПІБ представника

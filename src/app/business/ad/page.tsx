@@ -31,7 +31,7 @@ export default function BusinessAdPage() {
     const needle = q.trim().toLowerCase();
     return (projects || []).filter((p) => hasListings(p.slug)).map((p) => {
       const name = locale === 'en' ? p.nameEn : p.nameUk;
-      const items = sectionLeaves(p.slug).filter((s) => s.business).map((s) => ({
+      const items = sectionLeaves(p.slug).map((s) => ({
         id: s.id,
         label: sectionLabelKeys(p.slug, s.id).map((k) => t(k)).join(' › '),
       })).filter((i) => !needle || i.label.toLowerCase().includes(needle) || name.toLowerCase().includes(needle));

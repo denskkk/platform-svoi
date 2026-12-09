@@ -126,5 +126,29 @@
     "namePlaceholder": "As in your documents",
     "form": "Legal form (sole proprietor, LLC, SRO, self-employed…)",
     "formPlaceholder": "Pick from the list or type your own"
+  },
+  "audience": {
+    "title": "Who your business is for",
+    "lead": "Choose who sees your listings in the “For you” feed. Empty fields mean everyone.",
+    "audienceLabel": "Your customers",
+    "audience": {
+      "all": "Everyone",
+      "people": "Individuals",
+      "business": "Other businesses"
+    },
+    "genderLabel": "Gender",
+    "gender": {
+      "any": "Any",
+      "female": "Women",
+      "male": "Men"
+    },
+    "countries": "Countries",
+    "countriesHint": "For example: Austria, Germany (comma-separated)",
+    "cities": "Cities",
+    "citiesHint": "For example: Vienna, Graz (comma-separated)",
+    "interests": "Customer interests",
+    "interestsHint": "For example: sports, travel, cars",
+    "save": "Save audience settings",
+    "saved": "Audience settings saved"
   }
 }
