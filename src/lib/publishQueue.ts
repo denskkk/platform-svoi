@@ -5,6 +5,7 @@
  */
 import { authHeaders, jsonHeaders } from '@/lib/feedClient';
 import { uploadVideo, waitVideoReady } from '@/lib/videoClient';
+import { keepAwake } from '@/lib/native';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 export interface PubItem { kind: 'image' | 'video'; blob: Blob }
@@ -32,13 +33,27 @@ export const publishRunning = () => state?.status === 'running';
 
 const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
+/** Повтор при збоях зв'язку / 5xx (до 3 спроб із паузою). Помилки даних (занадто великий файл тощо) не повторюємо. */
+async function withRetry<R>(fn: () => Promise<R>, attempts = 3): Promise<R> {
+  let last: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try { return await fn(); } catch (e: any) {
+      last = e;
+      const retryable = e?.retry === true || e instanceof TypeError; // fetch() кидає TypeError, коли немає зв'язку
+      if (!retryable || i === attempts - 1) break;
+      await new Promise((r) => setTimeout(r, 1500 * (i + 1) * (i + 1)));
+    }
+  }
+  throw last;
+}
+
 async function uploadImage(blob: Blob): Promise<string> {
   const form = new FormData();
   form.append('file', new File([blob], blob.type === 'image/png' ? 'photo.png' : 'photo.jpg', { type: blob.type || 'image/jpeg' }));
   form.append('type', 'posts');
   const r = await fetch('/api/upload', { method: 'POST', credentials: 'include', headers: authHeaders(), body: form });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.url) throw new Error(d.error || 'upload');
+  if (!r.ok || !d.url) throw Object.assign(new Error(d.error || 'upload'), { retry: r.status >= 500 || r.status === 429 || r.status === 408 });
   return d.url as string;
 }
 
@@ -47,6 +62,7 @@ async function run() {
   const j = job;
   state = { ...state, status: 'running', phase: 'upload', error: undefined };
   emit();
+  void keepAwake(true); // екран не гасне, поки йде завантаження (інакше Android може призупинити його)
   try {
     const n = j.items.length;
     const prog: number[] = j.items.map((_, i) => (j.ready[i] ? 100 : 0));
@@ -55,9 +71,9 @@ async function run() {
     await Promise.all(j.items.map(async (it, i) => {
       if (j.ready[i]) return;
       if (it.kind === 'image') {
-        j.urls[i] = await uploadImage(it.blob);
+        j.urls[i] = await withRetry(() => uploadImage(it.blob));
       } else {
-        if (j.vids[i] === undefined) j.vids[i] = await uploadVideo(it.blob, j.t, (p) => { prog[i] = Math.round(p * 0.9); sync(); });
+        if (j.vids[i] === undefined) j.vids[i] = await withRetry(() => uploadVideo(it.blob, j.t, (p) => { prog[i] = Math.round(p * 0.9); sync(); }));
         prog[i] = 90; sync();
         if (state) { state = { ...state, phase: 'processing' }; emit(); }
         await waitVideoReady(j.vids[i]!, j.t);
@@ -70,10 +86,10 @@ async function run() {
       const it = j.items[0];
       const body: Record<string, unknown> = { caption: j.caption };
       if (it.kind === 'video') body.videoId = j.vids[0]; else body.imageUrl = j.urls[0];
-      res = await fetch('/api/stories', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify(body) });
+      res = await fetch('/api/stories', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify(body) }); // без автоповтора: у истории нет requestId, мог бы получиться дубль
     } else {
       const media = j.items.map((it, i) => (it.kind === 'video' ? { type: 'video', id: j.vids[i] } : { type: 'image', url: j.urls[i] }));
-      res = await fetch('/api/posts', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ content: j.caption, media, requestId: j.requestId }) });
+      res = await withRetry(() => fetch('/api/posts', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ content: j.caption, media, requestId: j.requestId }) }));
     }
     const d = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(d.error || j.t('feed.errors.publish'));
@@ -83,6 +99,8 @@ async function run() {
   } catch (e: any) {
     state = { ...state!, status: 'failed', error: String(e?.message || j.t('feed.composer.uploadFailed')) };
     emit();
+  } finally {
+    void keepAwake(false);
   }
 }
 
