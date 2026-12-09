@@ -5,6 +5,7 @@
  * type=all — по 5 результатів на групу; конкретний type — до 20.
  */
 
+import { plainMentions } from '@/lib/mentions';
 import { getPrivateAuthorIdsHiddenFrom } from '@/lib/userSettings';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
@@ -125,7 +126,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       q,
-      posts: posts.map((p: any) => ({ id: p.id, snippet: p.content.length > 160 ? `${p.content.slice(0, 160)}…` : p.content, createdAt: p.createdAt, author: { id: p.author.id, name: p.author.businessInfo?.companyName || `${p.author.firstName} ${p.author.lastName}`.trim(), avatarUrl: p.author.businessInfo?.logoUrl || p.author.avatarUrl } })),
+      posts: posts.map((p: any) => ({ id: p.id, snippet: (() => { const c = plainMentions(p.content); return c.length > 160 ? `${c.slice(0, 160)}…` : c; })(), createdAt: p.createdAt, author: { id: p.author.id, name: p.author.businessInfo?.companyName || `${p.author.firstName} ${p.author.lastName}`.trim(), avatarUrl: p.author.businessInfo?.logoUrl || p.author.avatarUrl } })),
       clubs: clubs.map((c: any) => ({ id: c.id, name: c.name, avatarUrl: c.imageUrl, city: c.city, category: c.category, membersCount: c.membersCount })),
       people: people.map((u: any) => ({
         id: u.id, name: `${u.firstName} ${u.lastName}`.trim(), avatarUrl: u.avatarUrl, city: u.city, profession: u.profession, isVerified: u.isVerified,

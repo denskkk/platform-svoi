@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n/client';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { cn } from '@/lib/utils';
 import { FeedPost, authHeaders, readStoredUser } from '@/lib/feedClient';
+import { TrendingStrip } from './TrendingStrip';
 import { PostCard } from './PostCard';
 import { Recommendations } from './Recommendations';
 import { ProjectsStrip } from './ProjectsStrip';
@@ -253,6 +254,8 @@ export function FeedPage() {
             );
           })}
         </div>
+
+        {!isGuest && view === 'feed' && <TrendingStrip />}
 
         {view === 'live' && (
           <div className="bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.12)] p-8 text-center space-y-3">
