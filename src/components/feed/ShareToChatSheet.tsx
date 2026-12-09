@@ -26,7 +26,7 @@ export function ShareToChatSheet({ url, onClose, onMore }: { url: string; onClos
   useEffect(() => {
     let alive = true;
     (async () => {
-      const get = (u: string) => fetch(u, { credentials: 'include', headers: authHeaders() }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+      const get = (u: string): Promise<any> => fetch(u, { credentials: 'include', headers: authHeaders() }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
       const [dm, gr] = await Promise.all([get('/api/conversations'), get('/api/group-chats')]);
       if (!alive) return;
       const list: (Row & { at: number })[] = [];

@@ -3,7 +3,8 @@
 import { Lock } from 'lucide-react';
 import { useI18n } from '@/i18n/client';
 
-const FORMS = [ // i18n-ignore: назви організаційно-правових форм'ФОП', 'ТОВ', 'ПП', 'Самозайнятий / без реєстрації', 'LLC', 'Pty Ltd', 'GmbH', 'sp. z o.o.', 'SRO', 'Sole trader'];
+// i18n-ignore: назви організаційно-правових форм
+const FORMS = ['ФОП', 'ТОВ', 'ПП', 'Самозайнятий / без реєстрації', 'LLC', 'Pty Ltd', 'GmbH', 'sp. z o.o.', 'SRO', 'Sole trader'];
 
 /**
  * Юридические данные бизнеса (юр. название / ФИО ФОП и форма). Видны только нам и самому бизнесу:
