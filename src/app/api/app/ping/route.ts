@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     const out = {
       uid: Number.isInteger(b?.uid) ? b.uid : undefined,
       platform: s(b?.platform, 10), version: s(b?.version, 20), build: s(b?.build, 20),
-      plugins: Number.isInteger(b?.plugins) ? b.plugins : undefined, push: b?.push === true, lite: b?.lite === true,
+      plugins: Number.isInteger(b?.plugins) ? b.plugins : undefined, push: b?.push === true, lite: b?.lite === true, crashes: Number.isInteger(b?.crashes) ? b.crashes : undefined,
       model: s(b?.model), maker: s(b?.maker, 30), os: s(b?.os, 20), webview: s(b?.webview, 30), mem: s(b?.mem, 6), cores: s(b?.cores, 4),
     };
     console.log('[app-ping]', JSON.stringify(out));

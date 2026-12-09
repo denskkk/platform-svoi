@@ -1,6 +1,7 @@
 'use client';
 
 import { thumb } from '@/lib/img';
+import { isLite } from '@/lib/perf';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, Clapperboard, Copy, Grid3x3, Heart, Image as ImageIcon, Loader2, Lock, Play, Repeat2 } from 'lucide-react';
@@ -30,6 +31,8 @@ function mediaOf(post: FeedPost): { kind: 'poster' | 'video' | 'image' | 'text';
  */
 export function ProfilePosts({ authorId }: { authorId: number }) {
   const { t } = useI18n();
+  const [lite, setLite] = useState(false);
+  useEffect(() => { setLite(isLite()); }, []);
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [cursor, setCursor] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -131,7 +134,9 @@ export function ProfilePosts({ authorId }: { authorId: number }) {
                       // eslint-disable-next-line @next/next/no-img-element
                       ? <img src={thumb(m.src, 480)} alt="" loading="lazy" className="h-full w-full object-cover" />
                       : m.kind === 'video'
-                        ? <video src={`${m.src}#t=0.1`} preload="metadata" muted playsInline className="h-full w-full object-cover" />
+                        ? (lite
+                          ? <span className="flex h-full w-full items-center justify-center bg-neutral-800"><Play className="w-6 h-6 fill-white text-white" aria-hidden /></span>
+                          : <video src={`${m.src}#t=0.1`} preload="metadata" muted playsInline className="h-full w-full object-cover" />)
                         : <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-500 to-space-700 p-2 text-center text-xs font-semibold text-white line-clamp-6">{post.content}</span>}
                     {post.repostOf && <Repeat2 className="absolute top-1.5 right-1.5 w-4 h-4 text-white drop-shadow" aria-hidden />}
                     {album && (

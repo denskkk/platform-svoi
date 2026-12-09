@@ -9,6 +9,7 @@ import { nativePlatform } from '@/lib/nativeApp';
 import { checkAppUpdate, ensurePush, haptic, isNative, maybeAskReview, openExternal, setBadge, watchShake } from '@/lib/native';
 import { readStoredUser } from '@/lib/feedClient';
 import { sendAppPing } from '@/lib/appPing';
+import { bootOk, bootStart } from '@/lib/bootGuard';
 
 /**
  * Запуск нативних можливостей застосунку: посилання з шарингу, кнопка «назад» (Android), клавіатура, статус-бар,
@@ -32,6 +33,11 @@ export function NativeBoot() {
     let cancelled = false;
     const keep = (h: any) => { if (cancelled) { try { h?.remove?.(); } catch { /* ignore */ } } else handles.push(h); };
     const run = (fn: () => Promise<void>) => { fn().catch(() => undefined); };
+    // Безопасный режим: после двух оборванных запусков подряд необязательные нативные функции пропускаем (см. bootGuard)
+    const safeP = bootStart().catch(() => false);
+    safeP.then((safe) => { if (safe) document.documentElement.classList.add('lite'); });
+    const aliveTimer = setTimeout(() => { bootOk().catch(() => undefined); }, 10_000);
+    const optional = (fn: () => Promise<void>) => run(async () => { if (await safeP) return; await fn(); });
 
     // Посилання з шарингу (universal/app links) → потрібна сторінка
     run(async () => {
@@ -64,7 +70,7 @@ export function NativeBoot() {
     run(async () => { const sp: any = await import('@capacitor/splash-screen'); await sp.SplashScreen.hide(); });
 
     // Клавіатура: без «жуйки» над клавіатурою й змінна висоти для верстки
-    run(async () => {
+    optional(async () => {
       const { Keyboard } = await import('@capacitor/keyboard');
       await Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(() => undefined);
       const root = document.documentElement;
@@ -73,7 +79,7 @@ export function NativeBoot() {
     });
 
     // Мережа
-    run(async () => {
+    optional(async () => {
       const { Network } = await import('@capacitor/network');
       const st = await Network.getStatus();
       setOffline(!st.connected);
@@ -82,6 +88,7 @@ export function NativeBoot() {
 
     // Число на іконці = непрочитані сповіщення + повідомлення
     const syncBadge = async () => {
+      if (await safeP) return;
       try {
         const [n, m] = await Promise.all([
           fetch('/api/notifications?countOnly=1', { credentials: 'include', headers: authHeaders(), cache: 'no-store' }),
@@ -113,6 +120,7 @@ export function NativeBoot() {
     // «Струсни — виставити рахунок» (лише для бізнесу й лише якщо людина сама ввімкнула)
     let stopShake: (() => void) | null = null;
     const applyShake = async () => {
+      if (await safeP) return;
       if (stopShake) { stopShake(); stopShake = null; }
       let on = false;
       try { on = localStorage.getItem('svoi_shake_invoice') === '1' && readStoredUser()?.accountType === 'business'; } catch { /* ignore */ }
@@ -124,10 +132,10 @@ export function NativeBoot() {
     window.addEventListener('auth:changed', applyShake);
 
     // Раз на добу повідомляємо серверу про збірку (для діагностики: які модулі/WebView реально є в людей)
-    const pingTimer = setTimeout(() => { sendAppPing(); }, 8000);
+    const pingTimer = setTimeout(() => { safeP.then((safe) => { if (!safe) sendAppPing(); }); }, 8000);
 
     // Застарілий WebView (Android) — частa причина збоїв: один раз на добу підказуємо оновити
-    run(async () => {
+    optional(async () => {
       if (nativePlatform() !== 'android') return;
       const { Device } = await import('@capacitor/device');
       const major = parseInt(String((await Device.getInfo() as any).webViewVersion || '').split('.')[0], 10);
@@ -138,9 +146,9 @@ export function NativeBoot() {
     });
 
     // Нагадування про нову версію (раз за запуск, із затримкою)
-    const upd = setTimeout(() => { checkAppUpdate().then((r) => { if (r.available) setUpdate({ version: r.version, open: r.open }); }).catch(() => undefined); }, 6000);
+    const upd = setTimeout(async () => { if (await safeP) return; checkAppUpdate().then((r) => { if (r.available) setUpdate({ version: r.version, open: r.open }); }).catch(() => undefined); }, 6000);
 
-    return () => { cancelled = true; if (stopShake) stopShake(); window.removeEventListener('svoi:shake-changed', applyShake); window.removeEventListener('auth:changed', applyShake); clearInterval(timer); clearTimeout(upd); clearTimeout(pingTimer); handles.forEach((h) => { try { h?.remove?.(); } catch { /* ignore */ } }); };
+    return () => { cancelled = true; if (stopShake) stopShake(); window.removeEventListener('svoi:shake-changed', applyShake); window.removeEventListener('auth:changed', applyShake); clearInterval(timer); clearTimeout(upd); clearTimeout(pingTimer); clearTimeout(aliveTimer); handles.forEach((h) => { try { h?.remove?.(); } catch { /* ignore */ } }); };
   }, [router]);
 
   return (
