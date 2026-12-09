@@ -21,9 +21,9 @@
     "confirmPasswordPlaceholder": "Repeat your password"
   },
   "company": {
-    "name": "Company name *",
-    "namePlaceholder": "e.g. 'Construction Company' LLC",
-    "code": "Company registration code (EDRPOU)",
+    "name": "Public name (descriptive) *",
+    "namePlaceholder": "e.g. Recruiter, Real estate agency, Car wash",
+    "code": "Registration number (EDRPOU, ABN, other) — internal only",
     "city": "City of operation",
     "cityPlaceholder": "Select a city",
     "type": "Company type",
@@ -55,7 +55,7 @@
     },
     "description": "Short description",
     "descriptionPlaceholder": "What your company offers...",
-    "website": "Website",
+    "website": "Official website — internal only, never shown publicly",
     "logo": "Company logo",
     "logoUpload": "Upload logo",
     "logoHint": "Recommended size: 400x400px",

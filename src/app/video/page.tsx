@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bookmark, Clapperboard, Heart, MessageCircle, Play, Plus, Check, Share2, Volume2, VolumeX, X } from 'lucide-react';
+import { Bookmark, Building2, Clapperboard, Heart, MessageCircle, Play, Plus, Check, Share2, Volume2, VolumeX, X } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
@@ -371,7 +371,10 @@ function Reel({ post, muted, signedIn, nearEnd, onUnmute, onForceMute, onLike, o
 
       {/* Підпис унизу */}
       <div className="absolute left-0 right-16 bottom-0 z-20 px-3 pb-5 pt-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent text-white pointer-events-none">
-        <Link href={`/profile/${author.id}`} className="pointer-events-auto inline-block font-bold text-[15px] drop-shadow">@{author.name}</Link>
+        {author.accountType === 'business' && (
+          <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-primary-500 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-neutral-900"><Building2 className="h-3 w-3" /> {t('feed.post.businessBadge')}</span>
+        )}
+        <Link href={`/profile/${author.id}`} className="pointer-events-auto block font-bold text-[15px] drop-shadow">@{author.name}</Link>
         {post.content && (
           <p onClick={() => setExpanded((v) => !v)} className={cn('pointer-events-auto mt-1 text-sm leading-snug drop-shadow cursor-pointer', expanded ? '' : 'line-clamp-2')}><RichText text={post.content} /></p>
         )}

@@ -2,18 +2,18 @@
   "title": "Business application",
   "subtitle": "Tell us about your business — we will review the application and let you know.",
   "fields": {
-    "companyName": "Company name",
+    "companyName": "Public name (descriptive)",
     "activity": "Line of business",
     "city": "City",
     "contactName": "Contact person",
     "phone": "Phone",
-    "website": "Website or social page",
+    "website": "Official website — internal only, never shown publicly",
     "project": "Direction of interest",
     "projectNone": "Not selected",
     "description": "About the business",
     "country": "Country",
     "address": "Address",
-    "socialLinks": "Social networks (links)",
+    "socialLinks": "Social links — internal only, never shown publicly",
     "workHours": "Working hours",
     "offerings": "Products and services (list)"
   },
@@ -118,5 +118,13 @@
     "turnover": "Closed deals turnover",
     "commissions": "Partner rewards",
     "qr": "Company QR code"
+  },
+  "legal": {
+    "title": "Internal only — never shown publicly",
+    "text": "Only we see the legal details. Customers see just the descriptive name and type of activity, and contact you here on the platform.",
+    "name": "Legal name or sole proprietor's full name",
+    "namePlaceholder": "As in your documents",
+    "form": "Legal form (sole proprietor, LLC, SRO, self-employed…)",
+    "formPlaceholder": "Pick from the list or type your own"
   }
 }

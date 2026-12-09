@@ -6,6 +6,7 @@
  * Оновити профіль користувача (тільки власник)
  */
 
+import { maskBusinessPerson, redactBusinessInfo } from '@/lib/businessPrivacy';
 import { NextRequest, NextResponse } from 'next/server';
 
 // Завжди динамічно, без кешу — щоб зміни одразу відображались
@@ -268,9 +269,16 @@ export async function GET(
       const settings = await getSettings(userId);
       const hidden: Record<string, unknown> = {};
       for (const k of PRIVATE_FIELDS) hidden[k] = null;
-      const out: any = { ...userWithEducation, ...hidden, subscriptionActive: false, subscriptionExpiresAt: null, subscriptionStartedAt: null, trialDaysLeft: 0, trialStatus: 'none' };
+      // Бизнес-аккаунт: наружу только образный профиль (без юр. данных, ФИО, e-mail, сайтов и соцсетей)
+      const isBiz = (user as any).accountType === 'business';
+      const masked: any = isBiz ? maskBusinessPerson(userWithEducation as any) : userWithEducation;
+      if (isBiz) {
+        masked.businessInfo = redactBusinessInfo(masked.businessInfo);
+        masked.socialLinks = {};
+      }
+      const out: any = { ...masked, ...hidden, subscriptionActive: false, subscriptionExpiresAt: null, subscriptionStartedAt: null, trialDaysLeft: 0, trialStatus: 'none' };
       out.phone = settings.contacts.phone === 'everyone' ? user.phone : null;
-      out.email = settings.contacts.email === 'everyone' ? user.email : null;
+      out.email = !isBiz && settings.contacts.email === 'everyone' ? user.email : null;
       out.contactsHidden = !out.phone && !out.email;
       return NextResponse.json({ user: out });
     }

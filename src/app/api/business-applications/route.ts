@@ -18,6 +18,8 @@ function serializeApplication(a: any) {
     id: a.id,
     companyName: a.companyName,
     activity: a.activity,
+    legalName: a.legalName ?? null,
+    legalForm: a.legalForm ?? null,
     city: a.city,
     contactName: a.contactName,
     phone: a.phone,
@@ -74,6 +76,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
     const companyName = str(body?.companyName, 150);
     const activity = str(body?.activity, 150);
+    // Юридичні дані — лише для нас (публічно показується companyName)
+    const legalName = str(body?.legalName, 200) || null;
+    const legalForm = str(body?.legalForm, 150) || null;
     const city = str(body?.city, 100);
     const phone = str(body?.phone, 30);
     const description = str(body?.description, 3000);
@@ -129,7 +134,7 @@ export async function POST(request: NextRequest) {
     if (active) return NextResponse.json({ error: t('api.businessApplications.alreadyExists') }, { status: 409 });
 
     const created = await prisma.businessApplication.create({
-      data: { userId, companyName, activity, city, phone, description, contactName, website, projectSlug, country, address, workHours, socialLinks, offerings, offeredRewardPercent, offeredRewardTerms, logoUrl, bannerUrl, latitude, longitude, ...(folderData ? { folderData } : {}) },
+      data: { userId, companyName, legalName, legalForm, activity, city, phone, description, contactName, website, projectSlug, country, address, workHours, socialLinks, offerings, offeredRewardPercent, offeredRewardTerms, logoUrl, bannerUrl, latitude, longitude, ...(folderData ? { folderData } : {}) },
     });
     // Перше повідомлення: заявку прийнято й що буде далі (докладну індивідуальну анкету адміністратор надішле після розгляду)
     try {

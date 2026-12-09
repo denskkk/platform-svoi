@@ -18,6 +18,7 @@ import {
   Trash2,
   Image as ImageIcon,
 } from "lucide-react";
+import { LegalPrivateFields } from '@/components/business/LegalPrivateFields';
 import { cities, getCityName } from '@/lib/constants';
 import { ConsentCheckbox } from '@/components/ui/ConsentCheckbox';
 import { useI18n } from '@/i18n/client';
@@ -42,6 +43,8 @@ function BusinessRegistrationForm() {
     confirmPassword: "",
     phone: "",
     companyName: "",
+    legalName: "",
+    legalForm: "",
     companyCode: "",
     country: "",
     city: "",
@@ -260,6 +263,8 @@ function BusinessRegistrationForm() {
           },
           business: {
             companyName: formData.companyName.trim(),
+            legalName: formData.legalName.trim() || undefined,
+            legalForm: formData.legalForm.trim() || undefined,
             companyCode: formData.companyCode.trim() || undefined,
             country: formData.country.trim() || undefined,
             city: formData.city.trim() || undefined,
@@ -510,6 +515,8 @@ function BusinessRegistrationForm() {
                     />
                   </div>
 
+                  <LegalPrivateFields legalName={formData.legalName} legalForm={formData.legalForm} onChange={(f, v) => setFormData((prev) => ({ ...prev, [f]: v }))} />
+
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       {t('registerBusiness.company.code')}
@@ -543,19 +550,23 @@ function BusinessRegistrationForm() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       {t('registerBusiness.company.city')}
                     </label>
-                    <select
+                    {/* Свободный ввод: компания может быть из любой страны; для украинских городов есть подсказки */}
+                    <input
+                      type="text"
                       name="city"
+                      list="biz-cities"
                       value={formData.city}
                       onChange={handleChange}
+                      autoComplete="off"
+                      maxLength={100}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                    >
-                      <option value="">{t('registerBusiness.company.cityPlaceholder')}</option>
+                      placeholder={t('registerBusiness.company.cityPlaceholder')}
+                    />
+                    <datalist id="biz-cities">
                       {cities.map((city) => (
-                        <option key={city} value={city}>
-                          {getCityName(city, locale)}
-                        </option>
+                        <option key={city} value={city} label={getCityName(city, locale)} />
                       ))}
-                    </select>
+                    </datalist>
                   </div>
 
                   <div>

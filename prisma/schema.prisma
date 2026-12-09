@@ -370,7 +370,9 @@ model BusinessInfo {
   
   // Основна інформація
   companyName   String   @map("company_name") @db.VarChar(200)
-  companyCode   String?  @map("company_code") @db.VarChar(50) // Код ЄДРПОУ
+  companyCode   String?  @map("company_code") @db.VarChar(50) // Реєстраційний номер (ЄДРПОУ, ABN…) — лише для нас
+  legalName     String?  @map("legal_name") @db.VarChar(200) // Юридична назва / ПІБ ФОП — лише для нас, публічно не показується
+  legalForm     String?  @map("legal_form") @db.VarChar(150) // Форма: ФОП, ТОВ, SRO, LLC, самозайнятий… — лише для нас
   representativeName String? @map("representative_name") @db.VarChar(200) // ПІБ представника
   position      String?  @db.VarChar(100) // Посада (власник / менеджер)
   country       String?  @db.VarChar(100) // Країна діяльності
@@ -1220,7 +1222,9 @@ model AuditLog {
 model BusinessApplication {
   id                    Int       @id @default(autoincrement()) @map("application_id")
   userId                Int       @map("user_id")
-  companyName           String    @map("company_name") @db.VarChar(150)
+  companyName           String    @map("company_name") @db.VarChar(150) // Публічна (образна) назва
+  legalName             String?   @map("legal_name") @db.VarChar(200) // лише для нас
+  legalForm             String?   @map("legal_form") @db.VarChar(150) // лише для нас
   activity              String    @db.VarChar(150)
   city                  String    @db.VarChar(100)
   contactName           String?   @map("contact_name") @db.VarChar(100)

@@ -3,6 +3,7 @@
  * Отримати топ користувачів за рейтингом
  */
 
+import { maskBusinessPerson } from '@/lib/businessPrivacy';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getApiT } from '@/i18n/server';
@@ -62,7 +63,7 @@ export async function GET(request: NextRequest) {
       take: limit,
     });
 
-    return NextResponse.json({ users });
+    return NextResponse.json({ users: (users as any[]).map(maskBusinessPerson) });
 
   } catch (error) {
     console.error('Get top users error:', error);

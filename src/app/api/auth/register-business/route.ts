@@ -64,6 +64,8 @@ export async function POST(request: NextRequest) {
 
     const {
       companyName,
+      legalName,
+      legalForm,
       companyCode,
       country: bizCountry,
       businessCategory,
@@ -194,6 +196,9 @@ export async function POST(request: NextRequest) {
           userId: user.id,
           isApproved: false, // у каталозі з'явиться після схвалення заявки адміністратором
           companyName,
+          // Юридичні дані — лише для нас, публічно не показуються
+          legalName: typeof legalName === 'string' && legalName.trim() ? legalName.trim().slice(0, 200) : null,
+          legalForm: typeof legalForm === 'string' && legalForm.trim() ? legalForm.trim().slice(0, 150) : null,
           companyCode: companyCode || null,
           city: city || null,
           country: typeof bizCountry === 'string' && bizCountry.trim() ? bizCountry.trim().slice(0, 100) : null,

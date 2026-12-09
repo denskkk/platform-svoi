@@ -1,5 +1,7 @@
 'use client';
 
+import { LegalPrivateFields } from '@/components/business/LegalPrivateFields';
+import { authHeaders } from '@/lib/feedClient';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Building2, User, Camera, Image as ImageIcon, Users, Phone, Plus, Trash2, Upload } from 'lucide-react';
@@ -25,6 +27,8 @@ const INITIAL_FORM = {
 
   // Компанія
   companyName: '',
+  legalName: '',
+  legalForm: '',
   companyCode: '',
   city: '',
   businessCategory: '',
@@ -203,7 +207,7 @@ export default function EditBusinessProfilePage() {
 
       let b: any = {};
       try {
-        const res = await fetch(`/api/business-info?userId=${me.id}`, { credentials: 'include' });
+        const res = await fetch(`/api/business-info?userId=${me.id}`, { credentials: 'include', headers: authHeaders() });
         if (res.ok) b = (await res.json()).businessInfo || {};
       } catch (e) {
         console.error('Error loading business info:', e);
@@ -222,6 +226,8 @@ export default function EditBusinessProfilePage() {
         phone: me.phone || '',
 
         companyName: b.companyName || '',
+        legalName: b.legalName || '',
+        legalForm: b.legalForm || '',
         companyCode: b.companyCode || '',
         city: b.city || me.city || '',
         businessCategory: b.businessCategory || '',
@@ -389,6 +395,8 @@ export default function EditBusinessProfilePage() {
         headers: authHeaders(true),
         body: JSON.stringify({
           companyName: formData.companyName.trim(),
+          legalName: formData.legalName.trim() || null,
+          legalForm: formData.legalForm.trim() || null,
           companyCode: formData.companyCode.trim() || null,
           companyType: formData.companyType || null,
           businessCategory: formData.businessCategory || null,
@@ -597,6 +605,7 @@ export default function EditBusinessProfilePage() {
                       className={inputClass}
                     />
                   </Field>
+                  <LegalPrivateFields legalName={formData.legalName} legalForm={formData.legalForm} inputClass={inputClass} onChange={(f, v) => setFormData((prev: any) => ({ ...prev, [f]: v }))} />
                   <Field label={t('profileEdit.business.company.code')}>
                     <input type="text" name="companyCode" value={formData.companyCode} onChange={handleChange} placeholder="12345678" className={inputClass} />
                   </Field>

@@ -58,6 +58,8 @@ async function handler(request: NextRequest, idParam: string) {
             data: {
               userId: row.userId,
               companyName: row.companyName,
+              legalName: (row as any).legalName ?? null,
+              legalForm: (row as any).legalForm ?? null,
               businessType: row.activity,
               city: row.city,
               address: row.address,

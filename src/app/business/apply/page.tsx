@@ -1,5 +1,6 @@
 'use client';
 
+import { LegalPrivateFields } from '@/components/business/LegalPrivateFields';
 import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
@@ -15,7 +16,7 @@ interface Application {
 }
 interface ProjectOption { slug: string; nameUk: string; nameEn: string }
 
-const EMPTY = { companyName: '', activity: '', country: '', city: '', address: '', contactName: '', phone: '', website: '', socialLinks: '', workHours: '', projectSlug: '', description: '', offerings: '', rewardChoice: '', offeredRewardTerms: '', logoUrl: '', bannerUrl: '', latitude: '', longitude: '' };
+const EMPTY = { companyName: '', legalName: '', legalForm: '', activity: '', country: '', city: '', address: '', contactName: '', phone: '', website: '', socialLinks: '', workHours: '', projectSlug: '', description: '', offerings: '', rewardChoice: '', offeredRewardTerms: '', logoUrl: '', bannerUrl: '', latitude: '', longitude: '' };
 const REWARD_CHOICES = ['3', '5', '10', '15'];
 const STATUS_STYLE: Record<string, string> = {
   pending: 'bg-primary-50 text-primary-900',
@@ -149,6 +150,7 @@ export default function BusinessApplyPage() {
           <form onSubmit={submit} className="bg-white rounded-2xl border border-neutral-200/70 shadow-sm p-4 space-y-3">
             {field('companyName', t('business.fields.companyName'), { required: true, maxLength: 150 })}
             {field('activity', t('business.fields.activity'), { required: true, maxLength: 150 })}
+            <LegalPrivateFields legalName={form.legalName} legalForm={form.legalForm} inputClass="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-primary-300 md:text-sm" onChange={(f, v) => setForm((prev) => ({ ...prev, [f]: v }))} />
             {field('country', t('business.fields.country'), { maxLength: 100 })}
             {field('city', t('business.fields.city'), { required: true, maxLength: 100 })}
             {field('address', t('business.fields.address'), { maxLength: 255 })}

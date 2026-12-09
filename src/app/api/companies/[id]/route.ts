@@ -31,7 +31,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       ? null
       : await prisma.favorite.findUnique({ where: { userId_targetUserId: { userId: viewerId, targetUserId: id } }, select: { id: true } });
     const program = await prisma.referralProgram.findFirst({ where: { businessUserId: id, status: 'active' }, select: { percent: true } });
-    const links = c.socialLinks && typeof c.socialLinks === 'object' ? (c.socialLinks as Record<string, unknown>) : {};
 
     return NextResponse.json({
       company: {
@@ -51,14 +50,15 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         latitude: c.latitude === null || c.latitude === undefined ? null : Number(c.latitude),
         longitude: c.longitude === null || c.longitude === undefined ? null : Number(c.longitude),
         phone: c.phone,
-        email: c.email,
-        website: c.website,
+        // email, официальный сайт и соцсети — только для нас: клиент связывается внутри платформы
+        email: null,
+        website: null,
         telegram: c.telegram,
         viber: c.viber,
-        contactName: c.representativeName,
-        socialLinks: Object.fromEntries(Object.entries(links).filter(([, v]) => typeof v === 'string' && v)) as Record<string, string>,
+        contactName: null,
+        socialLinks: {} as Record<string, string>,
         gallery: Array.isArray(c.gallery) ? (c.gallery as unknown[]).filter((u) => typeof u === 'string').slice(0, 12) : [],
-        videoUrl: c.videoUrl,
+        videoUrl: typeof c.videoUrl === 'string' && c.videoUrl.startsWith('/uploads/') ? c.videoUrl : null,
         yearFounded: c.yearFounded,
         isVerified: c.user.isVerified,
         rating: Number(c.user.avgRating) || 0,
