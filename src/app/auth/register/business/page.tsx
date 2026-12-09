@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { LegalPrivateFields } from '@/components/business/LegalPrivateFields';
 import { cities, getCityName } from '@/lib/constants';
+import { foreignCities } from '@/lib/countries';
 import { ConsentCheckbox } from '@/components/ui/ConsentCheckbox';
 import { useI18n } from '@/i18n/client';
 
@@ -563,7 +564,7 @@ function BusinessRegistrationForm() {
                       placeholder={t('registerBusiness.company.cityPlaceholder')}
                     />
                     <datalist id="biz-cities">
-                      {cities.map((city) => (
+                      {(foreignCities(formData.country) ?? cities).map((city) => (
                         <option key={city} value={city} label={getCityName(city, locale)} />
                       ))}
                     </datalist>

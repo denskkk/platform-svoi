@@ -403,7 +403,7 @@ export const LISTING_FIELDS: Record<string, ListingField[]> = {
     { key: 'techState', type: 'text', maxLength: 200 },
   ],
   jobs: [
-    { key: 'jobKind', type: 'select', required: true, options: ['vacancy', 'resume', 'partner_search', 'cooperation'], filter: 'select' },
+    { key: 'jobKind', type: 'select', required: true, options: ['vacancy', 'resume', 'partner_search', 'cooperation', 'recruiter'], filter: 'select' },
     { key: 'employment', type: 'select', options: ['full', 'part', 'remote', 'project'], filter: 'select' },
     { key: 'company', type: 'text', maxLength: 120 },
     { key: 'country', type: 'text', maxLength: 60, filter: 'text' },
@@ -432,6 +432,7 @@ const RE_ROOMS = ['real_estate_sale_apartments', 'real_estate_sale_houses', 'rea
 const CAR_SECTIONS = ['cars_buy', 'cars_rent'];
 const ids = (slug: string, prefix: string) => sectionLeaves(slug).map((l) => l.id).filter((id) => id.indexOf(prefix) === 0);
 const JOB_SECTIONS = ['jobs_vacancies', 'jobs_apply_candidates'];
+const JOB_PLACE = JOB_SECTIONS.concat('jobs_recruiters');
 const SHOP_ABROAD = ['shops_abroad_stores', 'shops_abroad_warehouses'];
 const SHOP_CARRIER = ['shops_delivery_fromUa', 'shops_delivery_europe'];
 const TOUR_SECTIONS = ['travel_turnkey', 'travel_join'].concat(ids('travel', 'travel_hot_'));
@@ -484,7 +485,7 @@ const SECTION_RULES: Record<string, Record<string, Partial<ListingField>>> = {
   jobs: {
     jobKind: { derived: true },
     employment: { sections: JOB_SECTIONS }, company: { sections: ['jobs_vacancies'] },
-    country: { sections: JOB_SECTIONS }, region: { sections: JOB_SECTIONS }, profession: { sections: JOB_SECTIONS },
+    country: { sections: JOB_PLACE, requiredIn: ['jobs_recruiters'] }, region: { sections: JOB_SECTIONS }, profession: { sections: JOB_PLACE },
     schedule: { sections: JOB_SECTIONS }, hours: { sections: ['jobs_vacancies'] }, jobExperience: { sections: JOB_SECTIONS },
     housing: { sections: ['jobs_vacancies'] }, requirements: { sections: ['jobs_vacancies'] }, jobConditions: { sections: ['jobs_vacancies'] },
     startWhen: { sections: ['jobs_apply_candidates'] },

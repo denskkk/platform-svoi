@@ -604,7 +604,8 @@
       "vacancy": "Вакансія",
       "resume": "Резюме",
       "partner_search": "Пошук партнера",
-      "cooperation": "Співпраця"
+      "cooperation": "Співпраця",
+      "recruiter": "Підбір вакансій"
     },
     "employment": {
       "full": "Повна зайнятість",
@@ -1995,7 +1996,8 @@
       "consumer_platform_online_other": "Інші країни",
       "real_estate_pick": "Заявки на підбір нерухомості",
       "health_teachers": "Спеціалісти, які навчають",
-      "taxi_team_register": "Подати заявку водія (з авто або без авто)"
+      "taxi_team_register": "Подати заявку водія (з авто або без авто)",
+      "jobs_recruiters": "Підбір вакансій (рекрутери)"
     },
     "rentPeriod": {
       "month": "За місяць",

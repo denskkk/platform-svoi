@@ -1,5 +1,6 @@
 'use client';
 
+import { foreignCities } from '@/lib/countries';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, ImagePlus, Loader2, X } from 'lucide-react';
@@ -183,7 +184,8 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
 
       <label className="block">
         {label(t('listings.common.city'), true)}
-        <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} required className={inputCls('city')} />
+        <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} required list="listing-cities" autoComplete="off" className={inputCls('city')} />
+        <datalist id="listing-cities">{(foreignCities(String(data.country ?? '')) ?? []).map((c) => <option key={c} value={c} />)}</datalist>
       </label>
 
       <label className="block">
