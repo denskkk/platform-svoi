@@ -42,7 +42,7 @@ async function sendApns(tokens: string[], p: PushPayload): Promise<string[]> {
       req.setEncoding('utf8');
       req.on('response', (h) => { status = Number(h[':status']); });
       req.on('data', (c) => { body += c; });
-      req.on('end', () => { if (status === 410 || (status === 400 && /BadDeviceToken|Unregistered/.test(body))) dead.push(tk); resolve(); });
+      req.on('end', () => { if (status === 410 || (status === 400 && /BadDeviceToken|Unregistered/.test(body))) dead.push(tk); else if (status !== 200) console.warn('[push] apns', status, body.slice(0, 200)); resolve(); });
       req.on('error', () => resolve());
       req.setTimeout(8000, () => { req.close(); resolve(); });
       req.end(JSON.stringify({ aps: { alert: { title: p.title, body: p.body || '' }, sound: 'default', ...(typeof p.badge === 'number' ? { badge: p.badge } : {}) }, url: p.url || '' }));
@@ -65,7 +65,7 @@ async function fcmAccessToken(sa: { client_email: string; private_key: string })
   const claims = b64u(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
   const sig = crypto.sign('RSA-SHA256', Buffer.from(`${head}.${claims}`), sa.private_key);
   const res = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${head}.${claims}.${b64u(sig)}` });
-  if (!res.ok) return null;
+  if (!res.ok) { console.warn('[push] fcm token', res.status, (await res.text()).slice(0, 200)); return null; }
   const j: any = await res.json();
   fcmTok = { token: j.access_token, exp: Date.now() + Number(j.expires_in || 3600) * 1000 };
   return fcmTok.token;
@@ -82,7 +82,7 @@ async function sendFcm(tokens: string[], p: PushPayload): Promise<string[]> {
         method: 'POST', headers: { authorization: `Bearer ${at}`, 'content-type': 'application/json' },
         body: JSON.stringify({ message: { token: tk, notification: { title: p.title, body: p.body || '' }, data: { url: p.url || '' }, android: { priority: 'HIGH', notification: { sound: 'default' } } } }),
       });
-      if (res.status === 404 || res.status === 400) { const t = await res.text(); if (/UNREGISTERED|NOT_FOUND|registration token/i.test(t)) dead.push(tk); }
+      if (!res.ok) { const t = await res.text(); if ((res.status === 404 || res.status === 400) && /UNREGISTERED|NOT_FOUND|registration token/i.test(t)) dead.push(tk); else console.warn('[push] fcm', res.status, t.slice(0, 200)); }
     } catch { /* мережа */ }
   }));
   return dead;

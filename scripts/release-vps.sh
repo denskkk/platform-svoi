@@ -32,7 +32,7 @@ echo "Branch : $(git rev-parse --abbrev-ref HEAD)  now at $(git rev-parse --shor
 git status --porcelain | head -5 | sed 's/^/  local change: /' || true
 if [ "${YES:-}" != "1" ]; then
   echo
-  echo "This will: back up the database, pull origin/main, run ALL SQL migrations 20261112-20261155 (safe to repeat), rebuild and reload the site."
+  echo "This will: back up the database, pull origin/main, run ALL SQL migrations listed below (safe to repeat), rebuild and reload the site."
   read -r -p "Type RELEASE to continue: " ANSWER
   [ "$ANSWER" = "RELEASE" ] || die "cancelled"
 fi
