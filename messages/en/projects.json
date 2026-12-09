@@ -1409,14 +1409,16 @@
       "feedback": "Reviews, complaints, requests, suggestions",
       "apply_request": "Candidate form",
       "apply_candidates": "Candidates by country and region",
-      "apply_mine": "Status, offers, messages"
+      "apply_mine": "Status, offers, messages",
+      "recruiters": "Agencies and recruiters by country and city"
     },
     "desc": {
       "vacancies": "Section “Vacancies”: browse listings, use search and filters by price, country and city, or add your own listing.",
       "apply": "For people who did not find a suitable vacancy and want the team to help match offers. It contains the candidate form, the catalogue of requests and “My requests”.",
       "apply_request": "Form: name, phone, country, region, city or district, what job you seek, desired pay and schedule, experience and skills, when you can start. After “Send job request” it goes to the candidate catalogue and the responsible manager.",
       "apply_candidates": "Same structure: country → region → requests. A card shows the job sought, country and region, city, experience, schedule, expected pay and start date. Button “Offer a vacancy”. Candidates’ contacts are not shown to everyone: only with their consent or via a protected channel.",
-      "apply_mine": "My request, review status, offered vacancies, manager messages, interview invitations, history. Statuses: “New”, “Under review”, “Offers available”, “Clarification needed”, “Closed”."
+      "apply_mine": "My request, review status, offered vacancies, manager messages, interview invitations, history. Statuses: “New”, “Under review”, “Offers available”, “Clarification needed”, “Closed”.",
+      "recruiters": "Business accounts offer job-matching services here. Pick a country and city or add your own offer."
     }
   },
   "cars": {

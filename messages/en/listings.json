@@ -604,7 +604,8 @@
       "vacancy": "Vacancy",
       "resume": "Resume",
       "partner_search": "Partner search",
-      "cooperation": "Cooperation"
+      "cooperation": "Cooperation",
+      "recruiter": "Job matching"
     },
     "employment": {
       "full": "Full-time",
@@ -1995,7 +1996,8 @@
       "consumer_platform_online_other": "Other countries",
       "real_estate_pick": "Property search requests",
       "health_teachers": "Specialists who teach",
-      "taxi_team_register": "Driver application (with or without a car)"
+      "taxi_team_register": "Driver application (with or without a car)",
+      "jobs_recruiters": "Job matching (recruiters)"
     },
     "rentPeriod": {
       "month": "Per month",

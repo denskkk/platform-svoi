@@ -214,6 +214,7 @@ const SPECS: Record<string, Spec[]> = {
   // «Робота для своїх»: 4 кнопки. Країни й області — справжні папки (лише ті, де є вакансії / заявки), місто, професія, зарплата — фільтри.
   jobs: [
     leaf('vacancies', '💼', { derive: { jobKind: 'vacancy' }, drill: ['country', 'region'] }),
+    leaf('recruiters', '🧑‍💼', { business: true, derive: { jobKind: 'recruiter' }, drill: ['country', 'city'] }),
     { key: 'apply', icon: '📝', kids: [
       fx('request', '📝', 'jobSeeker'),
       view('mine', '🗂️', 'mine:request'),
