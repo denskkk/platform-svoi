@@ -520,6 +520,19 @@
     "retryPublish": "Повторити",
     "view": "Переглянути",
     "busyJob": "Попередня публікація ще завантажується. Зачекайте, будь ласка.",
-    "addedCount": "Додано: {count}"
+    "addedCount": "Додано: {count}",
+    "storyOptions": "Налаштування історії",
+    "duration": "Скільки показувати фото",
+    "seconds": "{count} с",
+    "linkToggle": "Кнопка-посилання",
+    "linkLabel": "Напис на кнопці",
+    "linkLabelPh": "Детальніше",
+    "linkUrl": "Посилання (https://… або /projects/…)",
+    "linkUrlPh": "https://",
+    "linkBad": "Посилання має починатися з https:// або /",
+    "textAsPost": "Допис",
+    "textAsStory": "Історія",
+    "bgPick": "Фон історії",
+    "textStoryMax": "До 200 символів для історії"
   }
 }

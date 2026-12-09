@@ -8,6 +8,7 @@ import { useI18n } from '@/i18n/client';
 import { jsonHeaders } from '@/lib/feedClient';
 import { VIDEO_MAX_BYTES, decodeUpright } from '@/lib/videoClient';
 import { startPublish } from '@/lib/publishQueue';
+import { STORY_BGS, STORY_BG_IDS, STORY_DURATIONS, STORY_LINK_LABEL_MAX, STORY_TEXT_MAX, cleanStoryLink } from '@/lib/storyStyle';
 import { PublishBar } from './PublishBar';
 import { nativePlatform, openAppSettings, shellOutdated } from '@/lib/nativeApp';
 import { localizedPath } from '@/i18n/routes';
@@ -82,6 +83,13 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
   // Пока підпис набирається, панель із ним піднімається вгору: клавіатура (навіть та, що не зменшує екран) його не закриває
   const [capEdit, setCapEdit] = useState(false);
   const [busy, setBusy] = useState<string | null>(null); // лише для текстового допису
+  // Історія: тривалість фото, кнопка-посилання; текст як історія на кольоровому фоні
+  const [duration, setDuration] = useState<number>(5);
+  const [linkOn, setLinkOn] = useState(false);
+  const [linkLabel, setLinkLabel] = useState('');
+  const [linkUrl, setLinkUrl] = useState('');
+  const [textAs, setTextAs] = useState<'post' | 'story'>('post');
+  const [bg, setBg] = useState(STORY_BG_IDS[0]);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -337,6 +345,14 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
       if (!caption.trim()) return;
       setBusy(t('cabinet.studio.uploading'));
       try {
+        if (textAs === 'story') {
+          const r = await fetch('/api/stories', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ text: caption.trim().slice(0, STORY_TEXT_MAX), bg }) });
+          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error);
+          toast.success(t('cabinet.studio.published'));
+          window.dispatchEvent(new Event('svoi:stories-changed'));
+          onClose();
+          return;
+        }
         const r = await fetch('/api/posts', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ content: caption.trim(), requestId: `${Date.now()}-${Math.random().toString(36).slice(2)}` }) });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error);
         toast.success(t('cabinet.studio.published'));
@@ -351,7 +367,16 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
     }
     if (!items.length) return;
     // Фото/відео вантажаться у фоні: студія закривається одразу, прогрес — у плашці внизу (повтор при збої — без повторного вантаження готового)
-    const ok = startPublish(items.map((i) => ({ kind: i.kind, blob: i.blob })), caption, mode, t);
+    let opts: { linkUrl?: string; linkLabel?: string; durationSec?: number } | undefined;
+    if (mode === 'story') {
+      opts = { durationSec: duration };
+      if (linkOn && linkUrl.trim()) {
+        const clean = cleanStoryLink(linkUrl);
+        if (!clean) { toast.error(t('cabinet.studio.linkBad')); return; }
+        opts.linkUrl = clean; opts.linkLabel = linkLabel.trim() || undefined;
+      }
+    }
+    const ok = startPublish(items.map((i) => ({ kind: i.kind, blob: i.blob })), caption, mode, t, opts);
     if (!ok) { toast.info(t('cabinet.studio.busyJob')); return; }
     onClose();
   };
@@ -377,8 +402,30 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
             <span className="font-bold">{nameOf('text')}</span>
             <button type="button" onClick={publish} disabled={!!busy || !caption.trim()} className="rounded-full bg-primary-500 px-5 py-2 font-extrabold text-neutral-900 disabled:opacity-50 inline-flex items-center gap-2">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{t('cabinet.studio.publish')}</button>
           </div>
+          <div className="flex items-center justify-center gap-2 border-b border-neutral-200 py-2">
+            {(['post', 'story'] as const).map((k) => (
+              <button key={k} type="button" disabled={!!busy} onClick={() => { setTextAs(k); if (k === 'story') setCaption((c) => c.slice(0, STORY_TEXT_MAX)); }}
+                className={`rounded-full px-4 py-1.5 text-sm font-bold ${textAs === k ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-700'}`}>{t(k === 'post' ? 'cabinet.studio.textAsPost' : 'cabinet.studio.textAsStory')}</button>
+            ))}
+          </div>
+          {textAs === 'story' ? (
+            <div className="relative flex flex-1 flex-col" style={{ background: STORY_BGS[bg] }}>
+              <textarea autoFocus value={caption} onChange={(e) => setCaption(e.target.value.slice(0, STORY_TEXT_MAX))} maxLength={STORY_TEXT_MAX} disabled={!!busy} placeholder={t('cabinet.studio.textPlaceholder')} aria-label={t('cabinet.studio.textPlaceholder')}
+                className="flex-1 resize-none bg-transparent p-6 text-center text-2xl font-extrabold leading-snug text-white placeholder-white/70 focus:outline-none" />
+              <p className="px-4 pb-1 text-right text-xs text-white/80">{caption.length}/{STORY_TEXT_MAX}</p>
+              <div className="flex justify-center gap-3 px-4 pb-3" role="group" aria-label={t('cabinet.studio.bgPick')}>
+                {STORY_BG_IDS.map((id) => (
+                  <button key={id} type="button" onClick={() => setBg(id)} aria-label={id} aria-pressed={bg === id} style={{ background: STORY_BGS[id] }}
+                    className={`h-9 w-9 rounded-full border-2 ${bg === id ? 'border-white ring-2 ring-neutral-900' : 'border-white/60'}`} />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <>
           <textarea autoFocus value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={2000} disabled={!!busy} placeholder={t('cabinet.studio.textPlaceholder')} aria-label={t('cabinet.studio.textPlaceholder')} className="flex-1 resize-none p-4 text-lg focus:outline-none" />
           <p className="px-4 pb-1 text-right text-xs text-neutral-400">{caption.length}/2000</p>
+            </>
+          )}
           <div className="flex justify-center gap-6 border-t border-neutral-200 py-3 pb-[calc(0.75rem+var(--safe-area-inset-bottom,0px))] text-sm font-bold">
             {tabs.map(([m, label]) => (
               <button key={m} type="button" disabled={!!busy} onClick={() => switchMode(m)} className={`px-1 pb-1 border-b-2 ${mode === m ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-400'}`}>{label}</button>
@@ -499,6 +546,31 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
                 <button type="button" disabled={curIdx === 0} onClick={() => moveItem(cur.id, -1)} aria-label={t('feed.composer.moveEarlier')} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold disabled:opacity-30"><ChevronLeft className="h-4 w-4" />{t('feed.composer.moveEarlier')}</button>
                 <span className="text-xs text-white/70">{t('feed.composer.mediaCount', { count: items.length, max: MAX_MEDIA })}</span>
                 <button type="button" disabled={curIdx === items.length - 1} onClick={() => moveItem(cur.id, 1)} aria-label={t('feed.composer.moveLater')} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold disabled:opacity-30">{t('feed.composer.moveLater')}<ChevronRight className="h-4 w-4" /></button>
+              </div>
+            )}
+            {mode === 'story' && cur && !capEdit && (
+              <div className="space-y-2 rounded-2xl bg-black/40 p-3" aria-label={t('cabinet.studio.storyOptions')}>
+                {cur.kind === 'image' && (
+                  <div className="flex items-center gap-2">
+                    <span className="mr-1 text-xs text-white/80">{t('cabinet.studio.duration')}</span>
+                    {STORY_DURATIONS.map((d) => (
+                      <button key={d} type="button" onClick={() => setDuration(d)} aria-pressed={duration === d}
+                        className={`rounded-full px-3 py-1 text-sm font-bold ${duration === d ? 'bg-primary-500 text-neutral-900' : 'bg-white/15 text-white'}`}>{t('cabinet.studio.seconds', { count: d })}</button>
+                    ))}
+                  </div>
+                )}
+                <label className="flex items-center gap-2 text-sm font-semibold">
+                  <input type="checkbox" checked={linkOn} onChange={(e) => setLinkOn(e.target.checked)} className="h-4 w-4" />
+                  {t('cabinet.studio.linkToggle')}
+                </label>
+                {linkOn && (
+                  <div className="space-y-2">
+                    <input value={linkLabel} onChange={(e) => setLinkLabel(e.target.value.slice(0, STORY_LINK_LABEL_MAX))} maxLength={STORY_LINK_LABEL_MAX} placeholder={t('cabinet.studio.linkLabelPh')} aria-label={t('cabinet.studio.linkLabel')}
+                      className="w-full rounded-xl border border-white/30 bg-black/40 px-3 py-2 text-base text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary-400" />
+                    <input value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} inputMode="url" autoCapitalize="none" autoCorrect="off" placeholder={t('cabinet.studio.linkUrlPh')} aria-label={t('cabinet.studio.linkUrl')}
+                      className="w-full rounded-xl border border-white/30 bg-black/40 px-3 py-2 text-base text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-primary-400" />
+                  </div>
+                )}
               </div>
             )}
             <textarea value={caption} onChange={(e) => setCaption(e.target.value)} onFocus={() => setCapEdit(true)} onBlur={() => setTimeout(() => setCapEdit(false), 300)} maxLength={mode === 'story' ? 200 : 2000} rows={2} placeholder={mode === 'story' ? t('cabinet.studio.captionStory') : t('cabinet.studio.caption')} aria-label={t('cabinet.studio.caption')}

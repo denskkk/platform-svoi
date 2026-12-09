@@ -520,6 +520,19 @@
     "retryPublish": "Retry",
     "view": "View",
     "busyJob": "The previous post is still uploading. Please wait.",
-    "addedCount": "Added: {count}"
+    "addedCount": "Added: {count}",
+    "storyOptions": "Story options",
+    "duration": "How long to show the photo",
+    "seconds": "{count} s",
+    "linkToggle": "Link button",
+    "linkLabel": "Button label",
+    "linkLabelPh": "Learn more",
+    "linkUrl": "Link (https://… or /projects/…)",
+    "linkUrlPh": "https://",
+    "linkBad": "The link must start with https:// or /",
+    "textAsPost": "Post",
+    "textAsStory": "Story",
+    "bgPick": "Story background",
+    "textStoryMax": "Up to 200 characters for a story"
   }
 }

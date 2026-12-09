@@ -10,6 +10,8 @@ import { keepAwake } from '@/lib/native';
 type T = (key: string, params?: Record<string, string | number>) => string;
 export interface PubItem { kind: 'image' | 'video'; blob: Blob }
 export type PubKind = 'post' | 'story';
+/** Додаткові налаштування історії: кнопка-посилання і тривалість фото */
+export interface StoryOpts { linkUrl?: string; linkLabel?: string; durationSec?: number }
 export interface PubState {
   kind: PubKind;
   status: 'running' | 'done' | 'failed';
@@ -20,7 +22,7 @@ export interface PubState {
   go: string;
 }
 
-interface Job { items: PubItem[]; caption: string; kind: PubKind; requestId: string; urls: Array<string | undefined>; vids: Array<number | undefined>; ready: boolean[]; t: T }
+interface Job { items: PubItem[]; caption: string; kind: PubKind; requestId: string; urls: Array<string | undefined>; vids: Array<number | undefined>; ready: boolean[]; t: T; opts?: StoryOpts }
 
 let job: Job | null = null;
 let state: PubState | null = null;
@@ -84,7 +86,7 @@ async function run() {
     let res: Response;
     if (j.kind === 'story') {
       const it = j.items[0];
-      const body: Record<string, unknown> = { caption: j.caption };
+      const body: Record<string, unknown> = { caption: j.caption, ...(j.opts?.linkUrl ? { linkUrl: j.opts.linkUrl, linkLabel: j.opts.linkLabel } : {}), ...(j.opts?.durationSec && it.kind === 'image' ? { durationSec: j.opts.durationSec } : {}) };
       if (it.kind === 'video') body.videoId = j.vids[0]; else body.imageUrl = j.urls[0];
       res = await fetch('/api/stories', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify(body) }); // без автоповтора: у истории нет requestId, мог бы получиться дубль
     } else {
@@ -105,10 +107,10 @@ async function run() {
 }
 
 /** Починає публікацію у фоні. false — вже йде інша. */
-export function startPublish(items: PubItem[], caption: string, kind: PubKind, t: T): boolean {
+export function startPublish(items: PubItem[], caption: string, kind: PubKind, t: T, opts?: StoryOpts): boolean {
   if (publishRunning() || !items.length) return false;
   const hasImage = items.some((i) => i.kind === 'image');
-  job = { items, caption: caption.trim(), kind, requestId: newId(), urls: [], vids: [], ready: items.map(() => false), t };
+  job = { items, caption: caption.trim(), kind, requestId: newId(), urls: [], vids: [], ready: items.map(() => false), t, opts };
   state = { kind, status: 'running', phase: 'upload', pct: 0, go: kind === 'story' ? '/feed' : hasImage || items.length > 1 ? '/feed' : '/video' };
   emit();
   void run();
