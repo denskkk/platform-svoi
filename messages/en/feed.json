@@ -348,7 +348,9 @@
     "react": "Reaction",
     "reactionPrefix": "Reaction to your story",
     "replyPrefix": "Reply to your story",
-    "openProfile": "Open profile"
+    "openProfile": "Open profile",
+    "viewers": "Viewed by",
+    "noViewers": "No views yet"
   },
   "reactions": {
     "like": "Like",
