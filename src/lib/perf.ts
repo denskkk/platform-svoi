@@ -8,6 +8,7 @@ export const LITE_KEY = 'svoi_lite';
 
 export function isLite(): boolean {
   if (typeof window === 'undefined') return false;
+  try { if (sessionStorage.getItem('svoi_safe') === '1') return true; } catch { /* ignore */ }
   try {
     const f = localStorage.getItem(LITE_KEY);
     if (f === '1') return true;

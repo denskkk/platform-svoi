@@ -1,6 +1,7 @@
 import { nativePlatform } from '@/lib/nativeApp';
 import { isLite } from '@/lib/perf';
 import { readStoredUser } from '@/lib/feedClient';
+import { bootCrashes } from '@/lib/bootGuard';
 
 /** Раз на добу (і при зміні збірки) шле серверу відомості про збірку та пристрій. Помилки ігноруємо. */
 export async function sendAppPing(): Promise<void> {
@@ -18,7 +19,7 @@ export async function sendAppPing(): Promise<void> {
     const n: any = navigator;
     await fetch('/api/app/ping', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ uid: readStoredUser()?.id, platform, version, build, plugins: plugins.length, push: plugins.includes('PushNotifications'), lite: isLite(), model, maker, os, webview, mem: n.deviceMemory, cores: n.hardwareConcurrency }),
+      body: JSON.stringify({ uid: readStoredUser()?.id, platform, version, build, plugins: plugins.length, push: plugins.includes('PushNotifications'), lite: isLite(), crashes: bootCrashes(), model, maker, os, webview, mem: n.deviceMemory, cores: n.hardwareConcurrency }),
     });
     try { localStorage.setItem('svoi_ping', stamp); } catch { /* ignore */ }
   } catch { /* діагностика не повинна ламати застосунок */ }
