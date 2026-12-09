@@ -191,7 +191,8 @@ export default function ListingPage() {
                     </Link>
                     {(() => {
                       const sec = String(listing.data?.section ?? '');
-                      const v: RequestVariant | null = listing.projectSlug !== 'real-estate' ? null
+                      const v: RequestVariant | null = listing.projectSlug === 'jobs' ? (listing.data?.jobKind === 'vacancy' ? 'apply' : null)
+                        : listing.projectSlug !== 'real-estate' ? null
                         : sec.indexOf('real_estate_sale') === 0 ? 'viewing'
                         : sec.indexOf('real_estate_rent') === 0 ? 'rent'
                         : sec === 'real_estate_home_free' ? 'pickup' : null;
