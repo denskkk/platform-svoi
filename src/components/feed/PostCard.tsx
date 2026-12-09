@@ -158,6 +158,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
         body: next ? JSON.stringify({ userId: author.id }) : undefined,
       });
       if (!res.ok) throw new Error();
+      window.dispatchEvent(new CustomEvent('svoi:follow', { detail: { userId: author.id, following: next } }));
       toast.success(next ? t('feed.toast.followed') : t('feed.toast.unfollowed'));
     } catch {
       onFollowChange(author.id, !next);

@@ -78,6 +78,7 @@ export function PersonCabinet({ profile, isOwn, currentUser, isFavorite, onToggl
         ? await fetch('/api/follows', { method: 'POST', credentials: 'include', headers: jsonHeaders(), body: JSON.stringify({ userId }) })
         : await fetch(`/api/follows?userId=${userId}`, { method: 'DELETE', credentials: 'include', headers: authHeaders() });
       if (!res.ok) throw new Error();
+      window.dispatchEvent(new CustomEvent('svoi:follow', { detail: { userId, following: next } }));
     } catch {
       setStats(stats);
       toast.error(t('feed.toast.actionFailed'));

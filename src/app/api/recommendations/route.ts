@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
     let business = bizSame;
     if (business.length < LIMIT) {
       const rest = await prisma.businessInfo.findMany({
-        where: { user: { isActive: true, id: { notIn: [...excluded, ...business.map((b: any) => b.userId)] } } },
+        where: { isApproved: true, user: { isActive: true, id: { notIn: [...excluded, ...business.map((b: any) => b.userId)] } } },
         select: bizSelect, orderBy: [{ user: { isVerified: 'desc' } }, { id: 'desc' }], take: LIMIT - business.length,
       });
       business = [...business, ...rest];
@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
     const region = (me?.region || '').trim().toLowerCase();
     const myCity = (me?.city || '').trim().toLowerCase();
     const candidates = await prisma.userSettings.findMany({
-      where: { user: { isActive: true, businessInfo: { isNot: null }, id: { notIn: excluded } } },
+      where: { user: { isActive: true, businessInfo: { is: { isApproved: true } }, id: { notIn: excluded } } },
       select: { userId: true, data: true, user: { select: { isVerified: true, businessInfo: { select: bizSelect } } } },
       take: 400,
     });
