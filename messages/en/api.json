@@ -221,7 +221,8 @@
     "userUnblocked": "User unblocked",
     "commentsRestricted": "The author has restricted comments on this post",
     "tooManyMedia": "Too many photos and videos (maximum {max})",
-    "tooManyVideos": "Too many videos (maximum {max})"
+    "tooManyVideos": "Too many videos (maximum {max})",
+    "pollInvalid": "Poll: 2 to 4 different options, up to 80 characters each"
   },
   "projects": {
     "notFound": "Project not found",

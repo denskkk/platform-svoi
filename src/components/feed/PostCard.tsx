@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { FeedPost, authHeaders, jsonHeaders, timeAgo } from '@/lib/feedClient';
 import { PostComments } from './PostComments';
 import { RichText } from './RichText';
+import { PollBlock } from './PollBlock';
 import { ShareToChatSheet } from './ShareToChatSheet';
 import { PostToProjectSheet } from './PostToProjectSheet';
 import { cutText } from '@/lib/mentions';
@@ -365,6 +366,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
         </Link>
       )}
       {post.repostUnavailable && <p className="mx-4 mt-3 rounded-xl bg-neutral-100 px-3 py-3 text-sm text-neutral-500">{t('feed.post.repostUnavailable')}</p>}
+      {post.poll && <PollBlock postId={post.id} poll={post.poll} canVote={canInteract} isOwn={viewer.isOwn} onChange={(poll) => onChange(post.id, { poll })} />}
       {mixed && <MediaCarousel media={mixed} onOpenImage={setLightbox} />}
       {!mixed && post.video && (
         <div className="mt-3 bg-black">

@@ -33,6 +33,7 @@ export interface FeedPost {
   id: number;
   content: string;
   isPrivate?: boolean;
+  poll?: { id: number; total: number; myOptionId: number | null; options: { id: number; text: string; votes: number }[] } | null;
   likesCount: number;
   commentsCount: number;
   createdAt: string;
