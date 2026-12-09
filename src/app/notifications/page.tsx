@@ -125,6 +125,7 @@ export default function NotificationsPage() {
     const who = n.actor?.name || t('feed.notifications.someone');
     if (n.type === 'post_like') return t('feed.notifications.postLike', { name: who });
     if (n.type === 'post_comment') return t('feed.notifications.postComment', { name: who });
+    if (n.type === 'mention') return t('feed.notifications.mention', { name: who });
     if (n.type === 'new_follower') return t('feed.notifications.newFollower', { name: who });
     if (n.type === 'story_reaction') return t('feed.notifications.storyReaction', { name: who, emoji: n.message || '' });
     if (n.type === 'new_message') return t('feed.notifications.newMessage', { name: who });
@@ -156,7 +157,7 @@ export default function NotificationsPage() {
 
   const iconFor = (type: string) => {
     if (type === 'post_like') return <Heart className="w-3.5 h-3.5 fill-current" />;
-    if (type === 'post_comment') return <MessageCircle className="w-3.5 h-3.5" />;
+    if (type === 'post_comment' || type === 'mention') return <MessageCircle className="w-3.5 h-3.5" />;
     if (type === 'new_follower') return <UserPlus className="w-3.5 h-3.5" />;
     if (type === 'story_reaction') return <Heart className="w-3.5 h-3.5 fill-current" />;
     if (type === 'new_message') return <MessageCircle className="w-3.5 h-3.5" />;
@@ -216,7 +217,7 @@ export default function NotificationsPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-neutral-900">{textFor(n)}</p>
-                  {n.type === 'post_comment' && n.message && <p className="text-sm text-neutral-600 line-clamp-2 mt-0.5">{n.message}</p>}
+                  {(n.type === 'post_comment' || n.type === 'mention') && n.message && <p className="text-sm text-neutral-600 line-clamp-2 mt-0.5">{n.message}</p>}
                   <p className="text-xs text-neutral-500 mt-1">{timeAgo(n.createdAt, locale, t('feed.post.justNow'))}</p>
                 </div>
                 {!n.isRead && <span className="mt-1 h-2.5 w-2.5 rounded-full bg-primary-500 shrink-0" aria-hidden />}

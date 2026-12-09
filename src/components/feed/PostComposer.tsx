@@ -7,6 +7,7 @@ import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { FeedPost, authHeaders, jsonHeaders } from '@/lib/feedClient';
+import { MentionSuggest } from '@/components/feed/MentionSuggest';
 import { uploadVideo, shrinkImage, VIDEO_MAX_BYTES, VIDEO_MAX_MB } from '@/lib/videoClient';
 
 const MAX_IMAGES = 6;
@@ -32,6 +33,7 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
   const mediaRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [publishing, setPublishing] = useState(false);
   // Кнопка «+» у нижньому меню: відкрити форму або одразу вибір фото/відео
@@ -204,6 +206,7 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
         ) : (
           <div className="flex-1 min-w-0">
             <textarea
+              ref={textRef}
               autoFocus
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -212,6 +215,7 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
               placeholder={t('feed.composer.placeholder')}
               className="w-full resize-none rounded-xl border border-neutral-200 px-3 py-2 text-base md:text-[15px] focus:outline-none focus:ring-2 focus:ring-primary-400"
             />
+            <MentionSuggest textareaRef={textRef} value={text} onChange={setText} />
             {text.length > MAX_LENGTH - 200 && (
               <p className="text-xs text-neutral-500 text-right mt-1">{t('feed.composer.charsLeft', { count: MAX_LENGTH - text.length })}</p>
             )}

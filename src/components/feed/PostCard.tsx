@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { FeedPost, authHeaders, jsonHeaders, timeAgo } from '@/lib/feedClient';
 import { PostComments } from './PostComments';
 import { RichText } from './RichText';
+import { cutText } from '@/lib/mentions';
 import { nativeShare } from '@/lib/native';
 
 interface Props {
@@ -66,7 +67,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
 
   const { author, viewer } = post;
   const isLong = post.content.length > LONG_TEXT;
-  const text = isLong && !expanded ? `${post.content.slice(0, LONG_TEXT).trimEnd()}…` : post.content;
+  const text = isLong && !expanded ? `${cutText(post.content, LONG_TEXT)}…` : post.content;
 
   const toggleSave = async () => {
     if (saveBusy) return;
@@ -341,7 +342,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
             <span className="text-sm font-semibold text-neutral-900 truncate">{post.repostOf.author.name}</span>
             {post.repostOf.author.isVerified && <BadgeCheck className="w-4 h-4 text-accent-500 shrink-0" aria-hidden />}
           </div>
-          {post.repostOf.content && <p className="px-3 pt-2 text-sm text-neutral-800 line-clamp-4 whitespace-pre-wrap break-words">{post.repostOf.content}</p>}
+          {post.repostOf.content && <p className="px-3 pt-2 text-sm text-neutral-800 line-clamp-4 whitespace-pre-wrap break-words"><RichText text={post.repostOf.content} /></p>}
           {post.repostOf.video ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={post.repostOf.video.posterUrl || ''} alt="" className="mt-2 w-full max-h-72 object-cover bg-black" />

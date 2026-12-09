@@ -6,8 +6,9 @@
 
 import { prisma } from '@/lib/prisma';
 import { isBlockedBetween } from '@/lib/blocks';
+import { extractMentionIds, plainMentions } from '@/lib/mentions';
 
-export type FeedNotificationType = 'post_like' | 'post_comment' | 'new_follower' | 'story_reaction' | 'new_message';
+export type FeedNotificationType = 'post_like' | 'post_comment' | 'new_follower' | 'story_reaction' | 'new_message' | 'mention';
 
 const FALLBACK_TITLES: Record<FeedNotificationType, string> = {
   post_like: 'Вашому допису поставили вподобання', // i18n-ignore
@@ -15,6 +16,7 @@ const FALLBACK_TITLES: Record<FeedNotificationType, string> = {
   new_follower: 'У вас новий підписник', // i18n-ignore
   story_reaction: 'Реакція на вашу історію', // i18n-ignore
   new_message: 'Нове повідомлення', // i18n-ignore
+  mention: 'Вас згадали', // i18n-ignore
 };
 
 export async function notifyFeed(params: {
@@ -49,7 +51,7 @@ export async function notifyFeed(params: {
         userId: recipientId,
         type,
         title: FALLBACK_TITLES[type],
-        message: message ? message.slice(0, 200) : null,
+        message: message ? plainMentions(message).slice(0, 200) : null,
         relatedUserId: actorId,
         relatedEntityType: params.entityType ?? (postId ? 'post' : 'user'),
         relatedEntityId: params.entityId ?? postId ?? actorId,
@@ -57,5 +59,22 @@ export async function notifyFeed(params: {
     });
   } catch (error) {
     console.error('Feed notification error:', error);
+  }
+}
+
+/**
+ * Людям, згаданим у тексті допису чи коментаря (@[Ім'я|id]), приходить сповіщення «вас згадали».
+ * exclude — хто вже отримав інше сповіщення про цю дію (наприклад, автор допису під коментарем).
+ */
+export async function notifyMentions(params: { text: string; actorId: number; postId: number; exclude?: number[] }) {
+  try {
+    const ids = extractMentionIds(params.text).filter((id) => id !== params.actorId && !(params.exclude || []).includes(id));
+    if (!ids.length) return;
+    const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true } });
+    for (const u of users) {
+      await notifyFeed({ type: 'mention', recipientId: u.id, actorId: params.actorId, postId: params.postId, message: params.text });
+    }
+  } catch (error) {
+    console.error('Mention notification error:', error);
   }
 }
