@@ -396,5 +396,15 @@
     "empty": "No chats yet. Start a conversation in Chat first.",
     "more": "Other ways…",
     "members": "Members: {count}"
+  },
+  "trending": {
+    "title": "Trending",
+    "back": "Back to feed",
+    "tags": "Popular tags this week",
+    "people": "People gaining followers",
+    "hot": "Hot posts",
+    "empty": "No trends yet",
+    "emptyHint": "Add posts with #tags — the most popular ones will show up here.",
+    "posts": "{count} posts"
   }
 }
