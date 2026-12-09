@@ -5,7 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useI18n } from '@/i18n/client';
 import { authHeaders } from '@/lib/feedClient';
 import { isAppPath, SITE_URL } from '@/lib/appLinks';
-import { checkAppUpdate, ensurePush, haptic, isNative, maybeAskReview, setBadge, watchShake } from '@/lib/native';
+import { nativePlatform } from '@/lib/nativeApp';
+import { checkAppUpdate, ensurePush, haptic, isNative, maybeAskReview, openExternal, setBadge, watchShake } from '@/lib/native';
 import { readStoredUser } from '@/lib/feedClient';
 import { sendAppPing } from '@/lib/appPing';
 
@@ -22,6 +23,7 @@ export function NativeBoot() {
   pathRef.current = pathname;
   const pushAsked = useRef(false);
   const [offline, setOffline] = useState(false);
+  const [oldWv, setOldWv] = useState(false);
   const [update, setUpdate] = useState<{ version?: string; open: () => Promise<void> } | null>(null);
 
   useEffect(() => {
@@ -124,6 +126,17 @@ export function NativeBoot() {
     // Раз на добу повідомляємо серверу про збірку (для діагностики: які модулі/WebView реально є в людей)
     const pingTimer = setTimeout(() => { sendAppPing(); }, 8000);
 
+    // Застарілий WebView (Android) — частa причина збоїв: один раз на добу підказуємо оновити
+    run(async () => {
+      if (nativePlatform() !== 'android') return;
+      const { Device } = await import('@capacitor/device');
+      const major = parseInt(String((await Device.getInfo() as any).webViewVersion || '').split('.')[0], 10);
+      if (!major || major >= 110) return;
+      const day = new Date().toISOString().slice(0, 10);
+      try { if (localStorage.getItem('svoi_wv_warn') === day) return; localStorage.setItem('svoi_wv_warn', day); } catch { /* ignore */ }
+      setOldWv(true);
+    });
+
     // Нагадування про нову версію (раз за запуск, із затримкою)
     const upd = setTimeout(() => { checkAppUpdate().then((r) => { if (r.available) setUpdate({ version: r.version, open: r.open }); }).catch(() => undefined); }, 6000);
 
@@ -135,6 +148,13 @@ export function NativeBoot() {
       {offline && (
         <div role="status" className="fixed left-0 right-0 z-[9999] bg-neutral-900 px-3 py-2 text-center text-sm font-semibold text-white" style={{ top: 'var(--safe-area-inset-top, 0px)' }}>
           {t('layout.native.offline')}
+        </div>
+      )}
+      {oldWv && (
+        <div className="fixed left-3 right-3 z-[9999] flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xl" style={{ bottom: 'calc(5.5rem + var(--safe-area-inset-bottom, 0px))' }}>
+          <p className="flex-1 text-sm font-semibold text-neutral-900">{t('layout.native.webviewOld')}</p>
+          <button type="button" onClick={() => { haptic('light'); openExternal('https://play.google.com/store/apps/details?id=com.google.android.webview'); setOldWv(false); }} className="rounded-xl bg-primary-500 px-3 py-2 text-sm font-extrabold text-neutral-900">{t('layout.native.webviewUpdate')}</button>
+          <button type="button" onClick={() => setOldWv(false)} className="rounded-xl px-2 py-2 text-sm font-semibold text-neutral-500">{t('layout.native.later')}</button>
         </div>
       )}
       {update && (

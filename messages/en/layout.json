@@ -3,7 +3,9 @@
     "offline": "No internet connection.",
     "updateText": "A new app version {version} is available. Update to get the latest features.",
     "update": "Update",
-    "later": "Later"
+    "later": "Later",
+    "webviewOld": "An outdated WebView system component can cause crashes. Update Android System WebView in Google Play.",
+    "webviewUpdate": "Update"
   },
   "brand": {
     "name": "Sviy dlya Svoikh",
