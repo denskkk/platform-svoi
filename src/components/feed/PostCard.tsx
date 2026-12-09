@@ -220,7 +220,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
   return (
     <article className="post-card bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.12)]">
       {/* Автор */}
-      <header className="flex items-center gap-3 px-4 pt-4">
+      <header className="flex items-center gap-2 min-[400px]:gap-3 px-3 min-[400px]:px-4 pt-4">
         <Link href={`/profile/${author.id}`} className="shrink-0">
           <UserAvatar src={author.avatarUrl} alt={author.name} fallbackName={author.name} className="w-11 h-11 rounded-full" />
         </Link>
@@ -239,13 +239,14 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
             type="button"
             onClick={toggleFollow}
             disabled={followBusy}
+            aria-label={viewer.following ? t('feed.post.following') : t('feed.post.follow')}
             className={cn(
-              'shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition active:scale-95',
+              'shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 min-[400px]:px-3 py-1.5 text-xs font-semibold transition active:scale-95',
               viewer.following ? 'bg-neutral-100 text-neutral-700' : 'bg-primary-500 text-white hover:bg-primary-600'
             )}
           >
             {viewer.following ? <UserCheck className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
-            {viewer.following ? t('feed.post.following') : t('feed.post.follow')}
+            <span className="hidden min-[400px]:inline">{viewer.following ? t('feed.post.following') : t('feed.post.follow')}</span>
           </button>
         )}
 
@@ -397,8 +398,8 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
       )}
 
       {/* Дії */}
-      <div className="mx-4 mt-2 border-t border-neutral-200 grid grid-cols-[1fr_1fr_1fr_auto] gap-1 py-1">
-        <div className="relative">
+      <div className="mx-4 mt-2 border-t border-neutral-200 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-0.5 min-[400px]:gap-1 py-1">
+        <div className="relative min-w-0">
         {pickerOpen && (
           <>
             <button type="button" aria-label={t('feed.post.menuClose')} className="fixed inset-0 z-[5] cursor-default" onClick={() => setPickerOpen(false)} />
@@ -419,12 +420,12 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
           disabled={!canInteract}
           aria-pressed={viewer.liked}
           aria-label={viewer.liked ? t('feed.post.unlike') : t('feed.post.like')}
-          className={cn('inline-flex items-center justify-center gap-2 py-2 rounded-md text-[14px] font-semibold transition hover:bg-neutral-100 active:scale-95 disabled:opacity-60', viewer.liked ? 'text-primary-600' : 'text-neutral-600')}
+          className={cn('w-full inline-flex min-w-0 items-center justify-center gap-1 min-[400px]:gap-2 px-0.5 py-2 rounded-md text-[12.5px] min-[400px]:text-[14px] font-semibold transition hover:bg-neutral-100 active:scale-95 disabled:opacity-60', viewer.liked ? 'text-primary-600' : 'text-neutral-600')}
         >
           {viewer.liked && viewer.reaction && viewer.reaction !== 'like'
             ? <span className="text-xl leading-none">{REACTIONS.find((r) => r.key === viewer.reaction)?.emoji}</span>
             : <ThumbsUp className={cn('w-5 h-5', viewer.liked && 'fill-current')} />}
-          <span className="truncate">{viewer.liked && viewer.reaction && viewer.reaction !== 'like' ? t(`feed.reactions.${viewer.reaction}`) : t('feed.post.likeAction')}</span>
+          <span className="hidden min-[440px]:inline truncate">{viewer.liked && viewer.reaction && viewer.reaction !== 'like' ? t(`feed.reactions.${viewer.reaction}`) : t('feed.post.likeAction')}</span>
         </button>
         </div>
         <button
@@ -432,20 +433,21 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
           onClick={toggleComments}
           aria-expanded={showComments}
           aria-label={t('feed.post.comments')}
-          className={cn('inline-flex items-center justify-center gap-2 py-2 rounded-md text-[14px] font-semibold transition hover:bg-neutral-100 active:scale-95', showComments ? 'text-primary-600' : 'text-neutral-600')}
+          className={cn('w-full inline-flex min-w-0 items-center justify-center gap-1 min-[400px]:gap-2 px-0.5 py-2 rounded-md text-[12.5px] min-[400px]:text-[14px] font-semibold transition hover:bg-neutral-100 active:scale-95', showComments ? 'text-primary-600' : 'text-neutral-600')}
         >
           <MessageCircle className="w-5 h-5" />
-          <span className="truncate">{t('feed.post.commentAction')}</span>
+          <span className="hidden min-[440px]:inline truncate">{t('feed.post.commentAction')}</span>
         </button>
-        <div className="relative">
+        <div className="relative min-w-0">
           <button
             type="button"
             onClick={() => setShareOpen((v) => !v)}
             aria-expanded={shareOpen}
-            className="w-full inline-flex items-center justify-center gap-2 py-2 rounded-md text-[14px] font-semibold text-neutral-600 transition hover:bg-neutral-100 active:scale-95"
+            aria-label={t('feed.post.shareAction')}
+            className="w-full inline-flex min-w-0 items-center justify-center gap-1 min-[400px]:gap-2 px-0.5 py-2 rounded-md text-[12.5px] min-[400px]:text-[14px] font-semibold text-neutral-600 transition hover:bg-neutral-100 active:scale-95"
           >
             <Share2 className="w-5 h-5" />
-            <span className="truncate">{t('feed.post.shareAction')}{(post.repostsCount ?? 0) > 0 ? ` · ${post.repostsCount}` : ''}</span>
+            <span className="truncate"><span className="hidden min-[440px]:inline">{t('feed.post.shareAction')}</span>{(post.repostsCount ?? 0) > 0 ? <span className="min-[440px]:before:content-['_·_']">{post.repostsCount}</span> : ''}</span>
           </button>
           {shareOpen && (
             <>
@@ -471,7 +473,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
           onClick={toggleSave}
           aria-pressed={!!viewer.saved}
           aria-label={viewer.saved ? t('feed.post.unsave') : t('feed.post.save')}
-          className={cn('inline-flex items-center justify-center px-3 py-2 rounded-md transition hover:bg-neutral-100 active:scale-95', viewer.saved ? 'text-primary-600' : 'text-neutral-600')}
+          className={cn('inline-flex items-center justify-center px-2.5 min-[400px]:px-3 py-2 rounded-md transition hover:bg-neutral-100 active:scale-95', viewer.saved ? 'text-primary-600' : 'text-neutral-600')}
         >
           <Bookmark className={cn('w-5 h-5', viewer.saved && 'fill-current')} />
         </button>

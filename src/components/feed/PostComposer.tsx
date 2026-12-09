@@ -221,14 +221,14 @@ export function PostComposer({ canPost, user, onPosted, clubId }: Props) {
 
       {!open && (
         <div className="mt-3 pt-2 border-t border-neutral-200 grid grid-cols-3 gap-1">
-          <button type="button" onClick={() => { if (studioAvailable()) { openStudio('photo'); return; } setOpen(true); setTimeout(() => mediaRef.current?.click(), 0); }} className="inline-flex items-center justify-center gap-2 rounded-md py-2 text-[14px] font-semibold text-neutral-600 hover:bg-neutral-100">
-            <ImagePlus className="w-5 h-5 text-green-600" /> {t('feed.composer.photo')}
+          <button type="button" onClick={() => { if (studioAvailable()) { openStudio('photo'); return; } setOpen(true); setTimeout(() => mediaRef.current?.click(), 0); }} className="inline-flex min-w-0 items-center justify-center gap-1 min-[400px]:gap-2 rounded-md px-1 py-2 text-[12.5px] min-[400px]:text-[14px] font-semibold text-neutral-600 hover:bg-neutral-100">
+            <ImagePlus className="w-5 h-5 shrink-0 text-green-600" /> <span className="truncate">{t('feed.composer.photo')}</span>
           </button>
-          <button type="button" onClick={() => { if (studioAvailable()) { openStudio('reel'); return; } setOpen(true); setTimeout(() => mediaRef.current?.click(), 0); }} className="inline-flex items-center justify-center gap-2 rounded-md py-2 text-[14px] font-semibold text-neutral-600 hover:bg-neutral-100">
-            <Clapperboard className="w-5 h-5 text-rose-500" /> {t('feed.composer.addVideo')}
+          <button type="button" onClick={() => { if (studioAvailable()) { openStudio('reel'); return; } setOpen(true); setTimeout(() => mediaRef.current?.click(), 0); }} className="inline-flex min-w-0 items-center justify-center gap-1 min-[400px]:gap-2 rounded-md px-1 py-2 text-[12.5px] min-[400px]:text-[14px] font-semibold text-neutral-600 hover:bg-neutral-100">
+            <Clapperboard className="w-5 h-5 shrink-0 text-rose-500" /> <span className="truncate">{t('feed.composer.addVideo')}</span>
           </button>
-          <Link href="/projects" className="inline-flex items-center justify-center gap-2 rounded-md py-2 text-[14px] font-semibold text-neutral-600 hover:bg-neutral-100">
-            <Store className="w-5 h-5 text-primary-600" /> {t('feed.composer.listing')}
+          <Link href="/projects" className="inline-flex min-w-0 items-center justify-center gap-1 min-[400px]:gap-2 rounded-md px-1 py-2 text-[12.5px] min-[400px]:text-[14px] font-semibold text-neutral-600 hover:bg-neutral-100">
+            <Store className="w-5 h-5 shrink-0 text-primary-600" /> <span className="truncate">{t('feed.composer.listing')}</span>
           </Link>
         </div>
       )}

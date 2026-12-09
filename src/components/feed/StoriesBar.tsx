@@ -94,7 +94,7 @@ export function StoriesBar({ me }: { me: { firstName?: string; lastName?: string
   return (
     <>
       <input ref={fileRef} type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden onChange={(e) => pick(e.target.files?.[0])} />
-      <div className="bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.12)] p-3 flex gap-3 overflow-x-auto" aria-label={t('feed.stories.title')}>
+      <div className="bg-white rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.12)] p-3 flex gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={t('feed.stories.title')}>
         <div className="shrink-0 w-[72px] text-center">
           <div className="relative mx-auto w-16 h-16">
             <button type="button" onClick={() => (own ? open(own) : openStudio())} disabled={!!busy} aria-label={own ? t('feed.stories.mine') : t('feed.stories.add')}
