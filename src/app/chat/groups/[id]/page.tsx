@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { Linkify } from '@/components/ui/Linkify';
 import { useParams, useRouter } from 'next/navigation';
 import { Loader2, Pencil, Plus, Send, Trash2, UserPlus } from 'lucide-react';
 import { MenuShell } from '@/components/cabinet/MenuShell';
@@ -179,7 +180,7 @@ export default function GroupChatPage() {
                 {!m.mine && <UserAvatar src={m.sender.avatarUrl} alt={m.sender.name} fallbackName={m.sender.name} className="w-8 h-8 rounded-full shrink-0" />}
                 <div className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-sm break-words', m.mine ? 'bg-primary-500 text-neutral-900' : 'bg-white border border-neutral-200')}>
                   {!m.mine && <p className="text-xs font-semibold text-space-600">{m.sender.name}</p>}
-                  <p className="whitespace-pre-wrap">{m.content}</p>
+                  <p className="whitespace-pre-wrap"><Linkify text={m.content} /></p>
                 </div>
               </div>
             ))}

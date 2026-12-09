@@ -5,7 +5,7 @@ import { memo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { BadgeCheck, ThumbsUp, MessageCircle, Bookmark, Share2, MoreHorizontal, Pencil, Trash2, X, UserPlus, UserCheck, Repeat2, Link2, Lock, Unlock } from 'lucide-react';
+import { BadgeCheck, ThumbsUp, MessageCircle, Bookmark, Share2, MoreHorizontal, Pencil, Trash2, X, UserPlus, UserCheck, Repeat2, Link2, Send, Lock, Unlock } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { ReportButton } from '@/components/ui/ReportButton';
 import { BlockButton } from './BlockButton';
@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { FeedPost, authHeaders, jsonHeaders, timeAgo } from '@/lib/feedClient';
 import { PostComments } from './PostComments';
 import { RichText } from './RichText';
+import { ShareToChatSheet } from './ShareToChatSheet';
 import { cutText } from '@/lib/mentions';
 import { nativeShare } from '@/lib/native';
 
@@ -58,6 +59,7 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
   const [likeBusy, setLikeBusy] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [chatShare, setChatShare] = useState(false);
   const [repostText, setRepostText] = useState('');
   const [repostBusy, setRepostBusy] = useState(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -462,6 +464,11 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
                     </button>
                   </>
                 )}
+                {canInteract && (
+                  <button type="button" onClick={() => { setShareOpen(false); setChatShare(true); }} className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-neutral-200 text-neutral-700 text-sm font-semibold py-2 hover:bg-neutral-50">
+                    <Send className="w-4 h-4" /> {t('feed.post.shareToChat')}
+                  </button>
+                )}
                 <button type="button" onClick={() => { setShareOpen(false); sharePost(); }} className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-neutral-200 text-neutral-700 text-sm font-semibold py-2 hover:bg-neutral-50">
                   <Link2 className="w-4 h-4" /> {t('feed.post.copyLink')}
                 </button>
@@ -486,6 +493,11 @@ function PostCardImpl({ post, canInteract, canFollow, onChange, onFollowChange, 
           canComment={canInteract}
           onCountChange={(delta) => onChange(post.id, { commentsCount: Math.max(0, post.commentsCount + delta) })}
         />
+      )}
+
+      {chatShare && typeof document !== 'undefined' && createPortal(
+        <ShareToChatSheet url={`${window.location.origin}/feed/${post.id}`} onClose={() => setChatShare(false)} onMore={sharePost} />,
+        document.body
       )}
 
       {lightbox && typeof document !== 'undefined' && createPortal(

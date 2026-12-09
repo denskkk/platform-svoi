@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, Suspense, useCallback } from 'react';
+import { Linkify } from '@/components/ui/Linkify';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ClipboardList, MessageCircle, Send, ArrowLeft, Plus, Trash2, X } from 'lucide-react';
@@ -503,7 +504,7 @@ function ChatPageContent() {
                               : 'bg-neutral-100 text-neutral-900'
                           }`}
                         >
-                          <p className="break-words">{message.content}</p>
+                          <p className="break-words whitespace-pre-wrap"><Linkify text={message.content} /></p>
                           <p
                             className={`text-xs mt-1 ${
                               isOwn ? 'text-primary-100' : 'text-neutral-500'
