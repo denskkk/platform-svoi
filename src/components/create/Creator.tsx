@@ -98,6 +98,10 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
 
   const stopStream = useCallback(() => { streamRef.current?.getTracks().forEach((tr) => tr.stop()); streamRef.current = null; }, []);
 
+  // Відкриваючи галерею, камеру вимикаємо: у вебвью Android камера + системний вибір файлу + важке відео разом вбивають застосунок («вилітає»)
+  const pickingRef = useRef(false);
+  const pickChanged = useRef(false);
+
   const camAsked = useRef(false); // користувач уже дозволив камеру в цій сесії студії
 
   const startCamera = useCallback(async (face: 'user' | 'environment', withAudio: boolean) => {
@@ -171,6 +175,22 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [preview, mode, facing, startCamera]);
+
+  // Вибір у галереї скасовано (файл не обрано) — вмикаємо камеру назад
+  useEffect(() => {
+    const onBack = () => {
+      if (!pickingRef.current) return;
+      setTimeout(() => {
+        if (!pickingRef.current || pickChanged.current) return;
+        pickingRef.current = false;
+        const live = streamRef.current?.getTracks().some((tr) => tr.readyState === 'live');
+        if (!live && !preview && mode !== 'text' && !itemsRef.current.length) startCamera(facing, true);
+      }, 1500);
+    };
+    window.addEventListener('focus', onBack);
+    document.addEventListener('visibilitychange', onBack);
+    return () => { window.removeEventListener('focus', onBack); document.removeEventListener('visibilitychange', onBack); };
   }, [preview, mode, facing, startCamera]);
 
   useEffect(() => () => {
@@ -274,8 +294,19 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
   };
 
   /** Галерея: можна вибрати кілька файлів, фото й відео разом — кожен стає слайдом каруселі у порядку вибору. */
+  const openGallery = () => {
+    pickingRef.current = true; pickChanged.current = false;
+    stopStream();
+    galleryRef.current?.click();
+  };
+
   const fromFiles = async (files: FileList | null, forceKind?: 'image' | 'video') => {
-    if (!files?.length) return;
+    pickChanged.current = true;
+    try { await fromFilesInner(files, forceKind); } finally { pickingRef.current = false; }
+  };
+
+  const fromFilesInner = async (files: FileList | null, forceKind?: 'image' | 'video') => {
+    if (!files?.length) { if (!itemsRef.current.length && mode !== 'text' && !preview) startCamera(facing, true); return; }
     const list = Array.from(files).slice(0, mode === 'story' ? 1 : MAX_MEDIA);
     let added = 0, bad = 0;
     for (const f of list) {
@@ -382,7 +413,7 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
                   <div className="mt-2 flex w-full max-w-xs flex-col gap-2">
                     {!shellOutdated() && <button type="button" onClick={() => cameraPhotoRef.current?.click()} className="rounded-full border border-white/40 px-6 py-2.5 text-sm font-bold">{t('cabinet.studio.systemCamera')}</button>}
                     {!shellOutdated() && <button type="button" onClick={() => cameraVideoRef.current?.click()} className="rounded-full border border-white/40 px-6 py-2.5 text-sm font-bold">{t('cabinet.studio.systemVideo')}</button>}
-                    <button type="button" onClick={() => galleryRef.current?.click()} className="rounded-full border border-white/40 px-6 py-2.5 text-sm font-bold">{t('cabinet.studio.gallery')}</button>
+                    <button type="button" onClick={openGallery} className="rounded-full border border-white/40 px-6 py-2.5 text-sm font-bold">{t('cabinet.studio.gallery')}</button>
                   </div>
                   {camErr && <p className="mt-1 text-[11px] text-white/40">{camErr}</p>}
                 </>
@@ -410,7 +441,7 @@ export function Creator({ initialMode, initialCaption = '', onClose }: { initial
           <div className="absolute inset-x-0 bottom-0 pb-[calc(1rem+var(--safe-area-inset-bottom,0px))] pt-10 bg-gradient-to-t from-black/70 to-transparent">
             <p className="mb-3 text-center text-xs text-white/80">{hint}</p>
             <div className="flex items-center justify-around px-6">
-              <button type="button" onClick={() => galleryRef.current?.click()} aria-label={t('cabinet.studio.gallery')} className="flex h-12 w-12 flex-col items-center justify-center rounded-xl border-2 border-white/80 bg-black/40"><ImageIcon className="h-6 w-6" /></button>
+              <button type="button" onClick={openGallery} aria-label={t('cabinet.studio.gallery')} className="flex h-12 w-12 flex-col items-center justify-center rounded-xl border-2 border-white/80 bg-black/40"><ImageIcon className="h-6 w-6" /></button>
               <button type="button" disabled={camera !== 'on'} onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ } down(); }} onPointerUp={up} onPointerCancel={() => { if (holdRef.current) clearTimeout(holdRef.current); if (heldRef.current) stopRec(); }} onContextMenu={(e) => e.preventDefault()}
                 aria-label={recording ? t('cabinet.studio.stop') : t('cabinet.studio.shutter')} className="relative h-20 w-20 touch-none disabled:opacity-40">
                 <svg viewBox="0 0 88 88" className="absolute inset-0 h-full w-full -rotate-90"><circle cx="44" cy="44" r="38" fill="none" stroke="white" strokeOpacity=".4" strokeWidth="6" />
