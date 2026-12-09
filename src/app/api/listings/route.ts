@@ -79,7 +79,10 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
     const slug = String(body?.projectSlug || '');
     const project = hasListings(slug) ? await getProject(slug) : null;
-    if (!project || project.status !== 'active') {
+    // Бізнес-акаунт може подавати оголошення в будь-який проєкт каталогу, навіть у той, що ще «скоро»
+    const poster = await prisma.user.findUnique({ where: { id: userId }, select: { accountType: true } });
+    const isBusiness = poster?.accountType === 'business';
+    if (!project || (project.status !== 'active' && !(isBusiness && project.status === 'coming_soon'))) {
       return NextResponse.json({ error: t('api.listings.projectInvalid') }, { status: 400 });
     }
 

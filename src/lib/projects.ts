@@ -52,6 +52,9 @@ export const DEFAULT_PROJECTS: ProjectDTO[] = [
   { slug: "comfort-home", icon: "🏠", color: "#b45309", nameUk: "Комфортний дім — все для дому", nameEn: "Comfortable home — everything for the home", descriptionUk: "Меблі, техніка, інтер’єр і послуги майстрів: великий маркетплейс для дому, квартири та комфортного життя.", descriptionEn: "Furniture, appliances, interior and craftsmen services: a large marketplace for your home.", bannerUrl: null, status: 'active', sortOrder: 26 }, // i18n-ignore
 ];
 
+/** Проєкти, які не можуть зникнути з каталогу через відсутній рядок у базі. */
+const ALWAYS_LISTED = ['consumer-platform'];
+
 function normalize(status: string): ProjectStatus {
   return (PROJECT_STATUSES as string[]).includes(status) ? (status as ProjectStatus) : 'coming_soon';
 }
@@ -69,6 +72,13 @@ export async function listProjects(options: { includeHidden?: boolean } = {}): P
     console.error('List projects failed, using defaults:', error);
   }
   if (rows.length === 0) rows = DEFAULT_PROJECTS;
+  // «Платформа споживача та підприємця» має бути в каталозі завжди (навіть якщо в базі рядка ще немає)
+  for (const slug of ALWAYS_LISTED) {
+    if (!rows.some((p) => p.slug === slug)) {
+      const d = DEFAULT_PROJECTS.find((p) => p.slug === slug);
+      if (d) rows = rows.concat(d);
+    }
+  }
   return options.includeHidden ? rows : rows.filter((p) => p.status !== 'hidden');
 }
 
