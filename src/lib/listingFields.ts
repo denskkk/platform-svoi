@@ -697,10 +697,10 @@ Object.keys(LISTING_FIELDS).forEach((slug) => {
   LISTING_FIELDS[slug] = [{ key: 'section', type: 'select', required: true, options: ids, filter: 'select' } as ListingField].concat(relaxed);
 });
 
-export const CURRENCIES = ['UAH', 'USD', 'EUR', 'CZK', 'PLN', 'RON', 'HUF', 'GBP', 'CHF', 'BGN', 'MDL', 'CAD'] as const;
+export const CURRENCIES = ['UAH', 'USD', 'EUR', 'CZK', 'PLN', 'RON', 'HUF', 'GBP', 'CHF', 'BGN', 'MDL', 'CAD', 'DKK', 'SEK', 'NOK', 'TRY'] as const;
 
 /** Валюти, які пишуться після суми («500 Kč»); решта — перед сумою («€10») */
-export const SUFFIX_CURRENCIES: readonly string[] = ['UAH', 'CZK', 'PLN', 'RON', 'HUF', 'CHF', 'BGN', 'MDL'];
+export const SUFFIX_CURRENCIES: readonly string[] = ['UAH', 'CZK', 'PLN', 'RON', 'HUF', 'CHF', 'BGN', 'MDL', 'DKK', 'SEK', 'NOK', 'TRY'];
 
 export const LISTING_LIMITS = {
   titleMax: 150,

@@ -31,7 +31,8 @@
     "needBusiness": "Business listings are available for business accounts.",
     "banner": "Your application is approved! Now create your listing: what you do, with photos and a description.",
     "bannerBtn": "Create listing",
-    "menu": "Create a business listing"
+    "menu": "Create a business listing",
+    "allProjects": "All projects"
   },
   "failed": "Could not submit the application",
   "loadFailed": "Could not load data",

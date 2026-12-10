@@ -3278,5 +3278,9 @@
       "logHouses_turnkey": "Section “Turnkey construction”: browse listings and profiles, use search and filters, or add your own listing.",
       "logHouses_makers": "Section “Log-house and gazebo makers”: browse listings and profiles, use search and filters, or add your own listing."
     }
+  },
+  "postAd": {
+    "button": "Post a listing",
+    "needBusiness": "Create a business account to post a listing"
   }
 }

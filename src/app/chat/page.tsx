@@ -194,6 +194,7 @@ function ChatPageContent() {
     }
   }, [withUserId, user, token, conversations, handledWithParam, createConversation]);
 
+  const lastLoadRef = useRef<{ conv: number; last: number; count: number; sig: string }>({ conv: 0, last: 0, count: 0, sig: '' });
   const loadMessages = useCallback(async (conversationId: number) => {
     try {
       const headers: any = {};
@@ -206,14 +207,25 @@ function ChatPageContent() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessages(data.messages || []);
-        // Прокручиваем вниз к последнему сообщению
-        setTimeout(() => {
-          const messagesContainer = document.getElementById('messages-container');
-          if (messagesContainer) {
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
-          }
-        }, 100);
+        const next: any[] = data.messages || [];
+        const box = document.getElementById('messages-container');
+        const nearBottom = !box || box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+        const prev = lastLoadRef.current;
+        const sameConv = prev.conv === conversationId;
+        const lastId = next.length ? next[next.length - 1].id : 0;
+        const sig = JSON.stringify(next);
+        const changed = !sameConv || prev.sig !== sig;
+        const grew = prev.last !== lastId || prev.count !== next.length;
+        lastLoadRef.current = { conv: conversationId, last: lastId, count: next.length, sig };
+        // Фоновe оновлення без змін не чіпає екран: людина читає довге повідомлення й не повинна «злітати»
+        if (changed) setMessages(next);
+        // Прокручуємо вниз лише при відкритті розмови або коли прийшло нове і ми й так біля низу
+        if (!sameConv || (grew && nearBottom)) {
+          setTimeout(() => {
+            const el = document.getElementById('messages-container');
+            if (el) el.scrollTop = el.scrollHeight;
+          }, 100);
+        }
       } else {
         setError(data.error || t('chat.errors.loadMessages'));
       }

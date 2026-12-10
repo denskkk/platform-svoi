@@ -1,7 +1,7 @@
 "use client";
 
 import { readInviteRef } from '@/lib/inviteRef';
-import { useState, Suspense, useEffect } from "react";
+import { useState, Suspense, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -34,8 +34,9 @@ function BusinessRegistrationForm() {
   const [loading, setLoading] = useState(false);
   const [consent, setConsent] = useState(false);
   const [rulesOk, setRulesOk] = useState(false);
+  const errorRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState("basic");
+  useEffect(() => { if (error) errorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [error]);
   const [loc, setLoc] = useState<LocationValue>(EMPTY_LOCATION);
 
   // Дозволено пряму реєстрацію як бізнес-акаунт
@@ -101,11 +102,6 @@ function BusinessRegistrationForm() {
     { value: "other", label: t('registerBusiness.company.categories.other') },
   ];
 
-  const tabs = [
-    { id: "basic", name: t('registerBusiness.tabs.basic'), icon: User },
-    { id: "company", name: t('registerBusiness.tabs.company'), icon: Building2 },
-    { id: "seeking", name: t('registerBusiness.tabs.seeking'), icon: Target },
-  ];
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -385,40 +381,12 @@ function BusinessRegistrationForm() {
             </div>
           </div>
 
-          {/* Tabs */}
-          <div className="border-b border-gray-200 bg-gray-50">
-            <div className="px-8 flex space-x-4 overflow-x-auto">
-              {tabs.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    type="button"
-                    className={`py-4 px-4 border-b-2 transition-colors whitespace-nowrap flex items-center gap-2 ${
-                      activeTab === tab.id
-                        ? "border-orange-500 text-orange-600 font-medium"
-                        : "border-transparent text-gray-600 hover:text-gray-900"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {tab.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Form */}
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-                {error}
-              </div>
-            )}
 
             {/* Tab: Basic */}
-            {activeTab === "basic" && (
+            <h2 className="text-xl font-extrabold text-gray-900">1. {t('registerBusiness.tabs.basic')}</h2>
+            {(
               <div className="space-y-6">
                 <h3 className="text-lg font-semibold text-gray-900">
                   {t('registerBusiness.basic.title')}
@@ -518,7 +486,8 @@ function BusinessRegistrationForm() {
             )}
 
             {/* Tab: Company */}
-            {activeTab === "company" && (
+            <h2 className="mt-4 border-t border-gray-200 pt-6 text-xl font-extrabold text-gray-900">2. {t('registerBusiness.tabs.company')}</h2>
+            {(
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
@@ -743,7 +712,8 @@ function BusinessRegistrationForm() {
             )}
 
             {/* Tab: Seeking */}
-            {activeTab === "seeking" && (
+            <h2 className="mt-4 border-t border-gray-200 pt-6 text-xl font-extrabold text-gray-900">3. {t('registerBusiness.tabs.seeking')}</h2>
+            {(
               <div className="space-y-6">
                 <h3 className="text-lg font-semibold text-gray-900">
                   {t('registerBusiness.seeking.title')}
@@ -1091,6 +1061,12 @@ function BusinessRegistrationForm() {
             <div className="pt-6 border-t border-gray-200 mt-8">
               <ConsentCheckbox checked={consent} onChange={setConsent} />
             </div>
+
+            {error && (
+              <div ref={errorRef} role="alert" className="rounded-xl border-2 border-red-500 bg-red-50 px-4 py-3 text-base font-bold text-red-700">
+                ⚠️ {error}
+              </div>
+            )}
 
             {/* Кнопки */}
             <div className="flex gap-4 pt-6 mt-2">
