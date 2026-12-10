@@ -1,5 +1,6 @@
 'use client';
 
+import { placeLabel } from '@/lib/businessPlace';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BadgeCheck, Check, Loader2, UserPlus } from 'lucide-react';
@@ -8,7 +9,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { authHeaders, jsonHeaders } from '@/lib/feedClient';
 
-interface Rec { id: number; name: string; avatarUrl: string | null; bannerUrl?: string | null; city: string | null; subtitle: string | null; isVerified: boolean }
+interface Rec { id: number; name: string; avatarUrl: string | null; bannerUrl?: string | null; scope?: 'offline' | 'city_online' | 'country_online'; country?: string | null; city: string | null; subtitle: string | null; isVerified: boolean }
 
 const GRADIENTS = ['from-[#0a2a5e] to-[#1f4fb5]', 'from-[#0a1f44] to-[#0e7490]', 'from-[#1b1a5e] to-[#6d28d9]', 'from-[#0a2a5e] to-[#15803d]', 'from-[#3b2a1a] to-[#b45309]', 'from-[#4a1d6b] to-[#be185d]'];
 
@@ -69,6 +70,7 @@ function Row({ title, items, followed, busyId, onFollow, followLabel, followedLa
 function BusinessSquares({ title, hint, items, followed, busyId, onFollow, followLabel, followedLabel, vertical }: {
   title: string; hint?: string; items: Rec[]; followed: Set<number>; busyId: number | null; onFollow: (id: number) => void; followLabel: string; followedLabel: string; vertical?: boolean;
 }) {
+  const { t } = useI18n();
   if (items.length === 0) return null;
   return (
     <div className="space-y-2">
@@ -90,7 +92,7 @@ function BusinessSquares({ title, hint, items, followed, busyId, onFollow, follo
                 </div>
                 <div className="absolute inset-x-0 bottom-0 z-20 space-y-1.5 p-3 pointer-events-none">
                   <p className="flex items-center gap-1 font-extrabold leading-tight"><span className={vertical ? 'line-clamp-2 text-sm' : 'line-clamp-2 text-lg'}>{r.name}</span>{r.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 text-primary-400" />}</p>
-                  <p className="truncate text-xs text-white/80">{[r.city, r.subtitle].filter(Boolean).join(' · ') || ' '}</p>
+                  <p className="truncate text-xs text-white/80">{placeLabel({ serviceScope: r.scope, city: r.city, country: r.country }, t) || ' '}</p>
                   <button type="button" disabled={done || busyId === r.id} onClick={() => onFollow(r.id)}
                     className="pointer-events-auto relative z-30 mt-1 inline-flex items-center gap-1.5 rounded-full bg-primary-500 px-4 py-1.5 text-sm font-extrabold text-neutral-900 disabled:bg-white/80 disabled:text-neutral-600">
                     {busyId === r.id ? <Loader2 className="h-4 w-4 animate-spin" /> : done ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}

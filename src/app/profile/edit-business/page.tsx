@@ -1,6 +1,7 @@
 'use client';
 
 import { AudienceSettings } from '@/components/business/AudienceSettings';
+import { PlaceAndContacts } from '@/components/business/PlaceAndContacts';
 import { LegalPrivateFields } from '@/components/business/LegalPrivateFields';
 import { authHeaders } from '@/lib/feedClient';
 import { useEffect, useState } from 'react';
@@ -959,7 +960,8 @@ export default function EditBusinessProfilePage() {
               </div>
             )}
 
-            <AudienceSettings />
+            <PlaceAndContacts />
+          <AudienceSettings />
 
             {/* Submit Button */}
             <div className="flex gap-4 pt-6 border-t">

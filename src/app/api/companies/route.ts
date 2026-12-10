@@ -3,6 +3,7 @@
  * Каталог компаній (лише публічні поля). Для авторизованих; заблоковані та неактивні не показуються.
  */
 
+import { scopeOf } from '@/lib/businessPlace';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/api-middleware';
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest) {
       orderBy: { id: 'desc' },
       take: limit + 1,
       select: {
-        id: true, userId: true, companyName: true, logoUrl: true, bannerUrl: true, city: true, businessType: true, businessCategory: true, description: true,
+        id: true, userId: true, companyName: true, logoUrl: true, bannerUrl: true, city: true, country: true, address: true, serviceLocation: true, serviceScope: true, businessType: true, businessCategory: true, description: true,
         user: { select: { isVerified: true, avgRating: true, totalReviews: true, coverUrl: true } },
       },
     });
@@ -58,6 +59,8 @@ export async function GET(request: NextRequest) {
         logoUrl: c.logoUrl,
         bannerUrl: c.bannerUrl || c.user.coverUrl || null,
         city: c.city,
+        scope: scopeOf(c),
+        country: c.country,
         category: c.businessType || c.businessCategory || null,
         description: c.description ? String(c.description).slice(0, 160) : null,
         isVerified: c.user.isVerified,

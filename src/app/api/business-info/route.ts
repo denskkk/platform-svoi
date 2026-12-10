@@ -251,6 +251,14 @@ export async function PUT(request: NextRequest) {
     if (body.workHours !== undefined) updateData.workHours = body.workHours;
     if (body.serviceLocation !== undefined) updateData.serviceLocation = body.serviceLocation;
     if (body.address !== undefined) updateData.address = body.address;
+    if (body.serviceScope !== undefined) {
+      updateData.serviceScope = ['offline', 'city_online', 'country_online'].includes(body.serviceScope) ? body.serviceScope : null;
+    }
+    if (body.adminUserId !== undefined) {
+      const aid = Number(body.adminUserId);
+      if (!body.adminUserId) updateData.adminUserId = null;
+      else if (Number.isInteger(aid) && aid > 0 && aid !== Number(auth.user.userId) && (await prisma.user.findFirst({ where: { id: aid, isActive: true }, select: { id: true } }))) updateData.adminUserId = aid;
+    }
 
     // Команда
     if (body.employeeCount !== undefined) updateData.employeeCount = body.employeeCount;

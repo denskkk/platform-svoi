@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { Images, PenSquare, Radio, Sparkles, X } from 'lucide-react'
+import { Building2, Images, PenSquare, Radio, Sparkles, X } from 'lucide-react'
+import { readStoredUser } from '@/lib/feedClient'
 import { useI18n } from '@/i18n/client'
 import { useToast } from '@/components/ui/Toast'
 
@@ -14,6 +15,8 @@ export function CreateSheet({ onClose }: { onClose: () => void }) {
   const router = useRouter()
   const pathname = usePathname() || '/'
   const toast = useToast()
+
+  const isBusiness = String((readStoredUser() as any)?.accountType || '').startsWith('business')
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -55,6 +58,12 @@ export function CreateSheet({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
+        {isBusiness && (
+          <button type="button" onClick={() => { router.push('/business/ad'); onClose() }}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary-500 py-3.5 font-extrabold text-neutral-900 active:scale-95 transition">
+            <Building2 className="w-5 h-5" />{t('cabinet.create.listing')}
+          </button>
+        )}
       </div>
     </div>
   )

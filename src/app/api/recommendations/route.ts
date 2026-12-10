@@ -5,6 +5,7 @@
  * та заблокованих (в обидва боки). Лише публічні поля.
  */
 
+import { scopeOf } from '@/lib/businessPlace';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuthWithPermission } from '@/lib/api-middleware';
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Бізнеси
-    const bizSelect = { userId: true, companyName: true, logoUrl: true, bannerUrl: true, city: true, businessType: true, user: { select: { isVerified: true } } } as const;
+    const bizSelect = { userId: true, companyName: true, logoUrl: true, bannerUrl: true, city: true, country: true, address: true, serviceLocation: true, serviceScope: true, businessType: true, user: { select: { isVerified: true } } } as const;
     const bizBase = { isApproved: true, user: { isActive: true, id: { notIn: excluded } } };
     const bizSame = city
       ? await prisma.businessInfo.findMany({ where: { ...bizBase, city: { equals: city, mode: 'insensitive' } }, select: bizSelect, orderBy: { id: 'desc' }, take: LIMIT })
@@ -106,9 +107,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       projectSlugs, projectsMatched,
-      interesting: interesting.map((c: any) => { const b = c.user.businessInfo; return { id: c.userId, name: b.companyName, avatarUrl: b.logoUrl, bannerUrl: b.bannerUrl, city: b.city, subtitle: b.businessType, isVerified: c.user.isVerified }; }),
+      interesting: interesting.map((c: any) => { const b = c.user.businessInfo; return { id: c.userId, name: b.companyName, avatarUrl: b.logoUrl, bannerUrl: b.bannerUrl, city: b.city, scope: scopeOf(b), country: b.country, subtitle: null, isVerified: c.user.isVerified }; }),
       people: people.map((u: any) => ({ id: u.id, name: `${u.firstName} ${u.lastName}`.trim(), avatarUrl: u.avatarUrl, city: u.city, subtitle: u.profession, isVerified: u.isVerified })),
-      business: business.map((b: any) => ({ id: b.userId, name: b.companyName, avatarUrl: b.logoUrl, bannerUrl: b.bannerUrl, city: b.city, subtitle: b.businessType, isVerified: b.user.isVerified })),
+      business: business.map((b: any) => ({ id: b.userId, name: b.companyName, avatarUrl: b.logoUrl, bannerUrl: b.bannerUrl, city: b.city, scope: scopeOf(b), country: b.country, subtitle: null, isVerified: b.user.isVerified })),
     });
   } catch (error) {
     console.error('Recommendations error:', error);
