@@ -79,8 +79,8 @@ function BusinessRegistrationForm() {
       if (onlyStep && st !== onlyStep) return;
       if (owner && st === 1) return;
       sec.querySelectorAll<HTMLInputElement>('input[required],select[required],textarea[required]').forEach((el) => {
-        const empty = el.type === 'checkbox' ? !el.checked : !String(el.value || '').trim();
-        if (!empty) return;
+        if (el.type === 'checkbox') return; // згода й правила мають власні повідомлення
+        if (String(el.value || '').trim()) return;
         const lab = el.closest('div')?.querySelector('label')?.textContent?.replace('*', '').trim() || el.name;
         out.push({ el, name: lab, step: st });
       });
