@@ -105,7 +105,7 @@ export default function ProjectPage() {
       <div className="mx-auto w-full max-w-3xl px-3 sm:px-6 pt-4 pb-28 md:pb-12 space-y-4">
         {/* Одна стрілка «Назад»: у папці веде на рівень вище, а не одразу до проєкту/списку */}
         {folderPath ? (
-          <button type="button" onClick={() => openFolder(parentOf(folderPath))} className="inline-flex items-center gap-2 rounded-full bg-black/30 backdrop-blur text-sm font-semibold text-white px-3 py-1.5 hover:bg-black/40">
+          <button type="button" onClick={() => { if (new URLSearchParams(window.location.search).get('g')) window.history.back(); else openFolder(parentOf(folderPath)); }} className="inline-flex items-center gap-2 rounded-full bg-black/30 backdrop-blur text-sm font-semibold text-white px-3 py-1.5 hover:bg-black/40">
             <ArrowLeft className="w-4 h-4" /> {t('cabinet.foldersUi.back')}
           </button>
         ) : (

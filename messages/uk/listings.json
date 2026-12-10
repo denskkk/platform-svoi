@@ -2,7 +2,16 @@
   "currencies": {
     "UAH": "грн",
     "USD": "$",
-    "EUR": "€"
+    "EUR": "€",
+    "CZK": "Kč",
+    "PLN": "zł",
+    "RON": "lei",
+    "HUF": "Ft",
+    "GBP": "£",
+    "CHF": "CHF",
+    "BGN": "лв",
+    "MDL": "MDL",
+    "CAD": "C$"
   },
   "common": {
     "post": "Подати оголошення",
@@ -214,7 +223,8 @@
       "housing": "Житло надається",
       "requirements": "Вимоги",
       "jobConditions": "Умови",
-      "startWhen": "Коли розпочати"
+      "startWhen": "Коли розпочати",
+      "payPeriod": "Оплата за"
     },
     "shops": {
       "shopUrl": "Посилання на сайт магазину",
@@ -2184,6 +2194,13 @@
     "marketType": {
       "secondary": "Вторинний ринок",
       "newbuild": "Новобудова"
+    },
+    "payPeriod": {
+      "hour": "година",
+      "day": "день",
+      "week": "тиждень",
+      "month": "місяць",
+      "piece": "одиницю роботи"
     }
   },
   "notFound": "Оголошення не знайдено",

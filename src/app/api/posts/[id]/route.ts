@@ -20,7 +20,21 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   const t = getApiT(request);
   try {
     const auth = await requireAuthWithPermission(request, 'VIEW_FEED');
-    if (auth.error) return auth.error;
+    if (auth.error) {
+      // Гість за посиланням з іншої соцмережі: показуємо лише публічний допис (не закритий, не зі спільноти, автор не приватний)
+      if (auth.error.status !== 401) return auth.error;
+      const gid = parseId(params.id);
+      const hiddenFromGuest = await getPrivateAuthorIdsHiddenFrom(0);
+      const pub = gid
+        ? await prisma.post.findFirst({
+            where: { id: gid, isHidden: false, isPrivate: false, clubId: null, author: { isActive: true }, ...(hiddenFromGuest.length ? { authorId: { notIn: hiddenFromGuest } } : {}) },
+            include: postInclude,
+          })
+        : null;
+      if (!pub) return NextResponse.json({ error: t('api.feed.postNotFound') }, { status: 404 });
+      const empty = { userId: 0, liked: new Set<number>(), following: new Set<number>(), saved: new Set<number>(), reactions: new Map<number, string>() };
+      return NextResponse.json({ post: serializePost(pub as any, empty as any) });
+    }
     const userId = Number(auth.user.userId);
 
     const postId = parseId(params.id);
