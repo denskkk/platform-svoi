@@ -1,6 +1,7 @@
 'use client';
 
 import { bannerFallbackStyle } from '@/lib/banner';
+import { placeLabel } from '@/lib/businessPlace';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -11,7 +12,7 @@ import { useI18n } from '@/i18n/client';
 import { authHeaders, readStoredUser } from '@/lib/feedClient';
 
 interface Company {
-  id: number; name: string; logoUrl: string | null; bannerUrl: string | null; city: string | null; category: string | null;
+  id: number; name: string; logoUrl: string | null; bannerUrl: string | null; city: string | null; scope?: 'offline' | 'city_online' | 'country_online'; country?: string | null; category: string | null;
   description: string | null; isVerified: boolean; rating: number; reviewsCount: number;
 }
 
@@ -100,7 +101,7 @@ export default function CompaniesPage() {
                     <UserAvatar src={c.logoUrl} alt={c.name} fallbackName={c.name} className="w-14 h-14 rounded-xl border-2 border-white bg-white shrink-0" />
                     <div className="min-w-0 pt-8">
                       <h2 className="font-semibold text-neutral-900 truncate flex items-center gap-1">{c.name}{c.isVerified && <BadgeCheck className="w-4 h-4 text-primary-600 shrink-0" />}</h2>
-                      <p className="text-sm text-neutral-500 truncate">{[c.category, c.city].filter(Boolean).join(' · ')}</p>
+                      <p className="text-sm text-neutral-500 truncate">{[c.category, placeLabel({ serviceScope: c.scope, city: c.city, country: c.country }, t)].filter(Boolean).join(' · ')}</p>
                     </div>
                   </div>
                   <div className="px-4 pb-4 -mt-1 space-y-1">

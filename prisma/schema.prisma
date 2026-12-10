@@ -401,6 +401,8 @@ model BusinessInfo {
   priceRange    String?  @map("price_range") @db.VarChar(100) // мінімальна/середня/преміум
   workHours     String?  @map("work_hours") @db.VarChar(200) // Графік роботи
   serviceLocation String? @map("service_location") @db.VarChar(255) // Адреса або онлайн
+  serviceScope  String?  @map("service_scope") @db.VarChar(20) // offline | city_online | country_online
+  adminUserId   Int?     @map("admin_user_id") // адміністратор для зв'язку по замовленнях
   address       String?  @db.VarChar(255)
   
   // Команда
