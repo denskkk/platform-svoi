@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Loader2, PlusCircle, Search, SlidersHorizontal } from 'lucide-react';
+import { Loader2, PlusCircle, SlidersHorizontal } from 'lucide-react';
 import { useI18n } from '@/i18n/client';
 import { fieldsFor } from '@/lib/listingFields';
 import { authHeaders, readStoredUser } from '@/lib/feedClient';
@@ -122,10 +122,6 @@ export function ProjectCatalog({ slug, initialFilters, sectionId, business }: Ca
             {t('listings.common.viewerAction')}
           </Link>
         ) : null}
-        <button type="button" onClick={() => { searchRef.current?.focus(); searchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}
-          className="inline-flex items-center gap-2 rounded-full bg-white border border-neutral-200 font-semibold px-5 py-2.5 text-neutral-800">
-          <Search className="w-5 h-5" /> {t('listings.common.search')}
-        </button>
       </div>
 
       {/* Пошук і фільтри */}

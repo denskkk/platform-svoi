@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { readStoredUser } from '@/lib/feedClient';
 import { useI18n } from '@/i18n/client';
 import { FieldsForm } from './FieldsForm';
 import { MyRequests } from './MyRequests';
@@ -11,9 +12,13 @@ import { MyRequests } from './MyRequests';
  */
 export function SectionActions({ projectSlug, acts, label, section }: { projectSlug: string; acts: string[]; label: string; section?: string }) {
   const { t } = useI18n();
-  const ids = acts.map((a) => a.replace('!', ''));
-  const [open, setOpen] = useState<string | null>(acts.find((a) => a.endsWith('!'))?.replace('!', '') ?? null);
+  // Бізнес-акаунт уже має кабінет: заявка «мій бізнес офлайн/онлайн» йому не потрібна (оголошення — кнопка «Подати оголошення»)
+  const [isBiz, setIsBiz] = useState(false);
+  useEffect(() => { setIsBiz(!!readStoredUser()?.accountType?.startsWith('business')); }, []);
+  const ids = Array.from(new Set(acts.map((a) => a.replace('!', '')))).filter((id) => !(isBiz && (id === 'bizOfflineApply' || id === 'bizOnlineApply')));
+  const [open, setOpen] = useState<string | null>(ids.find((id) => acts.includes(`${id}!`)) ?? null);
   const btn = 'rounded-xl px-3 py-2.5 text-sm font-semibold text-center transition active:scale-95';
+  if (ids.length === 0) return null;
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

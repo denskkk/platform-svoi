@@ -127,7 +127,7 @@ export default function ProjectPage() {
                 {description && <p className="text-sm text-white/80 mt-0.5">{description}</p>}
               </div>
             </header>
-            {loggedIn && (
+            {loggedIn && !folderPath && (
               isBiz ? (
                 <Link href={`/business/ad?project=${project.slug}`} className="flex items-center justify-center gap-2 rounded-full bg-primary-500 px-4 py-3 text-base font-extrabold text-neutral-900 shadow-lg hover:bg-primary-600">
                   ➕ {t('projects.postAd.button')}
