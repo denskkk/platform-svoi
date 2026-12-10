@@ -33,6 +33,7 @@ function BusinessRegistrationForm() {
   
   const [loading, setLoading] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [rulesOk, setRulesOk] = useState(false);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("basic");
   const [loc, setLoc] = useState<LocationValue>(EMPTY_LOCATION);
@@ -199,6 +200,11 @@ function BusinessRegistrationForm() {
 
     if (!consent) {
       setError(t('registerBusiness.errors.consentRequired'));
+      return;
+    }
+
+    if (!rulesOk) {
+      setError(t('business.rules.agreeRequired'));
       return;
     }
 
@@ -1070,6 +1076,16 @@ function BusinessRegistrationForm() {
                 </div>
               </div>
             )}
+
+            {/* Правила бізнес-кабінету: прочитати й перевірити анкету до подання */}
+            <div className="rounded-xl border-2 border-primary-400 bg-primary-50 p-4 space-y-2">
+              <Link href="/business/rules" target="_blank" className="block text-sm font-extrabold text-primary-800 underline">📋 {t('business.rules.read')}</Link>
+              <p className="text-xs text-neutral-700">{t('business.rules.intro')}</p>
+              <label className="flex items-start gap-3 text-sm font-semibold text-neutral-900 cursor-pointer">
+                <input type="checkbox" checked={rulesOk} onChange={(e) => setRulesOk(e.target.checked)} className="mt-1 w-4 h-4 rounded border-gray-300" />
+                <span>{t('business.rules.agree')}</span>
+              </label>
+            </div>
 
             {/* Згода з умовами */}
             <div className="pt-6 border-t border-gray-200 mt-8">

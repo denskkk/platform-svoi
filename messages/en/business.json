@@ -194,5 +194,48 @@
     "offline": "offline",
     "online": "online",
     "ukraine": "Ukraine"
+  },
+  "rules": {
+    "title": "Business account rules",
+    "intro": "Read this before you apply. It helps your application get approved faster and without corrections.",
+    "read": "Business account rules",
+    "agree": "I have read the rules and checked my application",
+    "agreeRequired": "Please confirm that you have read the rules and checked your application.",
+    "editHint": "Spotted a mistake? Open “Edit business” and fix it: the application can be changed before and after approval.",
+    "editBtn": "Edit business",
+    "back": "Back",
+    "sections": {
+      "contacts": {
+        "title": "Contacts — inside the account only",
+        "b1": "Do not give phone numbers, email, websites, Telegram, Viber or social links: not in the description, photos or videos.",
+        "b2": "Chats, calls and agreements happen only inside the account, in the platform chat.",
+        "b3": "A phone number or email visible in a photo or video is also a violation: such a post will be hidden."
+      },
+      "content": {
+        "title": "Photos, videos and posts",
+        "b1": "In videos and posts show the product, service or work. Do not name your company or read out contacts.",
+        "b2": "Photos must be your own, without other logos, phone numbers or QR codes.",
+        "b3": "Photos and videos for the feed and Reels can be posted freely. They can be edited and deleted."
+      },
+      "place": {
+        "title": "Offline and online business",
+        "b1": "Offline (with a sign and address): give the venue name and address, e.g. “Armen’s Car Wash, … street”. No phone or email.",
+        "b2": "Online: say whether you work across a city or the whole country. The card shows “Kyiv · online” or “Ukraine · online”.",
+        "b3": "Write the name without a legal form: no LLC, sole proprietor, etc."
+      },
+      "deals": {
+        "title": "Listings and deals",
+        "b1": "Listings in projects are reviewed by an administrator. You can submit as many as you need: a second, third, tenth.",
+        "b2": "Agree the terms for each listing in the chat. After agreement the result is recorded and the listing is published.",
+        "b3": "Make deals only inside the account."
+      },
+      "check": {
+        "title": "Check before you submit",
+        "b1": "The name has no LLC or sole-proprietor suffix; category and “what you do” description are filled in.",
+        "b2": "No field contains phones, email or websites.",
+        "b3": "Logo and cover look good.",
+        "b4": "City and work format (offline or online) are set."
+      }
+    }
   }
 }
