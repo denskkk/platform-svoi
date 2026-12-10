@@ -29,5 +29,12 @@
   "deleteConfirm": "Delete this chat for you? The other person keeps the conversation.",
   "create": "Create",
   "createGroupChat": "Group chat",
-  "createBoard": "Notice board (community)"
+  "createBoard": "Notice board (community)",
+  "reply": {
+    "action": "Reply",
+    "to": "Replying to {name}",
+    "cancel": "Cancel reply",
+    "you": "You",
+    "original": "Message"
+  }
 }

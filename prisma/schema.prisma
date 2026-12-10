@@ -816,11 +816,17 @@ model Message {
   isRead          Boolean      @default(false) @map("is_read")
   readAt          DateTime?    @map("read_at")
   
+  // Відповідь на конкретне повідомлення
+  replyToId       Int?         @map("reply_to_id")
+  replyTo         Message?     @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies         Message[]    @relation("MessageReplies")
+
   // Метаданные
   createdAt       DateTime     @default(now()) @map("created_at")
   updatedAt       DateTime     @updatedAt @map("updated_at")
   
   @@index([conversationId])
+  @@index([replyToId])
   @@index([senderId])
   @@index([receiverId])
   @@index([isRead])

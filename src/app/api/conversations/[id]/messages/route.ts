@@ -103,7 +103,10 @@ export async function GET(
             lastName: true,
             avatarUrl: true,
           }
-        }
+        },
+        replyTo: {
+          select: { id: true, content: true, senderId: true, sender: { select: { firstName: true } } }
+        },
       },
       orderBy: {
         createdAt: 'asc'
@@ -219,6 +222,14 @@ export async function POST(
       );
     }
 
+    // Відповідь на повідомлення: воно має бути з цього ж діалогу
+    let replyToId: number | null = null;
+    if (body.replyToId) {
+      const rid = Number(body.replyToId);
+      const target = Number.isInteger(rid) && rid > 0 ? await prisma.message.findFirst({ where: { id: rid, conversationId }, select: { id: true } }) : null;
+      replyToId = target ? target.id : null;
+    }
+
     // Определяем получателя
     const receiverId = conversation.user1Id === userId ? conversation.user2Id : conversation.user1Id;
 
@@ -228,7 +239,8 @@ export async function POST(
         conversationId,
         senderId: userId,
         receiverId,
-        content: content.trim()
+        content: content.trim(),
+        replyToId,
       },
       include: {
         sender: {
@@ -238,7 +250,10 @@ export async function POST(
             lastName: true,
             avatarUrl: true,
           }
-        }
+        },
+        replyTo: {
+          select: { id: true, content: true, senderId: true, sender: { select: { firstName: true } } }
+        },
       }
     });
 
