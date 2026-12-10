@@ -289,7 +289,7 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
         )}
         {isOwnProfile && profile?.businessInfo?.isApproved === true && !hasAds && !adBannerClosed && (
           <div className="relative mx-3 mt-3 rounded-2xl border-2 border-primary-400 bg-primary-50 p-4 pr-10">
-            <button type="button" onClick={closeAdBanner} aria-label={t('common.close')} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold text-neutral-600 hover:bg-primary-100">×</button>
+            <button type="button" onClick={closeAdBanner} aria-label={t('common.actions.close')} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold text-neutral-600 hover:bg-primary-100">×</button>
             <p className="text-sm font-bold text-neutral-900">{t('business.ad.banner')}</p>
             <Link href="/business/ad" className="mt-2 inline-block rounded-xl bg-primary-500 px-4 py-2 text-sm font-extrabold text-neutral-900">{t('business.ad.bannerBtn')}</Link>
           </div>
