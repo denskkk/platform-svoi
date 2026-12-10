@@ -47,6 +47,15 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
   const [currentUser, setCurrentUser] = useState<any>(null);
   // Чи є в бізнесу вже оголошення (інакше показуємо заклик створити перше)
   const [hasAds, setHasAds] = useState(true);
+  // Банер можна закрити назавжди (запам'ятовуємо в браузері)
+  const [adBannerClosed, setAdBannerClosed] = useState(true);
+  useEffect(() => {
+    try { setAdBannerClosed(localStorage.getItem('svoi_ad_banner_closed') === '1'); } catch { setAdBannerClosed(false); }
+  }, []);
+  const closeAdBanner = () => {
+    setAdBannerClosed(true);
+    try { localStorage.setItem('svoi_ad_banner_closed', '1'); } catch { /* ignore */ }
+  };
   useEffect(() => {
     if (!profile?.businessInfo || profile.businessInfo.isApproved !== true || !currentUser || currentUser.id !== profile.id) return;
     fetch('/api/listings/mine', { credentials: 'include', headers: authHeaders(), cache: 'no-store' })
@@ -278,8 +287,9 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
             <p className="mt-1 text-sm font-semibold text-neutral-800">{t('profile.businessPending.text')}</p>
           </div>
         )}
-        {isOwnProfile && profile?.businessInfo?.isApproved === true && !hasAds && (
-          <div className="mx-3 mt-3 rounded-2xl border-2 border-primary-400 bg-primary-50 p-4">
+        {isOwnProfile && profile?.businessInfo?.isApproved === true && !hasAds && !adBannerClosed && (
+          <div className="relative mx-3 mt-3 rounded-2xl border-2 border-primary-400 bg-primary-50 p-4 pr-10">
+            <button type="button" onClick={closeAdBanner} aria-label={t('common.close')} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold text-neutral-600 hover:bg-primary-100">×</button>
             <p className="text-sm font-bold text-neutral-900">{t('business.ad.banner')}</p>
             <Link href="/business/ad" className="mt-2 inline-block rounded-xl bg-primary-500 px-4 py-2 text-sm font-extrabold text-neutral-900">{t('business.ad.bannerBtn')}</Link>
           </div>
