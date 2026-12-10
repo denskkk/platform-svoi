@@ -9,16 +9,18 @@ const WITH_BACK = [
   '/blocked', '/business', '/catalog', '/clubs/new', '/companies', '/contacts', '/earnings', '/favorites',
   '/friends', '/invite', '/my-listings', '/notifications', '/organizations', '/privacy', '/profile/',
   '/public-requests', '/requests/create', '/search', '/service-requests', '/services', '/support', '/terms-of-use',
+  '/invoices', '/trending', '/chat/groups',
 ];
 
 /** Сторінки зі своєю стрілкою всередині (виключення з префіксів вище). */
-const OWN_BACK = ['/service-requests/create', '/public-requests/create', '/profile/edit', '/services/create'];
+const OWN_BACK = ['/service-requests/create', '/public-requests/create', '/profile/edit', '/services/create', '/business/ad', '/business/rules'];
 
 export function needsBackButton(pathname: string): boolean {
   const { path } = splitLocalePrefix(pathname || '/');
   const p = path.replace(/\/+$/, '') || '/';
   if (OWN_BACK.some((o) => p === o || p.startsWith(`${o}/`))) return false;
   if (/^\/services\/[^/]+/.test(p)) return false; // /services/[id] має власну
+  if (/^\/companies\/[^/]+/.test(p)) return false; // /companies/[id] має власну
   return WITH_BACK.some((w) => (w.endsWith('/') ? p.startsWith(w) : p === w || p.startsWith(`${w}/`)));
 }
 

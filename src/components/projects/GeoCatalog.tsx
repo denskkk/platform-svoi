@@ -19,7 +19,7 @@ export function GeoCatalog({ slug, node, label }: { slug: string; node: ProjectF
   const { t } = useI18n();
   const levels = node.drill ?? [];
   // Вибрані папки (країна → область → місто) живуть в адресі (?g=Чехія|Злінський), щоб «назад» повертало на крок, а не на початок
-  const readG = () => (new URLSearchParams(window.location.search).get('g') || '').split('|').filter(Boolean);
+  const readG = () => (new URLSearchParams(window.location.search).get('g') || '').split('|').filter(Boolean).slice(0, levels.length);
   const [chosen, setChosen] = useState<string[]>([]);
   useEffect(() => {
     setChosen(readG());
