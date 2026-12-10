@@ -57,8 +57,13 @@ export async function POST(request: NextRequest) {
       password, 
       phone, 
       city, 
+      country: userCountry,
+      originCountry,
+      originCity,
       accountType = 'business',
     } = userData;
+    const bizCity = typeof businessData?.city === 'string' && businessData.city.trim() ? businessData.city.trim() : city;
+    const trimLoc = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 100) : null);
     // Email зберігаємо у нижньому регістрі без пробілів: мобільні клавіатури самі міняють регістр
     const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
 
@@ -163,6 +168,9 @@ export async function POST(request: NextRequest) {
           email,
           phone: phone || null,
           city: city || null,
+          country: trimLoc(userCountry),
+          originCountry: trimLoc(originCountry),
+          originCity: trimLoc(originCity),
           passwordHash,
           referredById,
           refCode: newRefCode(),
@@ -200,7 +208,7 @@ export async function POST(request: NextRequest) {
           legalName: typeof legalName === 'string' && legalName.trim() ? legalName.trim().slice(0, 200) : null,
           legalForm: typeof legalForm === 'string' && legalForm.trim() ? legalForm.trim().slice(0, 150) : null,
           companyCode: companyCode || null,
-          city: city || null,
+          city: bizCity || null,
           country: typeof bizCountry === 'string' && bizCountry.trim() ? bizCountry.trim().slice(0, 100) : null,
           businessCategory: businessCategory || null,
           companyType: ['fop', 'tov', 'other'].includes(companyType) ? companyType : null,
@@ -249,7 +257,7 @@ export async function POST(request: NextRequest) {
           userId: user.id,
           companyName,
           activity: String(businessCategory || companyType || '—').slice(0, 150),
-          city: String(city || '—').slice(0, 100),
+          city: String(bizCity || '—').slice(0, 100),
           country: typeof bizCountry === 'string' && bizCountry.trim() ? bizCountry.trim().slice(0, 100) : null,
           contactName: `${firstName} ${lastName}`.trim().slice(0, 100),
           phone: String(phone || '—').slice(0, 30),

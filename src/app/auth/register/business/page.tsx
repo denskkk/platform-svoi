@@ -18,6 +18,7 @@ import {
   Trash2,
   Image as ImageIcon,
 } from "lucide-react";
+import { LocationFields, EMPTY_LOCATION, locationComplete, type LocationValue } from '@/components/ui/LocationFields';
 import { LegalPrivateFields } from '@/components/business/LegalPrivateFields';
 import { cities, getCityName } from '@/lib/constants';
 import { foreignCities } from '@/lib/countries';
@@ -34,6 +35,7 @@ function BusinessRegistrationForm() {
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("basic");
+  const [loc, setLoc] = useState<LocationValue>(EMPTY_LOCATION);
 
   // Дозволено пряму реєстрацію як бізнес-акаунт
   const [formData, setFormData] = useState({
@@ -175,6 +177,11 @@ function BusinessRegistrationForm() {
       return;
     }
 
+    if (!locationComplete(loc)) {
+      setError(t('common.location.required'));
+      return;
+    }
+
     if (!formData.companyName.trim()) {
       setError(t('registerBusiness.errors.companyNameRequired'));
       return;
@@ -258,7 +265,10 @@ function BusinessRegistrationForm() {
             email: formData.email.trim(),
             password: formData.password,
             phone: formData.phone.trim() || undefined,
-            city: formData.city.trim() || undefined,
+            city: loc.city.trim() || undefined,
+            country: loc.country.trim() || undefined,
+            originCountry: loc.originCountry.trim() || undefined,
+            originCity: loc.originCity.trim() || undefined,
             role: "business",
             accountType: "business",
           },
@@ -462,6 +472,10 @@ function BusinessRegistrationForm() {
                       onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                     />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <LocationFields value={loc} onChange={setLoc} />
                   </div>
 
                   <div>

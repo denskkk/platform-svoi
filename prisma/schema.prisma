@@ -113,6 +113,8 @@ model User {
   // Локація
   country      String?  @db.VarChar(100)
   city         String?  @db.VarChar(100)
+  originCountry String? @map("origin_country") @db.VarChar(100) // звідки родом
+  originCity   String?  @map("origin_city") @db.VarChar(100)
   region       String?  @db.VarChar(100)
   housingType  String?  @map("housing_type") @db.VarChar(50) // будинок / квартира / інше
   housingDetails Json?  @map("housing_details") @default("{}") // гараж, двір, сад для будинку

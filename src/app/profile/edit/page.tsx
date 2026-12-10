@@ -91,6 +91,8 @@ export default function EditProfilePage() {
     // Місце проживання
     country: '',
     city: '',
+    originCountry: '',
+    originCity: '',
     region: '',
     housingType: '',
     livingSituation: '',
@@ -251,6 +253,8 @@ export default function EditProfilePage() {
           
           country: u.country || '',
           city: u.city || '',
+          originCountry: u.originCountry || '',
+          originCity: u.originCity || '',
           region: u.region || '',
           housingType: u.housingType || '',
           livingSituation: u.livingSituation || '',
@@ -399,6 +403,8 @@ export default function EditProfilePage() {
           phone: formData.phone || null,
           country: countryValue(formData.country) || null,
           city: formData.city,
+          originCountry: formData.originCountry,
+          originCity: formData.originCity,
           region: formData.region || null,
           avatarUrl: avatarUrl || null,
           
@@ -693,6 +699,21 @@ export default function EditProfilePage() {
           <datalist id="city-options">
             {cities.map((c) => <option key={c} value={getCityName(c, locale)} />)}
           </datalist>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-sm font-medium text-neutral-700 mb-2">{t('common.location.originTitle')} — {t('common.location.country')}</label>
+            <input type="text" name="originCountry" list="country-options" value={formData.originCountry} maxLength={100}
+              onChange={(e) => setFormData((prev: any) => ({ ...prev, originCountry: countryValue(e.target.value) }))}
+              className="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-neutral-700 mb-2">{t('common.location.originTitle')} — {t('common.location.city')}</label>
+            <input type="text" name="originCity" value={formData.originCity} maxLength={100}
+              onChange={(e) => setFormData((prev: any) => ({ ...prev, originCity: e.target.value }))}
+              className="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent" />
+          </div>
         </div>
 
         <div>

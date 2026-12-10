@@ -5,9 +5,9 @@ import Link from 'next/link'
 import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Mail, Lock, User, MapPin, Phone, Eye, EyeOff, ArrowLeft, Upload, X, Facebook, Instagram, Send } from 'lucide-react'
-import { cities, getCityName } from '@/lib/constants'
 import Image from 'next/image'
 import { ConsentCheckbox } from '@/components/ui/ConsentCheckbox'
+import { LocationFields, EMPTY_LOCATION, locationComplete, type LocationValue } from '@/components/ui/LocationFields'
 import { useI18n } from '@/i18n/client'
 import { localizedPath } from '@/i18n/routes'
 
@@ -15,6 +15,7 @@ function RegisterIndividualForm() {
   const { t, locale } = useI18n()
   const router = useRouter()
   const searchParams = useSearchParams()
+  const [loc, setLoc] = useState<LocationValue>(EMPTY_LOCATION)
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -65,6 +66,10 @@ function RegisterIndividualForm() {
       setError(t('registerIndividual.errors.requiredFields'))
       return
     }
+    if (!locationComplete(loc)) {
+      setError(t('common.location.required'))
+      return
+    }
 
     // Валідація паролів
     if (formData.password !== formData.confirmPassword) {
@@ -104,7 +109,10 @@ function RegisterIndividualForm() {
           email: formData.email.trim(),
           phone: formData.phone.trim() || undefined,
           password: formData.password,
-          city: formData.city || undefined,
+          city: loc.city.trim() || undefined,
+          country: loc.country.trim() || undefined,
+          originCountry: loc.originCountry.trim() || undefined,
+          originCity: loc.originCity.trim() || undefined,
           role: 'user',
           accountType: 'basic',
           avatarBase64: avatarBase64,
@@ -293,29 +301,8 @@ function RegisterIndividualForm() {
               </div>
             </div>
 
-            {/* Місто */}
-            <div>
-              <label htmlFor="city" className="block text-sm font-medium text-neutral-700 mb-2">
-                {t('registerIndividual.fields.city')}
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <MapPin className="h-5 w-5 text-neutral-400" />
-                </div>
-                <select
-                  id="city"
-                  required
-                  value={formData.city}
-                  onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  className="block w-full pl-10 pr-3 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                >
-                  <option value="">{t('registerIndividual.fields.cityPlaceholder')}</option>
-                  {cities.map((city) => (
-                    <option key={city} value={city}>{getCityName(city, locale)}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            {/* Звідки родом і де живе зараз — обов'язково */}
+            <LocationFields value={loc} onChange={setLoc} />
 
             {/* Пароль */}
             <div>
