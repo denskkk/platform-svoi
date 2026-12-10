@@ -67,8 +67,13 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
   const [errorField, setErrorField] = useState<string | null>(null);
   const [doneId, setDoneId] = useState<number | null>(null);
 
+  // Поле перестає горіти червоним, щойно його заповнили
+  const stillEmpty = (name: string) => {
+    const v = name === 'title' ? title : name === 'city' ? city : name === 'description' ? description : String(data[name] ?? '');
+    return !v.trim();
+  };
   const inputCls = (name: string) =>
-    `w-full rounded-xl border px-3 py-2.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 ${errorField === name || invalid.includes(name) ? 'border-red-500 bg-red-50' : 'border-neutral-200'}`;
+    `w-full rounded-xl border px-3 py-2.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 ${errorField === name || (invalid.includes(name) && stillEmpty(name)) ? 'border-red-500 bg-red-50' : 'border-neutral-200'}`;
 
   // Країна з анкети (вакансії, магазини за кордоном) → місцева валюта
   const countryField = String(data.country ?? '');
