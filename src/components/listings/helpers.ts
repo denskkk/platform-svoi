@@ -1,4 +1,4 @@
-import { fieldsFor } from '@/lib/listingFields';
+import { fieldsFor, SUFFIX_CURRENCIES } from '@/lib/listingFields';
 
 type T = (key: string, params?: Record<string, string | number>) => string;
 
@@ -21,7 +21,7 @@ export function formatPrice(price: number | null, currency: string, locale: stri
   if (price === null || price === undefined) return t('listings.common.noPrice');
   const n = new Intl.NumberFormat(locale === 'uk' ? 'uk-UA' : 'en', { maximumFractionDigits: 2 }).format(price);
   const label = t(`listings.currencies.${currency}`);
-  return currency === 'UAH' ? `${n} ${label}` : `${label}${n}`;
+  return SUFFIX_CURRENCIES.includes(currency) ? `${n} ${label}` : `${label}${n}`;
 }
 
 /** Підпис значення поля: для select — переклад варіанта, для решти — саме значення. */

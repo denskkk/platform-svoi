@@ -256,7 +256,11 @@
   },
   "single": {
     "notFound": "This post was not found or has been deleted",
-    "back": "Back to feed"
+    "back": "Back to feed",
+    "guestTitle": "This is a post from “Svij dlya svoih”",
+    "guestText": "Join to like, comment and watch more videos.",
+    "guestRegister": "Sign up",
+    "guestLogin": "Log in"
   },
   "blocked": {
     "title": "Blocked users",

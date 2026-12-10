@@ -59,7 +59,7 @@ function ListingCardImpl({ listing, canSave, onSavedChange }: Props) {
         <div className="p-3 space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 line-clamp-1">{listing.title}</p>
           <p className="text-base font-extrabold leading-snug text-neutral-900 line-clamp-2">{String(listing.data.profession)}</p>
-          <p className="text-lg font-extrabold text-primary-700">{formatPrice(listing.price, listing.currency, locale, t)}</p>
+          <p className="text-lg font-extrabold text-primary-700">{formatPrice(listing.price, listing.currency, locale, t)}{listing.data.payPeriod ? ` / ${t(`listings.options.payPeriod.${listing.data.payPeriod}`)}` : ''}</p>
           {(() => {
             const place = [listing.data.region, listing.city || listing.data.country].filter(Boolean).join(', ');
             return place ? <p className="text-sm font-semibold text-neutral-700 inline-flex items-center gap-1"><MapPin className="w-4 h-4" /> {place}</p> : null;

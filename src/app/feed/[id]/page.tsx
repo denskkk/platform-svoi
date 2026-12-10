@@ -16,15 +16,12 @@ export default function SinglePostPage() {
   const [post, setPost] = useState<FeedPost | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [user, setUser] = useState<ReturnType<typeof readStoredUser>>(null);
+  const [checked, setChecked] = useState(false);
 
   useEffect(() => {
-    const stored = readStoredUser();
-    if (!stored) {
-      router.replace(`/auth/login?returnUrl=/feed/${params.id}`);
-      return;
-    }
-    setUser(stored);
-  }, [router, params.id]);
+    setUser(readStoredUser());
+    setChecked(true);
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -40,9 +37,9 @@ export default function SinglePostPage() {
     }
   }, [params.id, router]);
 
-  useEffect(() => { if (user) load(); }, [user, load]);
+  useEffect(() => { if (checked) load(); }, [checked, load]);
 
-  if (!user) return null;
+  if (!checked) return null;
 
   return (
     <div className="min-h-screen bg-neutral-50">
@@ -67,14 +64,25 @@ export default function SinglePostPage() {
         {state === 'ready' && post && (
           <PostCard
             post={post}
-            canInteract={user.accountType !== 'viewer'}
+            canInteract={!!user && user.accountType !== 'viewer'}
             canFollow
-            autoOpenComments
+            autoOpenComments={!!user}
             onChange={(_id, patch) => setPost((p) => (p ? { ...p, ...patch } : p))}
             onFollowChange={(_authorId, following) => setPost((p) => (p ? { ...p, viewer: { ...p.viewer, following } } : p))}
             onDeleted={() => router.replace('/feed')}
             onBlocked={() => router.replace('/feed')}
           />
+        )}
+
+        {!user && state === 'ready' && (
+          <div className="rounded-2xl border-2 border-primary-400 bg-primary-50 p-4 text-center space-y-2">
+            <p className="text-base font-extrabold text-neutral-900">{t('feed.single.guestTitle')}</p>
+            <p className="text-sm text-neutral-700">{t('feed.single.guestText')}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href={`/auth/register?returnUrl=/feed/${params.id}`} className="rounded-full bg-primary-500 px-5 py-2 text-sm font-extrabold text-neutral-900">{t('feed.single.guestRegister')}</Link>
+              <Link href={`/auth/login?returnUrl=/feed/${params.id}`} className="rounded-full bg-white px-5 py-2 text-sm font-extrabold text-neutral-900 border border-neutral-300">{t('feed.single.guestLogin')}</Link>
+            </div>
+          </div>
         )}
       </div>
     </div>

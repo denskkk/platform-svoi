@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       select: {
         content: true,
         images: { take: 1, orderBy: { position: 'asc' }, select: { url: true } },
-        videos: { take: 1, where: { status: 'ready' }, orderBy: { position: 'asc' }, select: { posterUrl: true } },
+        videos: { take: 1, where: { status: 'ready' }, orderBy: { position: 'asc' }, select: { posterUrl: true, url: true, width: true, height: true } },
         author: { select: { firstName: true, lastName: true } },
       },
     });
@@ -35,12 +35,14 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     const rawImage = post.videos[0]?.posterUrl || post.images[0]?.url || '';
     const image = rawImage ? (rawImage.startsWith('http') ? rawImage : `${SITE_URL}${rawImage}`) : '';
     const url = `${SITE_URL}/feed/${id}`;
+    const vid = post.videos[0];
+    const videoUrl = vid?.url ? (vid.url.startsWith('http') ? vid.url : `${SITE_URL}${vid.url}`) : '';
     const appId = /id(\d+)/.exec(APP_STORE_URL)?.[1];
     return {
       title: `${author} — ${brand}`,
       description,
       robots: { index: false, follow: false },
-      openGraph: { title: `${author} — ${brand}`, description, url, siteName: brand, type: 'article', ...(image ? { images: [{ url: image }] } : {}) },
+      openGraph: { title: `${author} — ${brand}`, description, url, siteName: brand, type: videoUrl ? 'video.other' : 'article', ...(image ? { images: [{ url: image }] } : {}), ...(videoUrl ? { videos: [{ url: videoUrl, secureUrl: videoUrl, type: 'video/mp4', width: vid?.width || 720, height: vid?.height || 1280 }] } : {}) },
       twitter: { card: image ? 'summary_large_image' : 'summary', title: `${author} — ${brand}`, description, ...(image ? { images: [image] } : {}) },
       ...(appId ? { other: { 'apple-itunes-app': `app-id=${appId}, app-argument=${url}` } } : {}),
     };

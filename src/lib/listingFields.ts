@@ -405,6 +405,7 @@ export const LISTING_FIELDS: Record<string, ListingField[]> = {
   jobs: [
     { key: 'jobKind', type: 'select', required: true, options: ['vacancy', 'resume', 'partner_search', 'cooperation', 'recruiter'], filter: 'select' },
     { key: 'employment', type: 'select', options: ['full', 'part', 'remote', 'project'], filter: 'select' },
+    { key: 'payPeriod', type: 'select', options: ['hour', 'day', 'week', 'month', 'piece'] },
     { key: 'company', type: 'text', maxLength: 120 },
     { key: 'country', type: 'text', maxLength: 60, filter: 'text' },
     { key: 'region', type: 'text', maxLength: 80, filter: 'text' },
@@ -484,7 +485,7 @@ const SECTION_RULES: Record<string, Record<string, Partial<ListingField>>> = {
   },
   jobs: {
     jobKind: { derived: true },
-    employment: { sections: JOB_SECTIONS }, company: { sections: ['jobs_vacancies'] },
+    employment: { sections: JOB_SECTIONS }, payPeriod: { sections: ['jobs_vacancies'] }, company: { sections: ['jobs_vacancies'] },
     country: { sections: JOB_PLACE, requiredIn: ['jobs_recruiters'] }, region: { sections: JOB_SECTIONS }, profession: { sections: JOB_PLACE },
     schedule: { sections: JOB_SECTIONS }, hours: { sections: ['jobs_vacancies'] }, jobExperience: { sections: JOB_SECTIONS },
     housing: { sections: ['jobs_vacancies'] }, requirements: { sections: ['jobs_vacancies'] }, jobConditions: { sections: ['jobs_vacancies'] },
@@ -696,7 +697,10 @@ Object.keys(LISTING_FIELDS).forEach((slug) => {
   LISTING_FIELDS[slug] = [{ key: 'section', type: 'select', required: true, options: ids, filter: 'select' } as ListingField].concat(relaxed);
 });
 
-export const CURRENCIES = ['UAH', 'USD', 'EUR'] as const;
+export const CURRENCIES = ['UAH', 'USD', 'EUR', 'CZK', 'PLN', 'RON', 'HUF', 'GBP', 'CHF', 'BGN', 'MDL', 'CAD'] as const;
+
+/** Валюти, які пишуться після суми («500 Kč»); решта — перед сумою («€10») */
+export const SUFFIX_CURRENCIES: readonly string[] = ['UAH', 'CZK', 'PLN', 'RON', 'HUF', 'CHF', 'BGN', 'MDL'];
 
 export const LISTING_LIMITS = {
   titleMax: 150,

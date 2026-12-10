@@ -2,7 +2,16 @@
   "currencies": {
     "UAH": "UAH",
     "USD": "$",
-    "EUR": "€"
+    "EUR": "€",
+    "CZK": "CZK",
+    "PLN": "PLN",
+    "RON": "RON",
+    "HUF": "HUF",
+    "GBP": "£",
+    "CHF": "CHF",
+    "BGN": "BGN",
+    "MDL": "MDL",
+    "CAD": "C$"
   },
   "common": {
     "post": "Post a listing",
@@ -214,7 +223,8 @@
       "housing": "Housing provided",
       "requirements": "Requirements",
       "jobConditions": "Conditions",
-      "startWhen": "Start date"
+      "startWhen": "Start date",
+      "payPeriod": "Pay per"
     },
     "shops": {
       "shopUrl": "Store website link",
@@ -2184,6 +2194,13 @@
     "marketType": {
       "secondary": "Resale",
       "newbuild": "New build"
+    },
+    "payPeriod": {
+      "hour": "hour",
+      "day": "day",
+      "week": "week",
+      "month": "month",
+      "piece": "piece of work"
     }
   },
   "notFound": "Listing not found",
