@@ -449,3 +449,6 @@ html.native-app nav, html.native-app header, html.native-app button, html.native
 html.lite [class*="backdrop-blur"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.lite .animate-pulse { animation: none !important; }
 html.lite .post-card { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+
+/* Незаповнене обов'язкове поле в покроковій анкеті */
+.missing-mark { border-color: #ef4444 !important; background-color: #fef2f2 !important; }

@@ -2,6 +2,7 @@
 
 import { readInviteRef } from '@/lib/inviteRef';
 import { useState, Suspense, useEffect, useRef } from "react";
+import { authHeaders, readStoredUser } from '@/lib/feedClient';
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -38,6 +39,77 @@ function BusinessRegistrationForm() {
   const [error, setError] = useState("");
   useEffect(() => { if (error) errorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [error]);
   const [loc, setLoc] = useState<LocationValue>(EMPTY_LOCATION);
+  // Покроковий майстер: «Далі» → «Далі» → «Зареєструвати»; помилки з назвами полів на кожному кроці
+  const [step, setStep] = useState(1);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Уже є особистий акаунт: імʼя, пошту, місто повторно не питаємо
+  const [owner, setOwner] = useState<{ firstName: string; lastName: string; email: string; phone: string; loc: LocationValue } | null>(null);
+  const [ownerReady, setOwnerReady] = useState(false);
+  useEffect(() => {
+    const me = readStoredUser();
+    if (!me) { setOwnerReady(true); return; }
+    (async () => {
+      try {
+        const [a, b] = await Promise.all([
+          fetch('/api/auth/me', { credentials: 'include', headers: authHeaders(), cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+          fetch(`/api/profile/${me.id}`, { credentials: 'include', headers: authHeaders(), cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+        ]);
+        const u = a?.user; const pr = b?.user ?? {};
+        if (u?.email && u.firstName) {
+          const ownerLoc: LocationValue = {
+            originCountry: pr.originCountry || pr.country || EMPTY_LOCATION.originCountry,
+            originCity: pr.originCity || pr.city || '',
+            country: pr.country || EMPTY_LOCATION.country,
+            city: pr.city || u.city || '',
+          };
+          setOwner({ firstName: u.firstName, lastName: u.lastName || '', email: u.email, phone: u.phone || '', loc: ownerLoc });
+          setStep(2);
+        }
+      } catch { /* без особистого акаунта — звичайна анкета */ }
+      setOwnerReady(true);
+    })();
+  }, []);
+  const firstStep = owner ? 2 : 1;
+  const lastStep = 3;
+  const clearMarks = () => formRef.current?.querySelectorAll('.missing-mark').forEach((el) => el.classList.remove('missing-mark'));
+  const findMissing = (onlyStep?: number) => {
+    const out: Array<{ el: HTMLElement; name: string; step: number }> = [];
+    formRef.current?.querySelectorAll<HTMLElement>('[data-step]').forEach((sec) => {
+      const st = Number(sec.dataset.step);
+      if (onlyStep && st !== onlyStep) return;
+      if (owner && st === 1) return;
+      sec.querySelectorAll<HTMLInputElement>('input[required],select[required],textarea[required]').forEach((el) => {
+        const empty = el.type === 'checkbox' ? !el.checked : !String(el.value || '').trim();
+        if (!empty) return;
+        const lab = el.closest('div')?.querySelector('label')?.textContent?.replace('*', '').trim() || el.name;
+        out.push({ el, name: lab, step: st });
+      });
+    });
+    return out;
+  };
+  const stepExtras = (st: number): string[] => {
+    const extra: string[] = [];
+    if (st === 1 && !owner) {
+      if (!locationComplete(loc)) extra.push(t('common.location.required'));
+      if (formData.password && formData.password.length < 8) extra.push(t('registerBusiness.errors.passwordTooShort'));
+      else if (formData.password !== formData.confirmPassword) extra.push(t('registerBusiness.errors.passwordMismatch'));
+    }
+    return extra;
+  };
+  const goNext = () => {
+    clearMarks();
+    const miss = findMissing(step);
+    const extra = stepExtras(step);
+    if (miss.length || extra.length) {
+      miss.forEach((m) => m.el.classList.add('missing-mark'));
+      setError(`${t('business.wizard.missing')} ${[...miss.map((m) => m.name), ...extra].join(', ')}`);
+      return;
+    }
+    setError('');
+    setStep((n) => Math.min(lastStep, n + 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const goPrev = () => { setError(''); setStep((n) => Math.max(firstStep, n - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   // Дозволено пряму реєстрацію як бізнес-акаунт
   const [formData, setFormData] = useState({
@@ -163,34 +235,20 @@ function BusinessRegistrationForm() {
     e.preventDefault();
     setError("");
 
-    // Валідація
-    if (
-      !formData.firstName.trim() ||
-      !formData.lastName.trim() ||
-      !formData.email.trim() ||
-      !formData.password
-    ) {
-      setError(t('registerBusiness.errors.requiredPersonal'));
-      return;
-    }
-
-    if (!locationComplete(loc)) {
-      setError(t('common.location.required'));
+    // Далі по кроках: Enter на 1–2 кроці веде вперед, а не відправляє
+    if (step < lastStep) { goNext(); return; }
+    clearMarks();
+    const missAll = findMissing();
+    const extraAll = [...stepExtras(1), ...(!formData.companyName.trim() ? [] : [])];
+    if (missAll.length || extraAll.length) {
+      missAll.forEach((m) => m.el.classList.add('missing-mark'));
+      if (missAll[0]) setStep(missAll[0].step);
+      setError(`${t('business.wizard.missing')} ${[...missAll.map((m) => m.name), ...extraAll].join(', ')}`);
       return;
     }
 
     if (!formData.companyName.trim()) {
       setError(t('registerBusiness.errors.companyNameRequired'));
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError(t('registerBusiness.errors.passwordMismatch'));
-      return;
-    }
-
-    if (formData.password.length < 8) {
-      setError(t('registerBusiness.errors.passwordTooShort'));
       return;
     }
 
@@ -254,6 +312,12 @@ function BusinessRegistrationForm() {
         benefits: formData.customerBenefits,
       } : {};
 
+      // Особистий акаунт уже є: беремо звідти імʼя й місто, пошту ділимо через «+» (листи йдуть вам), пароль випадковий
+      const rndPass = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 24) + 'Aa1';
+      const [mailLocal, mailHost] = (owner?.email || '').split('@');
+      const acct = owner
+        ? { firstName: owner.firstName, lastName: owner.lastName || owner.firstName, email: `${mailLocal}+biz${Date.now().toString(36)}@${mailHost}`, password: rndPass, phone: owner.phone, loc: owner.loc }
+        : { firstName: formData.firstName.trim(), lastName: formData.lastName.trim(), email: formData.email.trim(), password: formData.password, phone: formData.phone.trim(), loc };
       const response = await fetch("/api/auth/register-business", {
         method: "POST",
         headers: {
@@ -262,15 +326,15 @@ function BusinessRegistrationForm() {
         body: JSON.stringify({
           ref: readInviteRef(),
           user: {
-            firstName: formData.firstName.trim(),
-            lastName: formData.lastName.trim(),
-            email: formData.email.trim(),
-            password: formData.password,
-            phone: formData.phone.trim() || undefined,
-            city: loc.city.trim() || undefined,
-            country: loc.country.trim() || undefined,
-            originCountry: loc.originCountry.trim() || undefined,
-            originCity: loc.originCity.trim() || undefined,
+            firstName: acct.firstName,
+            lastName: acct.lastName,
+            email: acct.email,
+            password: acct.password,
+            phone: acct.phone.trim() || undefined,
+            city: acct.loc.city.trim() || undefined,
+            country: acct.loc.country.trim() || undefined,
+            originCountry: acct.loc.originCountry.trim() || undefined,
+            originCity: acct.loc.originCity.trim() || undefined,
             role: "business",
             accountType: "business",
           },
@@ -337,7 +401,7 @@ function BusinessRegistrationForm() {
           await fetch("/api/me/linked-accounts", {
             method: "POST", credentials: "omit",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${prevToken}` },
-            body: JSON.stringify({ email: formData.email, password: formData.password }),
+            body: JSON.stringify({ email: acct.email, password: acct.password }),
           });
         } catch { /* зв'язати можна пізніше в Меню → Мої акаунти */ }
       }
@@ -382,11 +446,22 @@ function BusinessRegistrationForm() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="p-8 space-y-6">
+          <form ref={formRef} noValidate onSubmit={handleSubmit} className="p-4 sm:p-8 space-y-6">
+            {!ownerReady ? <div className="py-10 text-center text-gray-500">…</div> : (<>
+            <div className="flex items-center justify-between rounded-xl bg-orange-50 px-4 py-2 text-sm font-bold text-orange-800">
+              <span>{t('business.wizard.step', { n: step - firstStep + 1, total: lastStep - firstStep + 1 })}</span>
+            </div>
 
             {/* Tab: Basic */}
-            <h2 className="text-xl font-extrabold text-gray-900">1. {t('registerBusiness.tabs.basic')}</h2>
-            {(
+          <div data-step="1" className={step === 1 ? 'space-y-6' : 'hidden'}>
+            <h2 className="text-xl font-extrabold text-gray-900">{t('registerBusiness.tabs.basic')}</h2>
+            {owner ? (
+              <div className="rounded-xl border-2 border-green-500 bg-green-50 p-4 space-y-1">
+                <p className="text-base font-extrabold text-green-900">{t('business.wizard.ownerTitle')}</p>
+                <p className="text-sm text-green-900">{owner.firstName} {owner.lastName}</p>
+                <p className="text-sm text-green-800">{t('business.wizard.ownerText')}</p>
+              </div>
+            ) : (
               <div className="space-y-6">
                 <h3 className="text-lg font-semibold text-gray-900">
                   {t('registerBusiness.basic.title')}
@@ -485,8 +560,11 @@ function BusinessRegistrationForm() {
               </div>
             )}
 
+          </div>
+
             {/* Tab: Company */}
-            <h2 className="mt-4 border-t border-gray-200 pt-6 text-xl font-extrabold text-gray-900">2. {t('registerBusiness.tabs.company')}</h2>
+          <div data-step="2" className={step === 2 ? 'space-y-6' : 'hidden'}>
+            <h2 className="text-xl font-extrabold text-gray-900">{t('registerBusiness.tabs.company')}</h2>
             {(
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -711,8 +789,11 @@ function BusinessRegistrationForm() {
               </div>
             )}
 
+          </div>
+
             {/* Tab: Seeking */}
-            <h2 className="mt-4 border-t border-gray-200 pt-6 text-xl font-extrabold text-gray-900">3. {t('registerBusiness.tabs.seeking')}</h2>
+          <div data-step="3" className={step === 3 ? 'space-y-6' : 'hidden'}>
+            <h2 className="text-xl font-extrabold text-gray-900">{t('registerBusiness.tabs.seeking')}</h2>
             {(
               <div className="space-y-6">
                 <h3 className="text-lg font-semibold text-gray-900">
@@ -1062,6 +1143,8 @@ function BusinessRegistrationForm() {
               <ConsentCheckbox checked={consent} onChange={setConsent} />
             </div>
 
+          </div>
+
             {error && (
               <div ref={errorRef} role="alert" className="rounded-xl border-2 border-red-500 bg-red-50 px-4 py-3 text-base font-bold text-red-700">
                 ⚠️ {error}
@@ -1069,21 +1152,33 @@ function BusinessRegistrationForm() {
             )}
 
             {/* Кнопки */}
-            <div className="flex gap-4 pt-6 mt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white py-3 px-6 rounded-lg font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-              >
-                {loading ? t('registerBusiness.actions.submitting') : `🚀 ${t('registerBusiness.actions.submit')}`}
-              </button>
-              <Link
-                href="/auth/register"
-                className="px-6 py-3 border-2 border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 transition-colors text-center"
-              >
-                {t('registerBusiness.actions.cancel')}
-              </Link>
+            <div className="flex gap-3 pt-6 mt-2">
+              {step > firstStep && (
+                <button type="button" onClick={goPrev} className="px-5 py-3 border-2 border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50">
+                  ← {t('business.wizard.prev')}
+                </button>
+              )}
+              {step < lastStep ? (
+                <button type="button" onClick={goNext} className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 px-6 rounded-lg font-extrabold shadow-lg">
+                  {t('business.wizard.next')} →
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white py-3 px-6 rounded-lg font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+                >
+                  {loading ? t('registerBusiness.actions.submitting') : `🚀 ${t('registerBusiness.actions.submit')}`}
+                </button>
+              )}
+              {step === firstStep && (
+                <Link href="/auth/register" className="px-5 py-3 border-2 border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 text-center">
+                  {t('registerBusiness.actions.cancel')}
+                </Link>
+              )}
             </div>
+
+            </>)}
 
             {/* Login Link */}
             <div className="text-center pt-4">

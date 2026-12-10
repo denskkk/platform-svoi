@@ -238,5 +238,13 @@
         "b4": "City and work format (offline or online) are set."
       }
     }
+  },
+  "wizard": {
+    "missing": "Not filled in:",
+    "step": "Step {n} of {total}",
+    "next": "Next",
+    "prev": "Back",
+    "ownerTitle": "The business is created from your personal account",
+    "ownerText": "No need to enter your name, email and city again: they are taken from your personal profile."
   }
 }
