@@ -140,5 +140,16 @@
     "login": "Log in",
     "bannerTitle": "You are browsing as a guest",
     "bannerText": "You can look around without logging in. To act (like, write, follow), create a free account."
+  },
+  "location": {
+    "country": "Country",
+    "city": "City",
+    "cityPlaceholder": "Start typing a city",
+    "originTitle": "Where are you from",
+    "livingTitle": "Where do you live now",
+    "hint": "Both are required, so people can see you are from Kyiv but live in, for example, Vienna.",
+    "from": "from {place}",
+    "livesIn": "lives in {place}",
+    "required": "Please enter where you are from and where you live now (country and city)"
   }
 }

@@ -16,6 +16,9 @@ import { authHeaders, jsonHeaders } from '@/lib/feedClient';
 import { formatRating } from '@/lib/format';
 import { translateEducation } from '@/lib/translations';
 import { nativeShare } from '@/lib/native';
+import { countryLabel } from '@/lib/countries';
+
+const UA = 'Україна'; // i18n-ignore
 
 interface Stats { followers: number; following: number; isFollowing: boolean; likes?: number; invited?: number; completedDeals?: number; isActiveParticipant?: boolean }
 
@@ -185,7 +188,13 @@ export function PersonCabinet({ profile, isOwn, currentUser, isFavorite, onToggl
             <span className="min-w-0 break-words">{name}</span>
             {profile.isVerified && <BadgeCheck className="h-6 w-6 shrink-0 text-accent-500" aria-hidden />}
           </h1>
-          {profile.city && <p className="mt-1 inline-flex items-center gap-1 text-sm text-neutral-500"><MapPin className="h-4 w-4" />{profile.city}</p>}
+          {(profile.city || profile.originCity) && (
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-neutral-500">
+              <MapPin className="h-4 w-4 shrink-0" />
+              {profile.city && <span>{t('common.location.livesIn', { place: [profile.city, profile.country && profile.country !== UA ? countryLabel(profile.country, locale) : ''].filter(Boolean).join(', ') })}</span>}
+              {profile.originCity && <span className="text-neutral-400">· {t('common.location.from', { place: [profile.originCity, profile.originCountry && profile.originCountry !== UA ? countryLabel(profile.originCountry, locale) : ''].filter(Boolean).join(', ') })}</span>}
+            </p>
+          )}
           {Number(profile.totalReviews) > 0 && (
             <p className="mt-1 inline-flex items-center gap-1 text-sm text-neutral-600">
               <Star className="h-4 w-4 fill-amber-400 text-amber-400" />

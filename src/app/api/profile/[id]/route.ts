@@ -106,6 +106,8 @@ export async function GET(
         coverUrl: true,
         country: true,
         city: true,
+        originCountry: true,
+        originCity: true,
         region: true,
         housingType: true,
         housingDetails: true,
@@ -389,6 +391,8 @@ export async function PUT(
     // Локация
     if (body.country !== undefined) updateData.country = typeof body.country === 'string' ? body.country.trim().slice(0, 100) || null : null;
     if (body.city !== undefined) updateData.city = typeof body.city === 'string' ? body.city.trim().slice(0, 100) : body.city;
+    if (body.originCountry !== undefined) updateData.originCountry = typeof body.originCountry === 'string' ? body.originCountry.trim().slice(0, 100) || null : null;
+    if (body.originCity !== undefined) updateData.originCity = typeof body.originCity === 'string' ? body.originCity.trim().slice(0, 100) || null : null;
     if (body.region !== undefined) updateData.region = body.region;
     if (body.housingType !== undefined) updateData.housingType = body.housingType;
     if (body.livingSituation !== undefined) updateData.livingSituation = body.livingSituation;
