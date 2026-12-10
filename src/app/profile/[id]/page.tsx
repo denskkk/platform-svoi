@@ -13,6 +13,7 @@ import { useToast } from '@/components/ui/Toast';
 import { PermissionButton } from '@/components/ui/RequirePermission';
 import { ReportButton } from '@/components/ui/ReportButton';
 import { ProfilePosts } from '@/components/feed/ProfilePosts';
+import { BusinessCabinet } from '@/components/feed/BusinessCabinet';
 import { PersonCabinet } from '@/components/feed/PersonCabinet';
 import { BlockButton } from '@/components/feed/BlockButton';
 import { ProfileSocialBar } from '@/components/feed/ProfileSocialBar';
@@ -248,12 +249,14 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
   const isOwnProfile = currentUser && currentUser.id === profile.id;
   // Бізнес-профілі лишаються з повною візитівкою; звичайні профілі: шапка й сітка як у TikTok
   const ttMode = !String(profile.accountType || '').startsWith('business') && !profile.businessInfo;
+  // Бізнес-кабінет: без приватних даних, дописи й оголошення (стара довга візитівка більше не показується)
+  const bizMode = !ttMode && String(profile.accountType || '').startsWith('business') && !!profile.businessInfo;
 
   return (
     <div className="min-h-screen bg-neutral-50 py-8" onClickCapture={gate.onClickCapture}>
       {isGuest && <div className="mx-auto mb-4 max-w-xl px-4"><GuestBanner /></div>}
       {gate.modal}
-      <div className={`${ttMode ? 'max-w-xl' : 'max-w-7xl'} mx-auto px-4 sm:px-6 lg:px-8`}>
+      <div className={`${ttMode || bizMode ? 'max-w-xl' : 'max-w-7xl'} mx-auto px-4 sm:px-6 lg:px-8`}>
         {isOwnProfile && (
           <div className="mb-3 flex justify-end">
             <Link href="/menu" aria-label={t('profile.view.menu')} className="inline-flex items-center gap-2 rounded-full bg-white border border-neutral-200 shadow-sm px-4 py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-50">
@@ -282,7 +285,13 @@ export default function ProfilePage({ params }: { params: { id: string } }) {
           </div>
         )}
         {/* Повна візитівка — лише для бізнес-профілів; кабінет людини її не містить */}
-        {!ttMode && (
+        {bizMode && (
+          <div className="mb-6">
+            <BusinessCabinet profile={profile} isOwn={!!isOwnProfile} currentUser={currentUser} isFavorite={isFavorite} onToggleFavorite={toggleFavorite}
+              onCoverChanged={(url) => setProfile((p: any) => ({ ...p, coverUrl: url, businessInfo: p.businessInfo ? { ...p.businessInfo, bannerUrl: url } : p.businessInfo }))} />
+          </div>
+        )}
+        {!ttMode && !bizMode && (
         <div>
         {/* Обкладинка профілю */}
         {!profile?.businessInfo?.bannerUrl && (profile?.coverUrl || isOwnProfile) && (

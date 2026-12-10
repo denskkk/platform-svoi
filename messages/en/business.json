@@ -150,5 +150,12 @@
     "interestsHint": "For example: sports, travel, cars",
     "save": "Save audience settings",
     "saved": "Audience settings saved"
+  },
+  "cabinet": {
+    "posts": "Posts",
+    "listings": "Listings",
+    "manage": "Manage listings",
+    "empty": "No listings yet",
+    "emptyOwn": "You have no listings yet. Tap “Post a listing” and choose a project."
   }
 }

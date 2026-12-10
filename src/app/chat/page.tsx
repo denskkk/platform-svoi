@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect, Suspense, useCallback } from 'react';
+import { useState, useEffect, Suspense, useCallback, useRef } from 'react';
 import { Linkify } from '@/components/ui/Linkify';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ClipboardList, MessageCircle, Send, ArrowLeft, Plus, Trash2, X } from 'lucide-react';
+import { ClipboardList, MessageCircle, Reply, Send, ArrowLeft, Plus, Trash2, X } from 'lucide-react';
 import { GroupChatList } from '@/components/chat/GroupChatList';
 import { NewGroupForm } from '@/components/chat/NewGroupForm';
 import { canCreateGroupChats } from '@/lib/groupRights';
@@ -48,6 +48,7 @@ interface Message {
   };
   createdAt: string;
   isRead: boolean;
+  replyTo?: { id: number; content: string; senderId: number; sender?: { firstName: string } | null } | null;
 }
 
 function ChatPageContent() {
@@ -260,6 +261,18 @@ function ChatPageContent() {
 
   
 
+  // Відповідь на повідомлення
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const swipeX = useRef<{ x: number; y: number } | null>(null);
+  const jumpTo = (id: number) => {
+    const el = document.getElementById(`msg-${id}`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.add('ring-2', 'ring-primary-400', 'rounded-3xl');
+    setTimeout(() => el.classList.remove('ring-2', 'ring-primary-400', 'rounded-3xl'), 1400);
+  };
+  const snippet = (s: string) => (s.length > 80 ? `${s.slice(0, 80)}…` : s);
+
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -273,7 +286,7 @@ function ChatPageContent() {
         method: 'POST',
         credentials: 'include',
         headers,
-        body: JSON.stringify({ content: messageText }),
+        body: JSON.stringify({ content: messageText, ...(replyTo ? { replyToId: replyTo.id } : {}) }),
       });
 
       const data = await response.json();
@@ -281,6 +294,7 @@ function ChatPageContent() {
       if (response.ok) {
         setMessages([...messages, data.message]);
         setMessageText('');
+        setReplyTo(null);
         
         // Прокручиваем вниз
         setTimeout(() => {
@@ -426,7 +440,7 @@ function ChatPageContent() {
                       {conv.lastMessage && (
                         <div className="flex items-center justify-between mt-1">
                           <p className={`text-sm truncate ${conv.unreadCount > 0 ? 'font-semibold text-neutral-900' : 'text-neutral-600'}`}>
-                            {conv.lastMessage.senderId === user.id && t('chat.you')}
+                            {conv.lastMessage.senderId === user.id && t('chat.reply.you')}
                             {conv.lastMessage.content}
                           </p>
                           {conv.unreadCount > 0 && (
@@ -495,7 +509,13 @@ function ChatPageContent() {
                     return (
                       <div
                         key={message.id}
-                        className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
+                        id={`msg-${message.id}`}
+                        className={`group flex items-center gap-1.5 ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}
+                        onTouchStart={(e) => { const tc = e.touches[0]; swipeX.current = tc ? { x: tc.clientX, y: tc.clientY } : null; }}
+                        onTouchEnd={(e) => {
+                          const s0 = swipeX.current; swipeX.current = null; const tc = e.changedTouches[0];
+                          if (s0 && tc && Math.abs(tc.clientX - s0.x) > 70 && Math.abs(tc.clientY - s0.y) < 30) setReplyTo(message);
+                        }}
                       >
                         <div
                           className={`max-w-[80%] md:max-w-md px-3.5 py-2 rounded-3xl ${
@@ -504,6 +524,13 @@ function ChatPageContent() {
                               : 'bg-neutral-100 text-neutral-900'
                           }`}
                         >
+                          {message.replyTo && (
+                            <button type="button" onClick={() => jumpTo(message.replyTo!.id)}
+                              className={`mb-1.5 block w-full rounded-xl border-l-4 px-2.5 py-1 text-left text-xs ${isOwn ? 'border-white/70 bg-white/15 text-white' : 'border-primary-500 bg-white text-neutral-700'}`}>
+                              <b className="block truncate">{message.replyTo.senderId === user.id ? t('chat.reply.you') : (message.replyTo.sender?.firstName || t('chat.reply.original'))}</b>
+                              <span className="line-clamp-2 break-words">{snippet(message.replyTo.content)}</span>
+                            </button>
+                          )}
                           <p className="break-words whitespace-pre-wrap"><Linkify text={message.content} /></p>
                           <p
                             className={`text-xs mt-1 ${
@@ -513,6 +540,10 @@ function ChatPageContent() {
                             {formatTime(message.createdAt)}
                           </p>
                         </div>
+                        <button type="button" onClick={() => setReplyTo(message)} aria-label={t('chat.reply.action')} title={t('chat.reply.action')}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 md:opacity-0 md:group-hover:opacity-100">
+                          <Reply className="h-4 w-4" />
+                        </button>
                       </div>
                     );
                   })}
@@ -520,6 +551,15 @@ function ChatPageContent() {
 
                 {/* Форма отправки */}
                 <form onSubmit={sendMessage} className="border-t border-neutral-200 px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] md:pb-2.5">
+                  {replyTo && (
+                    <div className="mb-2 flex items-center gap-2 rounded-xl border-l-4 border-primary-500 bg-neutral-100 px-3 py-1.5 text-xs">
+                      <div className="min-w-0 flex-1">
+                        <b className="block truncate text-neutral-900">{t('chat.reply.to', { name: replyTo.senderId === user.id ? t('chat.reply.you') : (replyTo.sender?.firstName || '') })}</b>
+                        <span className="line-clamp-1 break-words text-neutral-600">{snippet(replyTo.content)}</span>
+                      </div>
+                      <button type="button" onClick={() => setReplyTo(null)} aria-label={t('chat.reply.cancel')} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-200"><X className="h-4 w-4" /></button>
+                    </div>
+                  )}
                   <div className="flex gap-2">
                     <input
                       type="text"
