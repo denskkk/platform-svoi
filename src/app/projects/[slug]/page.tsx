@@ -76,7 +76,8 @@ export default function ProjectPage() {
     return null;
   };
 
-  useEffect(() => { setLoggedIn(!!readStoredUser()); }, []);
+  const [isBiz, setIsBiz] = useState(false);
+  useEffect(() => { const u = readStoredUser(); setLoggedIn(!!u); setIsBiz(!!u?.accountType?.startsWith('business')); }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -126,6 +127,17 @@ export default function ProjectPage() {
                 {description && <p className="text-sm text-white/80 mt-0.5">{description}</p>}
               </div>
             </header>
+            {loggedIn && (
+              isBiz ? (
+                <Link href={`/business/ad?project=${project.slug}`} className="flex items-center justify-center gap-2 rounded-full bg-primary-500 px-4 py-3 text-base font-extrabold text-neutral-900 shadow-lg hover:bg-primary-600">
+                  ➕ {t('projects.postAd.button')}
+                </Link>
+              ) : (
+                <Link href="/auth/register/business" className="block rounded-2xl bg-white/90 p-3 text-center text-sm font-semibold text-neutral-900">
+                  {t('projects.postAd.needBusiness')}
+                </Link>
+              )
+            )}
             {loggedIn ? (
               (() => {
                 const folders = foldersFor(project.slug);

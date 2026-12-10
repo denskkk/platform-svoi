@@ -11,7 +11,11 @@
     "CHF": "CHF",
     "BGN": "BGN",
     "MDL": "MDL",
-    "CAD": "C$"
+    "CAD": "C$",
+    "DKK": "DKK",
+    "SEK": "SEK",
+    "NOK": "NOK",
+    "TRY": "₺"
   },
   "common": {
     "post": "Post a listing",
@@ -88,7 +92,10 @@
     "successText": "We will notify you when it has been reviewed.",
     "toMyListings": "My listings",
     "toProject": "Back to the catalogue",
-    "healthNotice": "Listings in the Health section are reviewed. Do not publish treatment guarantees or unsafe advice; medical specialists may be asked to confirm qualifications with documents."
+    "healthNotice": "Listings in the Health section are reviewed. Do not publish treatment guarantees or unsafe advice; medical specialists may be asked to confirm qualifications with documents.",
+    "missingTitle": "Required fields are missing:",
+    "fixErrors": "Fill in the fields marked in red",
+    "currencyAuto": "Currency set from the country"
   },
   "status": {
     "pending": "On moderation",

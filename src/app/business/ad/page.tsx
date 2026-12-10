@@ -14,6 +14,8 @@ interface Project { slug: string; icon: string | null; nameUk: string; nameEn: s
 /** Вибір проєкту й розділу для оголошення бізнесу: далі відкривається звичайна форма оголошення (фото, опис, модерація). */
 export default function BusinessAdPage() {
   const router = useRouter();
+  const [onlySlug, setOnlySlug] = useState('');
+  useEffect(() => { setOnlySlug(new URLSearchParams(window.location.search).get('project') || ''); }, []);
   const { t, locale } = useI18n();
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [q, setQ] = useState('');
@@ -29,7 +31,7 @@ export default function BusinessAdPage() {
 
   const groups = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return (projects || []).filter((p) => hasListings(p.slug)).map((p) => {
+    return (projects || []).filter((p) => hasListings(p.slug) && (!onlySlug || p.slug === onlySlug)).map((p) => {
       const name = locale === 'en' ? p.nameEn : p.nameUk;
       const items = sectionLeaves(p.slug).map((s) => ({
         id: s.id,
@@ -37,7 +39,7 @@ export default function BusinessAdPage() {
       })).filter((i) => !needle || i.label.toLowerCase().includes(needle) || name.toLowerCase().includes(needle));
       return { slug: p.slug, icon: p.icon, name, items };
     }).filter((g) => g.items.length > 0);
-  }, [projects, q, locale, t]);
+  }, [projects, q, locale, t, onlySlug]);
 
   return (
     <div className="min-h-screen bg-neutral-50">
@@ -52,6 +54,7 @@ export default function BusinessAdPage() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('business.ad.search')} aria-label={t('business.ad.search')}
             className="w-full rounded-xl border border-neutral-300 bg-white pl-9 pr-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-primary-400" />
         </label>
+        {onlySlug && <Link href="/business/ad" className="inline-block rounded-full bg-neutral-200 px-3 py-1 text-xs font-semibold text-neutral-800">{t('business.ad.allProjects')}</Link>}
         {projects === null && <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-neutral-400" /></div>}
         {projects !== null && groups.length === 0 && <p className="text-sm text-neutral-500">{t('business.ad.empty')}</p>}
         {groups.map((g) => (

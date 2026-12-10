@@ -1,14 +1,15 @@
 'use client';
 
 import { foreignCities } from '@/lib/countries';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, ImagePlus, Loader2, X } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n/client';
 import { CURRENCIES, isFieldRequired, LISTING_LIMITS, visibleFields } from '@/lib/listingFields';
 import { sectionLabelKeys } from '@/lib/projectFolders';
-import { authHeaders, jsonHeaders } from '@/lib/feedClient';
+import { authHeaders, jsonHeaders, readStoredUser } from '@/lib/feedClient';
+import { currencyOf } from '@/lib/currencies';
 
 export interface ListingFormInitial {
   id: number;
@@ -39,7 +40,12 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
   const [title, setTitle] = useState(initial?.title ?? prefill?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? prefill?.description ?? '');
   const [price, setPrice] = useState(initial?.price != null ? String(initial.price) : '');
-  const [currency, setCurrency] = useState(initial?.currency ?? 'UAH');
+  const [currency, setCurrencyState] = useState(initial?.currency ?? 'UAH');
+  // Валюта підставляється за країною, доки людина не вибрала її сама
+  const currencyTouched = useRef(!!initial);
+  const setCurrency = (c: string) => { currencyTouched.current = true; setCurrencyState(c); };
+  const [invalid, setInvalid] = useState<string[]>([]);
+  const [formError, setFormError] = useState('');
   const [city, setCity] = useState(initial?.city ?? prefill?.city ?? '');
   const [contactName, setContactName] = useState(initial?.contactName ?? prefill?.contactName ?? '');
   const [phone, setPhone] = useState(initial?.phone ?? prefill?.phone ?? '');
@@ -62,7 +68,29 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
   const [doneId, setDoneId] = useState<number | null>(null);
 
   const inputCls = (name: string) =>
-    `w-full rounded-xl border px-3 py-2.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 ${errorField === name ? 'border-red-400' : 'border-neutral-200'}`;
+    `w-full rounded-xl border px-3 py-2.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 ${errorField === name || invalid.includes(name) ? 'border-red-500 bg-red-50' : 'border-neutral-200'}`;
+
+  // Країна з анкети (вакансії, магазини за кордоном) → місцева валюта
+  const countryField = String(data.country ?? '');
+  useEffect(() => {
+    if (currencyTouched.current) return;
+    const c = currencyOf(countryField);
+    if (c) setCurrencyState(c);
+  }, [countryField]);
+  // Нове оголошення: початкова валюта за країною проживання власника
+  useEffect(() => {
+    if (initial || currencyTouched.current) return;
+    const me = readStoredUser();
+    if (!me) return;
+    fetch(`/api/profile/${me.id}`, { credentials: 'include', headers: authHeaders(), cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const c = currencyOf(d?.profile?.country ?? d?.user?.country ?? d?.country);
+        if (c && !currencyTouched.current) setCurrencyState(c);
+      })
+      .catch(() => { /* валюта за замовчуванням */ });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pickFiles = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -91,6 +119,27 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sending || uploading > 0) return;
+    // Власна перевірка замість підказок браузера (на телефоні вони майже не видно)
+    const missing: Array<{ key: string; name: string }> = [];
+    if (!title.trim()) missing.push({ key: 'title', name: t('listings.form.title') });
+    fields.forEach((f) => {
+      if (isFieldRequired(f, data.section) && !String(data[f.key] ?? '').trim()) {
+        missing.push({ key: f.key, name: f.key === 'section' ? t('listings.common.section') : t(`listings.fields.${slug}.${f.key}`) });
+      }
+    });
+    if (!city.trim()) missing.push({ key: 'city', name: t('listings.common.city') });
+    if (!description.trim()) missing.push({ key: 'description', name: t('listings.form.description') });
+    if (missing.length) {
+      setInvalid(missing.map((m) => m.key));
+      setFormError(`${t('listings.form.missingTitle')} ${missing.map((m) => m.name).join(', ')}`);
+      toast.error(t('listings.form.fixErrors'));
+      const el = document.querySelector<HTMLElement>(`[data-f="${missing[0].key}"]`);
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el?.focus({ preventScroll: true });
+      return;
+    }
+    setInvalid([]);
+    setFormError('');
     setSending(true);
     setErrorField(null);
     try {
@@ -100,7 +149,11 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        if (json.field) setErrorField(json.field);
+        if (json.field) {
+          setErrorField(json.field);
+          document.querySelector<HTMLElement>(`[data-f="${json.field}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+        setFormError(json.error || '');
         throw new Error(json.error);
       }
       setDoneId(initial ? initial.id : json.id);
@@ -131,11 +184,11 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
   );
 
   return (
-    <form onSubmit={submit} className="bg-white rounded-3xl border border-neutral-200/70 shadow-sm p-4 sm:p-6 space-y-4">
+    <form onSubmit={submit} noValidate className="bg-white rounded-3xl border border-neutral-200/70 shadow-sm p-4 sm:p-6 space-y-4">
       {slug === 'health' && <p className="rounded-xl bg-amber-50 text-amber-900 text-sm p-3">{t('listings.form.healthNotice')}</p>}
       <label className="block">
         {label(t('listings.form.title'), true)}
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LISTING_LIMITS.titleMax} required className={inputCls('title')} />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LISTING_LIMITS.titleMax} required className={inputCls('title')} data-f="title" />
       </label>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -146,7 +199,7 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
             <label key={f.key} className={`block ${f.key === 'section' ? 'sm:col-span-2' : ''}`}>
               {label(name, required)}
               {f.type === 'select' ? (
-                <select value={data[f.key] ?? ''} onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))} required={required} className={inputCls(f.key)}>
+                <select value={data[f.key] ?? ''} onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))} required={required} className={inputCls(f.key)} data-f={f.key}>
                   <option value="">—</option>
                   {f.options?.map((o) => <option key={o} value={o}>{optionLabel(f.key, o)}</option>)}
                 </select>
@@ -162,6 +215,7 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
                   onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))}
                   required={required}
                   className={inputCls(f.key)}
+                  data-f={f.key}
                 />
               )}
             </label>
@@ -184,13 +238,13 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
 
       <label className="block">
         {label(t('listings.common.city'), true)}
-        <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} required list="listing-cities" autoComplete="off" className={inputCls('city')} />
+        <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} required list="listing-cities" autoComplete="off" className={inputCls('city')} data-f="city" />
         <datalist id="listing-cities">{(foreignCities(String(data.country ?? '')) ?? []).map((c) => <option key={c} value={c} />)}</datalist>
       </label>
 
       <label className="block">
         {label(t('listings.form.description'), true)}
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={LISTING_LIMITS.descriptionMax} rows={6} required className={inputCls('description')} />
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={LISTING_LIMITS.descriptionMax} rows={6} required className={inputCls('description')} data-f="description" />
       </label>
 
       {/* Фото */}
@@ -231,6 +285,8 @@ export function ListingForm({ slug, initial, presetSection, prefill }: Props) {
       </div>
 
       <p className="text-xs text-neutral-500">{initial ? t('listings.form.editNote') : t('listings.form.moderationNote')}</p>
+
+      {formError && <p role="alert" className="rounded-xl border-2 border-red-500 bg-red-50 p-3 text-sm font-bold text-red-700">{formError}</p>}
 
       <button type="submit" disabled={sending || uploading > 0} className="w-full rounded-full bg-primary-500 hover:bg-primary-600 text-white font-semibold py-3 disabled:opacity-50 inline-flex items-center justify-center gap-2">
         {sending && <Loader2 className="w-4 h-4 animate-spin" />}
