@@ -7,6 +7,7 @@ import { authHeaders } from '@/lib/feedClient';
 import { ProjectFolder } from '@/lib/projectFolders';
 import { ProjectCatalog } from '@/components/listings/ProjectCatalog';
 import { FieldsForm } from './FieldsForm';
+import { flagOf } from '@/lib/flags';
 
 interface Opt { value: string; count: number }
 
@@ -46,7 +47,7 @@ export function GeoCatalog({ slug, node, label }: { slug: string; node: ProjectF
     <div className="space-y-3">
       {(chosen.length > 0 || (level && !showCatalog)) && (
         <div className="flex flex-wrap items-center gap-2">
-          {chosen.map((v, i) => <button key={`${v}-${i}`} type="button" onClick={() => { setChosen(chosen.slice(0, i)); setAll(false); }} className={chip}>{v} ×</button>)}
+          {chosen.map((v, i) => <button key={`${v}-${i}`} type="button" onClick={() => { setChosen(chosen.slice(0, i)); setAll(false); }} className={chip}>{levels[i] === 'country' && flagOf(v) ? `${flagOf(v)} ` : ''}{v} ×</button>)}
           {level && !all && <button type="button" onClick={() => setAll(true)} className="rounded-full bg-primary-500 px-3 py-1 text-sm font-semibold text-white">{t('projects.drill.showAll')}</button>}
           {all && <button type="button" onClick={() => setAll(false)} className={chip}>{t('projects.drill.byPlace')}</button>}
         </div>
@@ -61,6 +62,7 @@ export function GeoCatalog({ slug, node, label }: { slug: string; node: ProjectF
                 {options.map((o) => (
                   <li key={o.value}>
                     <button type="button" onClick={() => setChosen(chosen.concat(o.value))} className="w-full h-full min-h-[5rem] rounded-2xl bg-white shadow-md hover:shadow-lg active:scale-[0.98] transition p-3 flex flex-col items-center justify-center gap-1 text-center">
+                      {level === 'country' && flagOf(o.value) && <span className="text-4xl leading-none" aria-hidden>{flagOf(o.value)}</span>}
                       <span className="text-sm font-bold text-neutral-900 leading-snug">{o.value}</span>
                       <span className="text-xs text-neutral-500">{t('projects.drill.count', { count: o.count })}</span>
                     </button>

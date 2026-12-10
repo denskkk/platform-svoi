@@ -706,6 +706,8 @@ export const LISTING_LIMITS = {
   pageSize: 12,
   maxPageSize: 30,
   maxPendingPerUser: 10,
+  /** Бізнес може подавати багато оголошень поспіль (усі йдуть на модерацію) */
+  maxPendingBusiness: 100,
 } as const;
 
 export function hasListings(slug: string): boolean {

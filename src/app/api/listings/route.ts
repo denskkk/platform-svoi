@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     if (auth.error) return auth.error;
     const userId = Number(auth.user.userId);
 
-    const limit = checkRateLimit(`listing:create:${userId}`, { interval: 24 * 60 * 60 * 1000, maxRequests: 20 });
+    const limit = checkRateLimit(`listing:create:${userId}`, { interval: 24 * 60 * 60 * 1000, maxRequests: 100 });
     if (!limit.allowed) return NextResponse.json({ error: t('api.listings.tooMany') }, { status: 429 });
 
     const body = await request.json().catch(() => ({}));
@@ -101,8 +101,9 @@ export async function POST(request: NextRequest) {
     }
 
     const pending = await prisma.listing.count({ where: { ownerId: userId, status: 'pending' } });
-    if (pending >= LISTING_LIMITS.maxPendingPerUser) {
-      return NextResponse.json({ error: t('api.listings.tooManyPending', { max: LISTING_LIMITS.maxPendingPerUser }) }, { status: 429 });
+    const maxPending = isBusiness ? LISTING_LIMITS.maxPendingBusiness : LISTING_LIMITS.maxPendingPerUser;
+    if (pending >= maxPending) {
+      return NextResponse.json({ error: t('api.listings.tooManyPending', { max: maxPending }) }, { status: 429 });
     }
 
     const v = result.value;
